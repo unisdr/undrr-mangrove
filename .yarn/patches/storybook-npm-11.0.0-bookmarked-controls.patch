@@ -1,8 +1,8 @@
-diff --git a/dist/_browser-chunks/chunk-XUZXJQXD.js b/dist/_browser-chunks/chunk-XUZXJQXD.js
-index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483be192982 100644
---- a/dist/_browser-chunks/chunk-XUZXJQXD.js
-+++ b/dist/_browser-chunks/chunk-XUZXJQXD.js
-@@ -433,7 +433,28 @@ var argTypesForValidation = (story) => global2.FEATURES?.docgenServer ? inferArg
+diff --git a/dist/_browser-chunks/chunk-O7EWXBAZ.js b/dist/_browser-chunks/chunk-O7EWXBAZ.js
+index f3ec1f5c91970e60a58773b3db16748a42ad9525..01a29e28f20bd868d697e6cd2fe6fa5d2cc6de24 100644
+--- a/dist/_browser-chunks/chunk-O7EWXBAZ.js
++++ b/dist/_browser-chunks/chunk-O7EWXBAZ.js
+@@ -430,7 +430,28 @@ var argTypesForValidation = (story) => globalThis.FEATURES?.docgenServer ? infer
    id: story.id,
    argTypes: story.argTypes,
    initialArgs: story.initialArgs
@@ -32,7 +32,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
    constructor() {
      this.initialArgsByStoryId = {};
      this.argsByStoryId = {};
-@@ -451,13 +472,13 @@ var argTypesForValidation = (story) => global2.FEATURES?.docgenServer ? inferArg
+@@ -448,13 +469,13 @@ var argTypesForValidation = (story) => globalThis.FEATURES?.docgenServer ? infer
        this.initialArgsByStoryId[story.id] = story.initialArgs, this.argsByStoryId[story.id] = story.initialArgs, delta !== DEEPLY_EQUAL && this.updateFromDelta(story, delta);
      }
    }
@@ -51,7 +51,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
    }
    update(storyId, argsUpdate) {
      if (!(storyId in this.argsByStoryId))
-@@ -2022,6 +2043,14 @@ import {
+@@ -2009,6 +2030,14 @@ import {
    NoStoryMatchError
  } from "storybook/internal/preview-errors";
  
@@ -66,7 +66,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
  // src/shared/utils/story-index-filters.ts
  function isMdxEntry({ tags }) {
    return tags?.includes(Tag.UNATTACHED_MDX) || tags?.includes(Tag.ATTACHED_MDX);
-@@ -2895,7 +2924,9 @@ var PreviewWithSelection = class extends Preview {
+@@ -2878,7 +2907,9 @@ var PreviewWithSelection = class extends Preview {
      let { selection } = this.selectionStore;
      if (!selection)
        throw new Error("Cannot call renderSelection as no selection was made");
@@ -77,7 +77,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
      try {
        entry = await this.storyStoreValue.storyIdToEntry(storyId);
      } catch (err) {
-@@ -2935,7 +2966,25 @@ var PreviewWithSelection = class extends Preview {
+@@ -2918,7 +2949,25 @@ var PreviewWithSelection = class extends Preview {
        return;
      }
      let implementationChanged = !storyIdChanged && lastRender && !render.isEqual(lastRender);
@@ -104,7 +104,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
        this.currentRender = lastRender, this.channel.emit(STORY_UNCHANGED, storyId), this.view.showMain();
        return;
      }
-@@ -3325,14 +3374,6 @@ async function emitTransformCode(source, context, warning) {
+@@ -3304,14 +3353,6 @@ async function emitTransformCode(source, context, warning, previewOnly = !1) {
    });
  }
  
@@ -119,7 +119,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
  export {
    addons,
    HooksContext,
-@@ -3372,6 +3413,8 @@ export {
+@@ -3351,6 +3392,8 @@ export {
    userOrAutoTitle,
    sortStoriesV7,
    Preview,
@@ -128,7 +128,7 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
    DocsContext,
    PreviewWithSelection,
    UrlStore,
-@@ -3379,7 +3422,5 @@ export {
+@@ -3358,7 +3401,5 @@ export {
    PreviewWeb,
    simulateDOMContentLoaded,
    simulatePageLoad,
@@ -137,11 +137,11 @@ index 10b920d58dbdf2dc21eb25a56d2c45243c364aa3..f8413de614a31a03db8b6100e4371483
 -  registerService2 as registerService
 +  emitTransformCode
  };
-diff --git a/dist/preview/_chunks/runtime-DgXHNAal.js b/dist/preview/_chunks/runtime-DgXHNAal.js
-index 409cf303364eff2bdab9b0a580d737016d1fc73a..dcf8ebb3663e6194116cfab5a85dd651eea567ab 100644
---- a/dist/preview/_chunks/runtime-DgXHNAal.js
-+++ b/dist/preview/_chunks/runtime-DgXHNAal.js
-@@ -1232,6 +1232,39 @@ function deleteUndefined(obj) {
+diff --git a/dist/preview/_chunks/runtime-D0rb_m3B.js b/dist/preview/_chunks/runtime-D0rb_m3B.js
+index a5bd6b9d62e1b436bb3d6c669ac7ad9aa4bb468f..1641320f3202447ab2a17ef40633dbc49eb3eb64 100644
+--- a/dist/preview/_chunks/runtime-D0rb_m3B.js
++++ b/dist/preview/_chunks/runtime-D0rb_m3B.js
+@@ -1230,5 +1230,38 @@ function deleteUndefined(obj) {
  	Object.keys(obj).forEach((key) => obj[key] === void 0 && delete obj[key]);
  	return obj;
  }
@@ -180,8 +180,7 @@ index 409cf303364eff2bdab9b0a580d737016d1fc73a..dcf8ebb3663e6194116cfab5a85dd651
 +}
  var argTypesForValidation, ArgsStore;
  var init_ArgsStore = __esmMin((() => {
- 	init_dist();
-@@ -1262,13 +1295,14 @@ var init_ArgsStore = __esmMin((() => {
+@@ -1259,13 +1292,14 @@ var init_ArgsStore = __esmMin((() => {
  				if (delta !== DEEPLY_EQUAL) this.updateFromDelta(story, delta);
  			}
  		}
@@ -201,7 +200,7 @@ index 409cf303364eff2bdab9b0a580d737016d1fc73a..dcf8ebb3663e6194116cfab5a85dd651
  		}
  		update(storyId, argsUpdate) {
  			if (!(storyId in this.argsByStoryId)) throw new Error(`No args known for ${storyId} -- has it been rendered yet?`);
-@@ -4001,6 +4035,7 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -3993,6 +4027,7 @@ var init_PreviewWithSelection = __esmMin((() => {
  	init_preview_errors();
  	init_tiny_invariant();
  	init_tags();
@@ -209,7 +208,7 @@ index 409cf303364eff2bdab9b0a580d737016d1fc73a..dcf8ebb3663e6194116cfab5a85dd651
  	init_story_index_filters();
  	init_Preview();
  	init_embedMode();
-@@ -4165,7 +4200,13 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -4157,7 +4192,13 @@ var init_PreviewWithSelection = __esmMin((() => {
  			if (!this.storyStoreValue || !renderToCanvas) throw new CalledPreviewMethodBeforeInitializationError({ methodName: "renderSelection" });
  			const { selection } = this.selectionStore;
  			if (!selection) throw new Error("Cannot call renderSelection as no selection was made");
@@ -224,7 +223,7 @@ index 409cf303364eff2bdab9b0a580d737016d1fc73a..dcf8ebb3663e6194116cfab5a85dd651
  			let entry;
  			try {
  				entry = await this.storyStoreValue.storyIdToEntry(storyId);
-@@ -4195,9 +4236,24 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -4187,9 +4228,24 @@ var init_PreviewWithSelection = __esmMin((() => {
  				return;
  			}
  			const implementationChanged = !storyIdChanged && lastRender && !render.isEqual(lastRender);
