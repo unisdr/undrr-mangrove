@@ -949,6 +949,7 @@
     "examples": [
       "Default",
       "With Links",
+      "Linked row hit area",
       "Custom Toggle Icon",
       "Hydrated from HTML"
     ]
