@@ -3794,21 +3794,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/addon-a11y@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/addon-a11y@npm:11.0.0-rc.0"
+"@storybook/addon-a11y@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-a11y@npm:11.0.0"
   dependencies:
-    "@storybook/global": "npm:^5.0.0"
     axe-core: "npm:^4.2.0"
   peerDependencies:
-    storybook: ^11.0.0-rc.0
-  checksum: 10/348bb8798650ea197c9f8728d2534ff69df98830b570dfe119cf7dad2bdcffc60770d049f9d3e7507a4d89836c8c9e07db85fb5167c5ed2581f70e1b5ed89fd6
+    storybook: ^11.0.0
+  checksum: 10/fda934334fb6d1d922cbe90708061e0235aa1fd0a7f944fae1d7320f722cc1b24ecba13f837e67a772a278c6613148d968c7aa6dcac27886f0daf24f44cdb9df
   languageName: node
   linkType: hard
 
-"@storybook/addon-docs@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/addon-docs@npm:11.0.0-rc.0"
+"@storybook/addon-docs@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-docs@npm:11.0.0"
   dependencies:
     "@mdx-js/react": "npm:^3.0.0"
     "@storybook/icons": "npm:^2.0.2"
@@ -3817,53 +3816,50 @@ __metadata:
     unplugin: "npm:^2.3.5"
   peerDependencies:
     "@types/react": ^18.0.0 || ^19.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
-  checksum: 10/42b7573f31d93053b3955600908ba39f86516dc59edd3c4b30327873fb0de235c10596eada7f88be9d30404ddbfdf5d150ff39369cdf1d426cac29a6a65ce023
+  checksum: 10/caba14e41994398720e5dba4bcdec34f7b42497cbcf1c3f3b1b1c4b2d8eeefb89b3bb282ccf2712459bca49581bb41c997f3df06423198d68d2e451cb15ca31f
   languageName: node
   linkType: hard
 
-"@storybook/addon-links@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/addon-links@npm:11.0.0-rc.0"
-  dependencies:
-    "@storybook/global": "npm:^5.0.0"
+"@storybook/addon-links@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-links@npm:11.0.0"
   peerDependencies:
     "@types/react": ^18.0.0 || ^19.0.0
     react: ^18.0.0 || ^19.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
   peerDependenciesMeta:
     "@types/react":
       optional: true
     react:
       optional: true
-  checksum: 10/1be306e39531a0025a37f033e0e2d0e921f14d8fddfba7e42454aa2e35fdbe0f1f69f4fd48002cfa17787349f7971a515ba51f76f045880fbafb95a9dd568792
+  checksum: 10/30fad3cd27a5201a693bbfcf75b618288af6ddf1a4648271ab6aff99f28f68ef15fa9ca84ccdc029da4863c9600ba22117ef57bd0158979d75e2d92ec8134b6c
   languageName: node
   linkType: hard
 
-"@storybook/addon-themes@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/addon-themes@npm:11.0.0-rc.0"
+"@storybook/addon-themes@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-themes@npm:11.0.0"
   dependencies:
     ts-dedent: "npm:^2.2.0"
   peerDependencies:
-    storybook: ^11.0.0-rc.0
-  checksum: 10/71f4081dab5025d4602a030f0dbc1b319787d290822e611998e49cfc330409ea3e6b3da0e1da4b13c9832e15596fe4c739d8ef16cc066a12defb7607388d9914
+    storybook: ^11.0.0
+  checksum: 10/e0d82d4ac128e7f41cd9f19d696cc028247cd63097e51becf53b2d6e86e2eb3786567ae4375a9041e4d0123c847c7e23c413329e209841e43c2b9f14744e1e4c
   languageName: node
   linkType: hard
 
-"@storybook/addon-vitest@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/addon-vitest@npm:11.0.0-rc.0"
+"@storybook/addon-vitest@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/addon-vitest@npm:11.0.0"
   dependencies:
-    "@storybook/global": "npm:^5.0.0"
     "@storybook/icons": "npm:^2.0.2"
   peerDependencies:
     "@vitest/browser": ^4.0.0 || ^5.0.0
     "@vitest/browser-playwright": ^4.0.0 || ^5.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
     vitest: ^4.0.0 || ^5.0.0
   peerDependenciesMeta:
     "@vitest/browser":
@@ -3872,29 +3868,29 @@ __metadata:
       optional: true
     vitest:
       optional: true
-  checksum: 10/a18debf742c85657d32fd0e1b1a0fc0f65e2af2ce26523ae323c688f29d95c7bc8658c9f42328d3357d29d8cf2ac3320dab829fd347e98706f9ff1e3bbea4374
+  checksum: 10/c4a4251dca684f3acc5e0a9cbedb9210d63c30c77215ead913300ef881ae462af3b477811384e9436c5adc023fc84c3ffef4482769d043b875e0f73a2a036209
   languageName: node
   linkType: hard
 
-"@storybook/builder-vite@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/builder-vite@npm:11.0.0-rc.0"
+"@storybook/builder-vite@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/builder-vite@npm:11.0.0"
   peerDependencies:
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
     vite: ^6.3.0 || ^7.0.0 || ^8.0.0
-  checksum: 10/44d157a85b1d23bda73248c7b8685983493e9a1d1af87bd9d0b566c957c1856052b49fa6a2a9f081859a9ec089a9b19769656fc78e282c8e668b50c34150af93
+  checksum: 10/6c07ef518a9df50b8b8b7e4aaaf3b0d91ee881f5ff882b8ea402a9434e9101478fb65e69810150d8ddb3bcca4bdfb2b0870ec3f44d13d348fbb8d4c74ea5c891
   languageName: node
   linkType: hard
 
-"@storybook/cli@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/cli@npm:11.0.0-rc.0"
+"@storybook/cli@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/cli@npm:11.0.0"
   dependencies:
-    create-storybook: "npm:11.0.0-rc.0"
-    storybook: "npm:11.0.0-rc.0"
+    create-storybook: "npm:11.0.0"
+    storybook: "npm:11.0.0"
   bin:
     cli: ./dist/bin/index.js
-  checksum: 10/c2539f4132b6feb88ab315639a96904a26f46f4573f78a64b065f0638a21f340ae5a79ed486f777ee72e656ac720e7b4c7b1bb8a66d21ea4623faeebc179803c
+  checksum: 10/eb6205d605d11fcd3ace4690f323bbff24a77fdbe4424e8c42427f5e047c102cbfda6417e89c382479f89d12e9b07fd2048b505b7d4f62f14ae764e34d86b040
   languageName: node
   linkType: hard
 
@@ -3915,19 +3911,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@storybook/react-vite@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/react-vite@npm:11.0.0-rc.0"
+"@storybook/react-vite@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/react-vite@npm:11.0.0"
   dependencies:
-    "@storybook/builder-vite": "npm:11.0.0-rc.0"
-    "@storybook/react": "npm:11.0.0-rc.0"
+    "@storybook/builder-vite": "npm:11.0.0"
+    "@storybook/react": "npm:11.0.0"
   peerDependencies:
     "@joshwooding/vite-plugin-react-docgen-typescript": ^0.7.0
     react: ^18.0.0 || ^19.0.0
     react-docgen: ^8.0.2
     react-docgen-typescript: ^2.2.2
     react-dom: ^18.0.0 || ^19.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
     typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
     vite: ^6.3.0 || ^7.0.0 || ^8.0.0
   peerDependenciesMeta:
@@ -3937,15 +3933,13 @@ __metadata:
       optional: true
     react-docgen-typescript:
       optional: true
-  checksum: 10/f1c836f94643838f3376ad76df3b2503f6574617c58e9762ce15832ca261f5919203a8aa6b82d999815e95eb0bc533e7986beb1e9194791811aa20598205a693
+  checksum: 10/a3b3386d1f653e2494c4ecc0e66e63f91e3137fb91678a3f2a6be548c493471c93c5fd10fc3e42f35f74ae76579422a52f7e23f8fc4229e21408a3d43c6c9a91
   languageName: node
   linkType: hard
 
-"@storybook/react@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/react@npm:11.0.0-rc.0"
-  dependencies:
-    "@storybook/global": "npm:^5.0.0"
+"@storybook/react@npm:11.0.0":
+  version: 11.0.0
+  resolution: "@storybook/react@npm:11.0.0"
   peerDependencies:
     "@types/react": ^18.0.0 || ^19.0.0
     "@types/react-dom": ^18.0.0 || ^19.0.0
@@ -3953,7 +3947,7 @@ __metadata:
     react-docgen: ^8.0.2
     react-docgen-typescript: ^2.2.2
     react-dom: ^18.0.0 || ^19.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
     typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
   peerDependenciesMeta:
     "@types/react":
@@ -3964,15 +3958,13 @@ __metadata:
       optional: true
     react-docgen-typescript:
       optional: true
-  checksum: 10/10e356dfe16b8cfda362c2ef21b1ce69941098314a1b1b9db291bb27ad0df236a00ad54aa1a1c667f988706787eeba77058a971db3f5d5199c17f8801cffa087
+  checksum: 10/6941092e954775981402fe298db54fe217f0f479c8e1bd7fdd8f062fc23e2a816298d8b56af83885095c94f614e146e29c1b5cb0d23acbb90688e69310bd3366
   languageName: node
   linkType: hard
 
-"@storybook/react@patch:@storybook/react@npm%3A11.0.0-rc.0#~/.yarn/patches/@storybook-react-npm-11.0.0-rc.0-68163a19c7.patch":
-  version: 11.0.0-rc.0
-  resolution: "@storybook/react@patch:@storybook/react@npm%3A11.0.0-rc.0#~/.yarn/patches/@storybook-react-npm-11.0.0-rc.0-68163a19c7.patch::version=11.0.0-rc.0&hash=6f69c2"
-  dependencies:
-    "@storybook/global": "npm:^5.0.0"
+"@storybook/react@patch:@storybook/react@npm%3A11.0.0#~/.yarn/patches/@storybook-react-npm-11.0.0-bookmarked-controls.patch":
+  version: 11.0.0
+  resolution: "@storybook/react@patch:@storybook/react@npm%3A11.0.0#~/.yarn/patches/@storybook-react-npm-11.0.0-bookmarked-controls.patch::version=11.0.0&hash=bda534"
   peerDependencies:
     "@types/react": ^18.0.0 || ^19.0.0
     "@types/react-dom": ^18.0.0 || ^19.0.0
@@ -3980,7 +3972,7 @@ __metadata:
     react-docgen: ^8.0.2
     react-docgen-typescript: ^2.2.2
     react-dom: ^18.0.0 || ^19.0.0
-    storybook: ^11.0.0-rc.0
+    storybook: ^11.0.0
     typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
   peerDependenciesMeta:
     "@types/react":
@@ -3991,7 +3983,7 @@ __metadata:
       optional: true
     react-docgen-typescript:
       optional: true
-  checksum: 10/91996b1a58495eb49f11aba26baee591e8dee1ba18f1658dd7e238da40a6edf6e2919f69678fc9c7f9418e9fd61bb9f80ff10f563837046bd053bf0c4a5e54e6
+  checksum: 10/993b331e6746363e7532047b0c9f20399ad70c0b7906faef8219e6dc43121c198b4b31922fe2807fde4c92369a077a820a2892ad6799c37f1cd3c4187df91362
   languageName: node
   linkType: hard
 
@@ -4550,14 +4542,14 @@ __metadata:
     "@eslint/eslintrc": "npm:3.3.7"
     "@eslint/js": "npm:10.0.1"
     "@mdx-js/loader": "npm:3.1.1"
-    "@storybook/addon-a11y": "npm:11.0.0-rc.0"
-    "@storybook/addon-docs": "npm:11.0.0-rc.0"
-    "@storybook/addon-links": "npm:11.0.0-rc.0"
-    "@storybook/addon-themes": "npm:11.0.0-rc.0"
-    "@storybook/addon-vitest": "npm:11.0.0-rc.0"
-    "@storybook/cli": "npm:11.0.0-rc.0"
-    "@storybook/react": "npm:11.0.0-rc.0"
-    "@storybook/react-vite": "npm:11.0.0-rc.0"
+    "@storybook/addon-a11y": "npm:11.0.0"
+    "@storybook/addon-docs": "npm:11.0.0"
+    "@storybook/addon-links": "npm:11.0.0"
+    "@storybook/addon-themes": "npm:11.0.0"
+    "@storybook/addon-vitest": "npm:11.0.0"
+    "@storybook/cli": "npm:11.0.0"
+    "@storybook/react": "npm:11.0.0"
+    "@storybook/react-vite": "npm:11.0.0"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^6.9.1"
     "@testing-library/react": "npm:16.3.3"
@@ -4588,7 +4580,7 @@ __metadata:
     eslint-plugin-react: "npm:7.37.5"
     eslint-plugin-react-hooks: "npm:7.1.1"
     eslint-plugin-spellcheck: "npm:0.0.20"
-    eslint-plugin-storybook: "npm:11.0.0-rc.0"
+    eslint-plugin-storybook: "npm:11.0.0"
     file-loader: "npm:6.2.0"
     glob: "npm:14.0.6"
     globals: "npm:17.14.0"
@@ -4615,7 +4607,7 @@ __metadata:
     remark-gfm: "npm:^4.0.1"
     sass: "npm:^1.105.1"
     sass-loader: "npm:17.1.1"
-    storybook: "npm:11.0.0-rc.0"
+    storybook: "npm:11.0.0"
     style-loader: "npm:4.0.0"
     stylelint: "npm:~17.16.0"
     stylelint-config-recommended-scss: "npm:17.0.1"
@@ -6126,14 +6118,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"create-storybook@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "create-storybook@npm:11.0.0-rc.0"
+"create-storybook@npm:11.0.0":
+  version: 11.0.0
+  resolution: "create-storybook@npm:11.0.0"
   dependencies:
-    storybook: "npm:11.0.0-rc.0"
+    storybook: "npm:11.0.0"
   bin:
     create-storybook: ./dist/bin/index.js
-  checksum: 10/df8d4021750b1f9e679ae7298d05523b1dae6fd3c1bb0f412d4cb41ee4bd18843bad82da085e79a929f412e0949788844fe87c2763a0e86d7cfea41aabd2c0a3
+  checksum: 10/b081d84abe3341e0460525b6ede4497a6296d14a71ea9cca14709e73ab343cce1bea684cd8c79f0c874364ceabe0e9fcf38bcf0159cd01bf135484c331127778
   languageName: node
   linkType: hard
 
@@ -7272,15 +7264,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-plugin-storybook@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "eslint-plugin-storybook@npm:11.0.0-rc.0"
+"eslint-plugin-storybook@npm:11.0.0":
+  version: 11.0.0
+  resolution: "eslint-plugin-storybook@npm:11.0.0"
   dependencies:
     "@typescript-eslint/types": "npm:^8.60.0"
     "@typescript-eslint/utils": "npm:^8.60.0"
   peerDependencies:
     eslint: ">=8"
-  checksum: 10/1291256d6672283e5d051553bd23f790994202fec5f312f6c294b6f116084b441833ed18c81f0dc4fb30655c53b3a0280d6490206cb205fc22bbd9b0e6a579b2
+  checksum: 10/2829ef90e93cfd774c6888113a7c14300d5796d07eb02007dce6f2853558ab93a0c9eb76009e70c2661ac5cce6d445a5a3b1c399101399521d891a50a8cc2ab3
   languageName: node
   linkType: hard
 
@@ -13383,9 +13375,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"storybook@npm:11.0.0-rc.0":
-  version: 11.0.0-rc.0
-  resolution: "storybook@npm:11.0.0-rc.0"
+"storybook@npm:11.0.0":
+  version: 11.0.0
+  resolution: "storybook@npm:11.0.0"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     "@storybook/icons": "npm:^2.0.2"
@@ -13402,13 +13394,13 @@ __metadata:
       optional: true
   bin:
     storybook: ./dist/bin/dispatcher.js
-  checksum: 10/5e821d0fbfb5c64a41108c85a75d882beb188c9bf03852904b87b9d40e772c3297a9b7fdf4fe760a859133dc92b5d2bc2c5f6da6544c2c4f388289072600fe75
+  checksum: 10/1546f9afe403baecbbca54ec6d27e2f04d1dc28fc90dd250b7eefa61b9ff5a367352c5a6c5c780c7cd577aa173c3322c61ba2220feb5d6be4a87f6d422b28c09
   languageName: node
   linkType: hard
 
-"storybook@patch:storybook@npm%3A11.0.0-rc.0#~/.yarn/patches/storybook-npm-11.0.0-rc.0-918ed7ea16.patch":
-  version: 11.0.0-rc.0
-  resolution: "storybook@patch:storybook@npm%3A11.0.0-rc.0#~/.yarn/patches/storybook-npm-11.0.0-rc.0-918ed7ea16.patch::version=11.0.0-rc.0&hash=2d78d4"
+"storybook@patch:storybook@npm%3A11.0.0#~/.yarn/patches/storybook-npm-11.0.0-bookmarked-controls.patch":
+  version: 11.0.0
+  resolution: "storybook@patch:storybook@npm%3A11.0.0#~/.yarn/patches/storybook-npm-11.0.0-bookmarked-controls.patch::version=11.0.0&hash=b9d568"
   dependencies:
     "@storybook/global": "npm:^5.0.0"
     "@storybook/icons": "npm:^2.0.2"
@@ -13425,7 +13417,7 @@ __metadata:
       optional: true
   bin:
     storybook: ./dist/bin/dispatcher.js
-  checksum: 10/85f30cd3769cf8ef1119f73cfe30ba252db99af62ece603da0cad5362c3263f11ed3c966925ae523bdc79ac5612c1915364111fcba7a5bdde649f520edb9cdcb
+  checksum: 10/ba55231c99d0da95df5ba5e3097e7623323a1157de34b6a1820f83b7e68ae4a577ac916e6649f4dff7d2611faa665ef72d2f30a9000e0ef2e32e6c5b3448615b
   languageName: node
   linkType: hard
 

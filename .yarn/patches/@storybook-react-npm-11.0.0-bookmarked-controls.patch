@@ -1,8 +1,52 @@
-diff --git a/dist/_node-chunks/chunk-2I5WCK5H.js b/dist/_node-chunks/chunk-2I5WCK5H.js
-index 6e9b0cba792c617427fadc4143ffaf59d90f8b02..c34e946cc0c9cf0f2d6d6875221f24645eb8fbee 100644
---- a/dist/_node-chunks/chunk-2I5WCK5H.js
-+++ b/dist/_node-chunks/chunk-2I5WCK5H.js
-@@ -4500,6 +4500,47 @@ function compareEnumMembers(typescript, a, b) {
+diff --git a/dist/_node-chunks/chunk-PVKC5GIW.js b/dist/_node-chunks/chunk-PVKC5GIW.js
+index 022a0c0cbfdc2445783288c6307a96c00f838fd9..fadc7066344875c34d9d256781b0ddca37334d76 100644
+--- a/dist/_node-chunks/chunk-PVKC5GIW.js
++++ b/dist/_node-chunks/chunk-PVKC5GIW.js
+@@ -43,19 +43,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
+   }
+   return argTypes;
+ }
++function omitBookmarkTypes(componentMeta) {
++  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
++    ...componentMeta,
++    props: Object.fromEntries(
++      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
++        name,
++        publicProp
++      ])
++    )
++  };
++}
+ function addArgTypesFromComponentMeta(payload) {
+-  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
++  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
++    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
++      let displayType = argTypes?.[name]?.type;
++      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
++    })
++  ), subcomponents = payload.subcomponents ? Object.fromEntries(
+     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
+       name,
+       {
+         ...subcomponent,
++        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
+         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
+       }
+     ])
+   ) : void 0;
+   return {
+     ...payload,
++    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
+     ...argTypes ? { argTypes } : {},
++    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
+     ...subcomponents ? { subcomponents } : {}
+   };
+ }
+diff --git a/dist/_node-chunks/chunk-ZGMTV3ZQ.js b/dist/_node-chunks/chunk-ZGMTV3ZQ.js
+index 718d8aa6e3ccb16bc2a7636d6d023969a5470984..aa393ce8e5bfe82690c25c7e6939d44f7807562e 100644
+--- a/dist/_node-chunks/chunk-ZGMTV3ZQ.js
++++ b/dist/_node-chunks/chunk-ZGMTV3ZQ.js
+@@ -4501,6 +4501,47 @@ function compareEnumMembers(typescript, a, b) {
    let [enumA, enumB] = [memberA.parent, memberB.parent];
    return compareNumericOrByCodeUnit(enumA.getSourceFile().fileName, enumB.getSourceFile().fileName) || enumA.pos - enumB.pos || memberA.pos - memberB.pos;
  }
@@ -50,7 +94,7 @@ index 6e9b0cba792c617427fadc4143ffaf59d90f8b02..c34e946cc0c9cf0f2d6d6875221f2464
  function serializeType(typescript, checker, type, isRequired, depth = 0, declaredTypeNode) {
    if (depth > MAX_SERIALIZATION_DEPTH)
      return { name: checker.typeToString(type) };
-@@ -4735,13 +4776,14 @@ function getJSDocDefault(typescript, prop, checker) {
+@@ -4736,13 +4777,14 @@ function getJSDocDefault(typescript, prop, checker) {
        return typescript.displayPartsToString(tag.text) || void 0;
  }
  function extractPropItem(typescript, checker, prop, contextNode, defaultsMap, typeOverride) {
@@ -66,47 +110,3 @@ index 6e9b0cba792c617427fadc4143ffaf59d90f8b02..c34e946cc0c9cf0f2d6d6875221f2464
      description,
      defaultValue: defaultStr !== void 0 ? { value: defaultStr } : null,
      parent,
-diff --git a/dist/_node-chunks/chunk-LZBEMUVF.js b/dist/_node-chunks/chunk-LZBEMUVF.js
-index 68e629de92dc622bc735a1fbf6cda19d277fa3cb..5ff2ea33c27570aaf41d63ddc65f3bf897f72939 100644
---- a/dist/_node-chunks/chunk-LZBEMUVF.js
-+++ b/dist/_node-chunks/chunk-LZBEMUVF.js
-@@ -37,19 +37,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
-   }
-   return argTypes;
- }
-+function omitBookmarkTypes(componentMeta) {
-+  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
-+    ...componentMeta,
-+    props: Object.fromEntries(
-+      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
-+        name,
-+        publicProp
-+      ])
-+    )
-+  };
-+}
- function addArgTypesFromComponentMeta(payload) {
--  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
-+  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
-+    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
-+      let displayType = argTypes?.[name]?.type;
-+      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
-+    })
-+  ), subcomponents = payload.subcomponents ? Object.fromEntries(
-     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
-       name,
-       {
-         ...subcomponent,
-+        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
-         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
-       }
-     ])
-   ) : void 0;
-   return {
-     ...payload,
-+    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
-     ...argTypes ? { argTypes } : {},
-+    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
-     ...subcomponents ? { subcomponents } : {}
-   };
- }
