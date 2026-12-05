@@ -50,6 +50,7 @@ import {
   validateContentReferences,
 } from './content-patterns.js';
 import {
+  selectCatalogueExamples,
   selectPublishedComponents,
   propTypesCoverage,
 } from './catalog-components.js';
@@ -781,6 +782,12 @@ const manifestPath = metadataFileArg
   ? path.resolve(process.cwd(), metadataFileArg)
   : path.join(buildDir, 'manifests', 'components.json');
 const outputDir = path.join(buildDir, 'ai-components');
+let navigationEntriesCache;
+/** Story index entries by ID, read once from the build's navigation index. */
+const navigationEntries = () =>
+  (navigationEntriesCache ??=
+    JSON.parse(fs.readFileSync(path.join(buildDir, 'index.json'), 'utf8'))
+      .entries ?? {});
 const llmsTxtPath = path.join(buildDir, 'llms.txt');
 const distDir = path.resolve(process.cwd(), 'dist/components');
 
@@ -2206,13 +2213,12 @@ async function main() {
       }
     }
 
-    // Story examples (React JSX)
     if (component.stories?.length) {
-      detail.examples = component.stories.map(s => {
-        const example = { name: s.name };
-        if (s.snippet) example.code = s.snippet;
-        return example;
-      });
+      detail.examples = selectCatalogueExamples(
+        component,
+        navigationEntries(),
+        { manifestVersion: manifest.v, packageName: pkg.name }
+      );
     }
 
     // Rendered HTML: prefer auto-rendered from dist/, fall back to curated.
@@ -2743,7 +2749,7 @@ Icons:
 Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPages) are compositions rather than published components. ContentTeaser and ContentCard are explicit exceptions: their reusable renderers are published as components/ContentTeaser.js and components/ContentCard.js. Drupal bindings are data in components/DrupalContentPatterns.js; canonical models and full-page stubs are not callable exports. Each one demonstrates how existing components and layout primitives assemble into a full page. Before laying out a new pattern, pick the right layout system for the shape you need — reusing the wrong one is the most expensive mistake to unwind:
 
 - **mg-grid** (\`stories/Atom/Layout/Grid/grid.scss\`, classes \`mg-grid mg-grid__col-{2..6}\`): equal-fraction repeating columns — every numbered track is \`1fr\`. Use it for repeating card grids. \`mg-grid--article\` (below) is a different, asymmetric variant on the same base class — the numbered/span classes are still equal-fraction only.
-- **mg-grid's \`--article\` variant** (\`mg-grid mg-grid--article\`, defined in \`stories/Atom/Layout/Grid/grid.scss\`): the asymmetric rail/article split — a flexible \`minmax(0, 1fr)\` column plus a fixed 16rem rail. This is what \`mg-reading--with-contents\` (\`stories/Utilities/PagePatterns/page-patterns.scss\`) pairs with for a long-form reading column with a sticky table-of-contents rail from 48rem up, stacking above the article below that; \`page-patterns.scss\` itself only supplies the item-placement rules (which child is the sidebar vs. the article), not the column shape. Reach for \`mg-grid--article\` directly if you need the same asymmetric shape outside that pattern.
+- **mg-grid's \`--article\` variant** (\`mg-grid mg-grid--article\`, defined in \`stories/Atom/Layout/Grid/grid.scss\`): the asymmetric rail/article split — a flexible \`minmax(0, 1fr)\` column plus a fixed 16rem rail. This is what \`mg-reading--with-contents\` (\`stories/Utilities/PagePatterns/page-patterns.scss\`) pairs with for a long-form reading column with a sticky table-of-contents rail from 900px ($mg-breakpoint-tablet) up, stacking above the article below that; \`page-patterns.scss\` itself only supplies the item-placement rules (which child is the sidebar vs. the article), not the column shape. Reach for \`mg-grid--article\` directly if you need the same asymmetric shape outside that pattern, but only at page width: its two-column switch follows the viewport (900px), so nested inside a narrower column it squeezes the flexible column next to the 16rem rail.
 - **Plain CSS grid**, written locally in a component's own stylesheet: for a one-off asymmetric shape that belongs to a single component and isn't meant to be reused elsewhere — e.g. Hero's \`.mg-hero__split-grid\` (\`2fr 1fr\` split for \`layout="split"\`) or Card's horizontal-card grid with explicit \`grid-column\`/\`grid-row\` placement. Use this when the shape is specific to one component, not a page-level layout primitive; don't promote it to a shared class unless a second consumer actually needs it.
 `;
 

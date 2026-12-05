@@ -8,6 +8,11 @@ import PropTypes from 'prop-types';
  * a legacy Mangrove name ("mg-globe"), or a full class string
  * ("mg-icon mg-icon-globe"). FontAwesome names are no longer supported.
  *
+ * @param {Object} props
+ * @param {string} props.name                Icon name: just the name (`globe`), `fa-` prefixed (`fa-globe`), or a full class string
+ * @param {string} [props.className='']      Additional CSS classes
+ * @param {'sm'|'lg'|'xl'} [props.size]      Size variant
+ *
  * @example
  * <Icon name="globe" size="lg" />
  */

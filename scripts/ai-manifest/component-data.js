@@ -76,7 +76,7 @@ export const REQUIRES_REACT = {
   'components-syndicated-search-toggles':
     'SyndicationSearchWidget UI visibility toggles (showPager, showSearchMetrics). Requires React 19. Same hydration pattern as the main widget.',
   'components-navigation-megamenu':
-    'MegaMenu manages complex open/close state and keyboard navigation. Closing panels become inert and hidden from assistive technology immediately while visual exits finish; decorative category pulses, flashes and link staggering are not used. Below 900px it provides bounded progressive navigation (minimum 400px where space permits, maximum min(700px, 90dvh)) with Back above the title, a separate Close control and outside-click dismissal, nested groups, section headings linked to their landing pages and immediately visible authored banner content. Existing sections and hydration attributes remain supported; additional optional labels are menuLabel, backLabel, allSectionsLabel, closeLabel, overviewLabel and toggleMobileNavLabel. Requires React. Can be hydrated via createHydrator. The mobile topbar scrolls horizontally in both logo variants with native touch swipes and mouse click-and-drag (dragging does not activate a label); tapping a label opens its section directly and the hamburger opens all sections. Close restores the opener, and Back returns to all sections. Adds mg-mega-wrapper--js-active on mount; plain HTML nav markup and failed-hydration states remain clickable on mobile.',
+    'MegaMenu manages complex open/close state and keyboard navigation. On desktop it follows the WAI-ARIA disclosure navigation pattern: top-level items with a panel are buttons with aria-expanded and aria-controls that open and close on click, Enter or Space (never on hover or focus); sections without a panel are links; a section landing page (bannerButton.url) is offered inside its panel; categories in two-column panels are aria-expanded buttons that show their destinations, led by the category page; no menu or menuitem roles. Escape, focus leaving the navigation and outside clicks close the panel. hoverDelay and delay are deprecated and ignored. Closing panels become inert and hidden from assistive technology immediately while visual exits finish; decorative category pulses, flashes and link staggering are not used. Below 900px it provides bounded progressive navigation (minimum 400px where space permits, maximum min(700px, 90dvh)) with Back above the title, a separate Close control and outside-click dismissal, nested groups, section headings linked to their landing pages and immediately visible authored banner content. Existing sections and hydration attributes remain supported; additional optional labels are menuLabel, backLabel, allSectionsLabel, closeLabel, overviewLabel and toggleMobileNavLabel. Requires React. Can be hydrated via createHydrator. The mobile topbar scrolls horizontally in both logo variants with native touch swipes and mouse click-and-drag (dragging does not activate a label); tapping a label opens its section directly and the hamburger opens all sections. Close restores the opener, and Back returns to all sections. Adds mg-mega-wrapper--js-active on mount; plain HTML nav markup and failed-hydration states remain clickable on mobile.',
   'components-gallery':
     'Gallery provides a lightbox image viewer. Requires React for modal state and keyboard navigation. Can be hydrated via createHydrator. Dispatches a bubbling mg-gallery:change event from its root when a visitor changes the visible item; detail is { region, index, count, method }, with a zero-based index and method click, thumbnail, swipe or key.',
   'components-navigation-pager':
@@ -2236,9 +2236,9 @@ npm run build</code></pre>
   // --- Page templates ---
   'components-reading-column': {
     summary:
-      'Reading column for a long page: constrains the article to a readable measure, with an optional sticky table of contents beside it from 48rem up.',
+      'Reading column for a long page: constrains the article to a readable measure, with an optional sticky table of contents beside it from 900px ($mg-breakpoint-tablet) up.',
     description:
-      "Reading column for a long page: constrains the article to a readable measure, and with mg-reading--with-contents places a table of contents in a sticky sidebar from 48rem up, stacking it above the article below that. The sidebar split itself is mg-grid's --article variant (see design-decisions-grid-layout) — pair mg-reading--with-contents with mg-grid mg-grid--article in markup.",
+      "Reading column for a long page: constrains the article to a readable measure, and with mg-reading--with-contents places a table of contents in a sticky sidebar from 900px ($mg-breakpoint-tablet) up, stacking it above the article below that. The sidebar split itself is mg-grid's --article variant (see design-decisions-grid-layout) — pair mg-reading--with-contents with mg-grid mg-grid--article in markup. Use it at page width only, not nested inside a narrower column, card or sidebar: the sidebar switch follows the viewport, not the width the reading column gets.",
     cssClasses: [
       'mg-reading',
       'mg-reading--with-contents',
@@ -2535,13 +2535,15 @@ npm run build</code></pre>
 
   'patterns-publication-record': {
     summary:
-      'Experimental story-only bibliographic publication record with early access links, optional complete cover and distinct metadata roles.',
+      'Experimental story-only publication record: description first, then files reached by the cover, its link and a Files jump link; optional complete cover; distinct metadata roles.',
     description:
-      'Experimental story-only publication record using the news-entry shell and reading layout, with early primary/backup links, optional complete cover and bibliography. No published PublicationRecord import or production CMS adapter exists. Record content works as static HTML; PageHeader/MegaMenu navigation needs its documented hydration. Requires shared Mangrove CSS and consumer-owned publication-record.scss, which is not included in css/style.css. Use rendered-HTML Show code rather than private JSX fixtures. Citation and resource metadata are supplied, never inferred. Docs: https://mangrove.undrr.org/?path=/docs/patterns-publication-record--docs . Composition: https://raw.githubusercontent.com/PreventionWeb/undrr-mangrove/main/stories/Patterns/Content/Publication/PublicationRecord.jsx ; stylesheet: https://raw.githubusercontent.com/PreventionWeb/undrr-mangrove/main/stories/Patterns/Content/Publication/publication-record.scss . These moving-main discovery links must be matched to the loaded library build before adoption.',
+      'Experimental story-only publication record using the news-entry shell and reading layout, with the files after the description, reached through the cover link, the cover and a Files jump link, and adapting to the number of files and languages (one access row for a single file; a captioned table with every row and publisher and backup links for several; a language filter for multilingual sets, rendered only with JavaScript), optional complete cover and bibliography. No published PublicationRecord import or production CMS adapter exists. Record content works as static HTML; PageHeader/MegaMenu navigation needs its documented hydration. Requires shared Mangrove CSS and consumer-owned publication-record.scss, which is not included in css/style.css. Use rendered-HTML Show code rather than private JSX fixtures. Citation and resource metadata are supplied, never inferred. Docs: https://mangrove.undrr.org/?path=/docs/patterns-publication-record--docs . Composition: https://raw.githubusercontent.com/PreventionWeb/undrr-mangrove/main/stories/Patterns/Content/Publication/PublicationRecord.jsx ; stylesheet: https://raw.githubusercontent.com/PreventionWeb/undrr-mangrove/main/stories/Patterns/Content/Publication/publication-record.scss . These moving-main discovery links must be matched to the loaded library build before adoption.',
     cssClasses: [
       'mg-publication-record',
       'mg-publication-record__metadata',
-      'mg-publication-record__resources',
+      'mg-publication-record__access',
+      'mg-publication-record__access-row',
+      'mg-publication-record__files',
       'mg-publication-record__reading',
       'mg-publication-record__layout',
       'mg-publication-record__header',
@@ -3165,9 +3167,13 @@ npm run build</code></pre>
       'mg-mega-filter__trail',
       'mg-mega-filter__trail-step',
       'mg-mega-filter__highlight',
+      'mg-mega-content__overview',
+      'mg-mega-content__banner-only',
+      'mg-mega-content__banner-only-cta',
+      'mg-mega-topbar__item-chevron',
     ],
     hydration: {
-      note: "MegaMenu needs React: open and close state, keyboard navigation and the mobile drill-down are all component behaviour, so renderedHtml is not a working menu. This is a complex-tier component — fromElement reads timing, logo, finder/search options, language, labels and an optional inline data-sections attribute, and most integrations pass sections from an API in a consumer wrapper instead. Security: a section's bannerDescription is injected as raw HTML at the desktop banner, the no-items call-to-action panel and the mobile sidebar, and is NOT sanitised — unlike TextCta, Drawer and the card components, MegaMenu does not run DOMPurify. Sanitise it in the wrapper that builds sections, and never build it from untrusted input. bannerHeading and every title are rendered as text. Plain nav markup stays clickable before hydration and if hydration fails; the mg-mega-wrapper--js-active class is added on mount, so pointer-events restrictions apply only once the sidebar exists.",
+      note: "MegaMenu needs React: open and close state, keyboard navigation and the mobile drill-down are all component behaviour, so renderedHtml is not a working menu. This is a complex-tier component: fromElement reads logo, finder/search options, language, labels and an optional inline data-sections attribute, and most integrations pass sections from an API in a consumer wrapper instead. Security: a section's bannerDescription is injected as raw HTML at the desktop banner, the no-items call-to-action panel and the mobile sidebar, and is NOT sanitised; unlike TextCta, Drawer and the card components, MegaMenu does not run DOMPurify. Sanitise it in the wrapper that builds sections, and never build it from untrusted input. bannerHeading and every title are rendered as text. Plain nav markup stays clickable before hydration and if hydration fails; the mg-mega-wrapper--js-active class is added on mount, so pointer-events restrictions apply only once the sidebar exists.",
       selector: '[data-mg-mega-menu]',
       modules: hydrationModules('MegaMenu'),
       dataAttributes: {
@@ -3180,9 +3186,9 @@ npm run build</code></pre>
         'data-sections':
           "JSON array of menu sections: [{ title, items: [{ title, url }] }]. Note the item keys are title and url, not label and href. Required unless a consumer wrapper passes the sections prop itself — sections has no default and is required, so hydrating with neither throws and leaves the container empty. Invalid JSON is swallowed and also leaves the container empty. Trust boundary: a section's bannerDescription is rendered as unsanitised HTML (unlike TextCta, Drawer and the cards, MegaMenu does not run DOMPurify), so sanitise that field where you build this array.",
         'data-delay':
-          'Milliseconds before the menu closes on mouse leave (default 300).',
+          'Deprecated and ignored since MegaMenu 2.0 (panels no longer close on mouse leave).',
         'data-hover-delay':
-          'Milliseconds before the menu opens on hover (default 180).',
+          'Deprecated and ignored since MegaMenu 2.0 (panels no longer open on hover).',
         'data-logo-src': 'Logo image URL.',
         'data-logo-alt':
           "Alt text for the logo; also becomes the logo link's accessible name.",
