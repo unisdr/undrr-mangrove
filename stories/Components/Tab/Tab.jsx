@@ -32,13 +32,16 @@ export { DEFAULT_TAB_LABELS } from './_labels';
 /**
  * Renders a tab component with either stacked or horizontal layout.
  * @param {Object} props - The component props.
- * @param {Array} props.tabdata - An array of tab objects containing text, text_id, and data.
- * @param {string} [props.variant='horizontal'] - The layout variant, either 'stacked' or 'horizontal'.
+ * @param {Array<{text: string, text_id: string, data?: string, is_default?: string}>} props.tabdata - Tab labels, IDs, panel HTML, and optional default marker. Sanitize the HTML before passing it in data. Mangrove renders it unescaped.
+ * @param {'stacked'|'horizontal'} [props.variant='horizontal'] - The layout variant, either 'stacked' or 'horizontal'.
  * @param {boolean} [props.sticky=false] - Opt in to a sticky horizontal rail, confined to this tab set.
  * @param {boolean} [props.defaultOpen] - Whether stacked panels start open (true), closed (false), or default (undefined = open first).
  * @param {boolean} [props.singleOpen=false] - When true, only one stacked panel can be open at a time.
  * @param {boolean} [props.filterable=false] - When true, renders a search input to filter stacked sections.
- * @param {object} [props.labels] - UI label overrides.
+ * @param {boolean} [props.stackOnMobile=false] - Opt in to stacked disclosures below 480px for the horizontal variant.
+ * @param {string} [props.lang] - UI language tag; selects the built-in catalogue, with English fallback.
+ * @param {'ltr'|'rtl'|'auto'} [props.dir] - Explicit text direction; otherwise known catalogue languages select their direction.
+ * @param {{filterPlaceholder?: string, tabListLabel?: string}} [props.labels] - UI label overrides.
  * @param {string} [props.analyticsRegion] - Optional click-tracking region on the whole tab set, including its panels.
  * @returns {JSX.Element} A React component representing the tab structure.
  */
