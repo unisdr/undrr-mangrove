@@ -22,8 +22,9 @@ yarn-error.log
 .vscode/
 .yarn/cache/
 coverage/
+/.yarn/*
+!/.yarn/patches/
 /examples/react-aria-consumer/dist/
-/.yarn
 .cache
 CLAUDE.md
 CONTRIBUTING_ISSUES.md

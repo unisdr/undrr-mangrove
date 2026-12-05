@@ -1,16 +1,196 @@
-/** Copy HTML from the production manager and check its rendered inline text. */
+/** Verify rendered docs, generated snippets and copied HTML in production. */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 
 const base = process.env.HTML_STORYBOOK_URL || 'http://127.0.0.1:6099';
 const url = new URL(`${base.replace(/\/$/, '')}/`);
-url.searchParams.set('path', '/story/patterns-rich-content--editorial');
 url.searchParams.set('addonPanel', 'controls');
 const browser = await chromium.launch({ headless: true });
 const deadline = setTimeout(() => {
   console.error('HTML browser gate exceeded two minutes');
   browser.close().finally(() => process.exit(1));
 }, 120_000);
+
+const docsUrl = id => {
+  const docs = new URL('iframe.html', url);
+  docs.searchParams.set('id', id);
+  docs.searchParams.set('viewMode', 'docs');
+  return docs.href;
+};
+
+async function checkDocs(page) {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto(docsUrl('patterns-publication-record--docs'));
+  const publicationDocs = page.locator('#storybook-docs');
+  await publicationDocs
+    .getByRole('heading', { name: /Publication record prototype/ })
+    .waitFor();
+  await publicationDocs
+    .getByText('Showing {shown} of {total} files', { exact: false })
+    .waitFor();
+  await publicationDocs.getByRole('heading', { name: /Changelog/ }).waitFor();
+  await publicationDocs
+    .getByRole('switch', { name: 'Show code' })
+    .first()
+    .click();
+  await publicationDocs
+    .locator('pre')
+    .filter({
+      hasText: /<div\b[^>]*\bclass="mg-publication-record">/,
+    })
+    .waitFor();
+
+  await page.goto(docsUrl('components-notice-notice--docs'));
+  await page
+    .getByText('Scheduled maintenance update', { exact: true })
+    .first()
+    .waitFor();
+  await page.getByRole('switch', { name: 'Show code' }).first().click();
+  const noticeSource = page
+    .locator('pre')
+    .filter({ hasText: '<Notice' })
+    .filter({ hasText: 'title="Scheduled maintenance update"' });
+  await noticeSource.filter({ hasText: 'variant="info"' }).waitFor();
+  await page
+    .getByRole('combobox', { name: 'variant', exact: true })
+    .selectOption('positive');
+  await noticeSource.filter({ hasText: 'variant="positive"' }).waitFor();
+  await page
+    .getByRole('button', { name: 'Copy code', exact: true })
+    .first()
+    .click();
+  await page.waitForFunction(async () => {
+    const copied = await navigator.clipboard.readText();
+    return (
+      copied.includes('<Notice') &&
+      copied.includes('title="Scheduled maintenance update"') &&
+      copied.includes('variant="positive"')
+    );
+  });
+  assert.deepEqual(errors, [], 'Rendered docs must not raise uncaught errors');
+}
+
+// Exercise explicit Controls and props whose types come from server docgen.
+async function checkBookmarkedArgs(page) {
+  const bookmark = new URL('./', url);
+  const preview = page.frameLocator('#storybook-preview-iframe');
+  const open = async (id, args) => {
+    bookmark.searchParams.set('path', `/story/${id}`);
+    bookmark.searchParams.set('args', args);
+    await page.goto(bookmark.href);
+  };
+
+  await open(
+    'components-pageheader--default',
+    'languages[0].value:it;languages[0].label:ViaURL'
+  );
+  // Wait for the bookmarked values in the preview. The first render can
+  // briefly show the story defaults before the manager applies the URL.
+  const waitForBookmark = { state: 'attached', timeout: 15_000 };
+  const languages = preview.locator('.mg-page-header__select');
+  await languages
+    .locator('option')
+    .filter({ hasText: 'ViaURL' })
+    .waitFor(waitForBookmark);
+  assert.deepEqual(
+    (await languages.locator('option').allTextContents()).map(label =>
+      label.trim()
+    ),
+    ['ViaURL'],
+    'PageHeader should render the language list from the bookmarked args'
+  );
+
+  await open(
+    'components-notice-notice--info-notice',
+    'headingLevel:h5;isCompact:true'
+  );
+  await preview
+    .locator('.mg-notice.mg-notice--compact h5.mg-notice__title')
+    .waitFor(waitForBookmark);
+
+  await open(
+    'patterns-content-card--news',
+    'className:bookmarked-card;headingLevel:5;content.title:Story from bookmark'
+  );
+  await preview
+    .locator('[data-content-layout].bookmarked-card')
+    .getByRole('heading', { level: 5, name: 'Story from bookmark' })
+    .waitFor(waitForBookmark);
+
+  await open('components-highlightbox--default', 'float:start');
+  await preview
+    .locator('.mg-highlight-box--float-start')
+    .waitFor(waitForBookmark);
+
+  await open('components-forms-checkbox--default', 'disabled:true');
+  await preview
+    .locator('input[type="checkbox"]:disabled')
+    .waitFor(waitForBookmark);
+}
+
+async function checkStoryControls(page) {
+  const story = new URL('./', url);
+  story.searchParams.set('addonPanel', 'controls');
+  const preview = page.frameLocator('#storybook-preview-iframe');
+  const controls = page.getByRole('tabpanel', { name: /Controls/ });
+  const share = preview.locator('.mg-share');
+  const cite = preview.locator('.mg-cite-this');
+
+  story.searchParams.set('path', '/story/patterns-page-actions--page-actions');
+  await page.goto(story.href);
+  await share.waitFor();
+  await cite.waitFor();
+  await controls
+    .getByRole('switch', { name: 'share', checked: true })
+    .press('Space');
+  await share.waitFor({ state: 'detached' });
+  await cite.waitFor();
+  await controls
+    .getByRole('switch', { name: 'cite', checked: true })
+    .press('Space');
+  await cite.waitFor({ state: 'detached' });
+
+  story.searchParams.set('args', 'share:false;cite:true');
+  await page.goto(story.href);
+  await controls
+    .getByRole('switch', { name: 'share', checked: false })
+    .waitFor();
+  await cite.waitFor();
+  await share.waitFor({ state: 'detached' });
+
+  story.searchParams.set('path', '/story/components-highlightbox--default');
+  story.searchParams.delete('args');
+  await page.goto(story.href);
+  const float = controls.getByRole('group', { name: 'float', exact: true });
+  await float.getByRole('radio', { name: 'None' }).waitFor();
+  await float.getByRole('radio', { name: 'start' }).check();
+  await preview.locator('.mg-highlight-box--float-start').waitFor();
+  await float.getByRole('radio', { name: 'end' }).check();
+  await preview.locator('.mg-highlight-box--float-end').waitFor();
+  await float.getByRole('radio', { name: 'None' }).check();
+  const floating = preview.locator('[class*="mg-highlight-box--float-"]');
+  await floating.waitFor({ state: 'detached' });
+
+  story.searchParams.set('path', '/story/components-highlightbox--float-start');
+  await page.goto(story.href);
+  await preview.locator('.mg-highlight-box--float-start').waitFor();
+  await float.getByRole('radio', { name: 'None' }).check();
+  await page.waitForURL(
+    address => address.searchParams.get('args') === 'float:!null'
+  );
+  await page.reload();
+  await float.getByRole('radio', { name: 'None', checked: true }).waitFor();
+  await preview.locator('.mg-highlight-box').waitFor();
+  await floating.waitFor({ state: 'detached' });
+
+  story.searchParams.set('args', 'float:null');
+  await page.goto(story.href);
+  await preview
+    .locator('.mg-highlight-box:not([class*="mg-highlight-box--float-"])')
+    .waitFor();
+}
 
 try {
   const context = await browser.newContext({
@@ -92,7 +272,7 @@ try {
       )
     );
   }
-  await page.getByRole('button', { name: /locale English/ }).click();
+  await page.getByRole('button', { name: /^locale( |$)/ }).click();
   await page.getByRole('option', { name: /Arabic/ }).click();
   await preview.locator('.mg-content[dir="rtl"]').waitFor();
   await page.waitForFunction(() =>
@@ -120,8 +300,9 @@ try {
 
   // The manager remains mounted during sidebar navigation; channel listeners
   // must follow its new story ID rather than retain their first closure.
+  // Storybook 11 sidebar entries are items keyed by story ID, not links.
   await page
-    .locator('a[href="/?path=/story/components-tabs--tabs-with-default"]')
+    .locator('[data-item-id="components-tabs--tabs-with-default"]')
     .click();
   await tabs.getByRole('tab', { name: 'Tab title 2', exact: true }).waitFor();
   await panel.getByRole('button', { name: 'Copy', exact: true }).click();
@@ -198,8 +379,12 @@ try {
     !updated.includes('risk_register'),
     'Previous story HTML must not survive navigation'
   );
+  const docsPage = await context.newPage();
+  await checkDocs(docsPage);
+  await checkBookmarkedArgs(docsPage);
+  await checkStoryControls(docsPage);
   console.log(
-    'HTML gate passed: clipboard punctuation, five themes, RTL, live interaction and Controls updates.'
+    'HTML gate passed: rendered docs, generated JSX and HTML, clipboard punctuation, five themes, RTL, live interaction, Controls updates and bookmarked args.'
   );
 } finally {
   clearTimeout(deadline);

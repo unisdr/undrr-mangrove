@@ -6,6 +6,9 @@ import { Loader } from '../../Utilities/Loader/Loader';
 
 export { getGalleryLabels } from './_labels';
 export { DEFAULT_GALLERY_LABELS } from './_labels';
+
+// Bubbling event dispatched from the gallery root when the visible item changes.
+const GALLERY_CHANGE_EVENT = 'mg-gallery:change';
 // Styles imported via stories/assets/scss/_components.scss to maintain Sass cascade
 
 const cls = (...classes) =>
@@ -29,6 +32,31 @@ const THUMBNAIL_PREVIEW_FOCUSABLE_SELECTOR = [
   '[tabindex]',
 ].join(',');
 
+/**
+ * Gallery component.
+ *
+ * Shows one media item at a time (an image, a video, an embed or authored
+ * HTML) with optional thumbnails, navigation arrows and captions. When a
+ * visitor changes the visible item, the root dispatches a bubbling
+ * `mg-gallery:change` event.
+ *
+ * @param {Object} props
+ * @param {Array<{id: string, type?: 'image'|'video'|'embed'|'html', src?: string, alt?: string, title?: string, description?: string, thumbnail?: string, poster?: string, embedUrl?: string, html?: string}>} props.media Media items, each with a unique `id`. `type` defaults to `image`; `embedUrl` is for `embed` items and falls back to `src`; `html` is for `html` items and is rendered with `dangerouslySetInnerHTML`, so sanitise it before passing it in
+ * @param {number} [props.initialIndex=0]                    Index of the item shown first
+ * @param {boolean} [props.showThumbnails=true]              Show the thumbnail list
+ * @param {'left'|'bottom'} [props.thumbnailPosition='left'] Where the thumbnail list sits
+ * @param {boolean} [props.showArrows=true]                  Show the previous and next arrows
+ * @param {'overlay'|'corner'} [props.arrowStyle='overlay']  Arrows at either side of the media, or grouped in its bottom corner
+ * @param {boolean} [props.showDescription=true]             Show each item's title and description
+ * @param {boolean} [props.enableKeyboard=true]              Navigate with the arrow keys, Home and End
+ * @param {boolean} [props.loop=false]                       Wrap from the last item to the first, and back
+ * @param {Function} [props.onMediaChange]                   Called with `(index, item)` on each navigation, including selecting the item already shown
+ * @param {string} [props.lang]                              UI language tag; selects the built-in catalogue, with English fallback
+ * @param {'ltr'|'rtl'|'auto'} [props.dir]                   Explicit text direction; otherwise known catalogue languages select their direction
+ * @param {{galleryAriaLabel?: string, prevLabel?: string, nextLabel?: string, loadingLabel?: string}} [props.labels] Explicit UI label overrides; omitted keys use the selected catalogue, then English
+ * @param {string} [props.analyticsRegion='gallery']         `data-vf-google-analytics-region` on the root; pass an empty string to omit it
+ * @returns {JSX.Element} Rendered gallery
+ */
 function GalleryComponent({
   media,
   initialIndex = 0,
@@ -43,6 +71,7 @@ function GalleryComponent({
   lang,
   dir,
   labels,
+  analyticsRegion = 'gallery',
 }) {
   const { galleryAriaLabel, prevLabel, nextLabel, loadingLabel } =
     getGalleryLabels(lang, labels);
@@ -55,6 +84,7 @@ function GalleryComponent({
   const thumbnailPreviewRefs = useRef([]);
   const touchStartX = useRef(null);
   const touchEndX = useRef(null);
+  const pendingChange = useRef(null);
 
   const activeItem = media[activeIndex];
 
@@ -84,9 +114,37 @@ function GalleryComponent({
     });
   }, [media]);
 
-  // Handle thumbnail click
-  const handleThumbnailClick = useCallback(
-    index => {
+  // One `mg-gallery:change` for each change a visitor makes, sent after the
+  // new item is on screen. The handlers record how the change was made; the
+  // initial render records nothing, so it sends nothing. The detail carries
+  // position and method only, never a caption, title or address.
+  useEffect(() => {
+    const change = pendingChange.current;
+    const target = galleryRef.current;
+    pendingChange.current = null;
+    if (!change || !target) return;
+    const EventClass =
+      target.ownerDocument?.defaultView?.CustomEvent || CustomEvent;
+    // The region the click tracker reports for the arrows and thumbnails.
+    const region =
+      target.closest('[data-vf-google-analytics-region]')?.dataset
+        .vfGoogleAnalyticsRegion ?? '';
+    target.dispatchEvent(
+      new EventClass(GALLERY_CHANGE_EVENT, {
+        bubbles: true,
+        composed: true,
+        detail: { region, ...change },
+      })
+    );
+  }, [activeIndex]);
+
+  // Show an item. `method` is how the visitor asked for it: `click` (an
+  // arrow button), `thumbnail`, `swipe` or `key`.
+  const goTo = useCallback(
+    (index, method) => {
+      if (index !== activeIndex) {
+        pendingChange.current = { index, count: media.length, method };
+      }
       setActiveIndex(index);
       if (onMediaChange) {
         onMediaChange(index, media[index]);
@@ -106,26 +164,32 @@ function GalleryComponent({
         });
       }
     },
-    [media, onMediaChange]
+    [activeIndex, media, onMediaChange]
   );
 
   // Navigate to next item
-  const handleNext = useCallback(() => {
-    if (activeIndex < media.length - 1) {
-      handleThumbnailClick(activeIndex + 1);
-    } else if (loop) {
-      handleThumbnailClick(0);
-    }
-  }, [activeIndex, media.length, handleThumbnailClick, loop]);
+  const handleNext = useCallback(
+    method => {
+      if (activeIndex < media.length - 1) {
+        goTo(activeIndex + 1, method);
+      } else if (loop) {
+        goTo(0, method);
+      }
+    },
+    [activeIndex, media.length, goTo, loop]
+  );
 
   // Navigate to previous item
-  const handlePrevious = useCallback(() => {
-    if (activeIndex > 0) {
-      handleThumbnailClick(activeIndex - 1);
-    } else if (loop) {
-      handleThumbnailClick(media.length - 1);
-    }
-  }, [activeIndex, handleThumbnailClick, loop, media.length]);
+  const handlePrevious = useCallback(
+    method => {
+      if (activeIndex > 0) {
+        goTo(activeIndex - 1, method);
+      } else if (loop) {
+        goTo(media.length - 1, method);
+      }
+    },
+    [activeIndex, goTo, loop, media.length]
+  );
 
   // Keyboard navigation (scoped to gallery when focused)
   const handleKeyDown = useCallback(
@@ -135,31 +199,25 @@ function GalleryComponent({
       switch (e.key) {
         case 'ArrowLeft':
           e.preventDefault();
-          handlePrevious();
+          handlePrevious('key');
           break;
         case 'ArrowRight':
           e.preventDefault();
-          handleNext();
+          handleNext('key');
           break;
         case 'Home':
           e.preventDefault();
-          handleThumbnailClick(0);
+          goTo(0, 'key');
           break;
         case 'End':
           e.preventDefault();
-          handleThumbnailClick(media.length - 1);
+          goTo(media.length - 1, 'key');
           break;
         default:
           break;
       }
     },
-    [
-      enableKeyboard,
-      handleNext,
-      handlePrevious,
-      handleThumbnailClick,
-      media.length,
-    ]
+    [enableKeyboard, handleNext, handlePrevious, goTo, media.length]
   );
 
   // Touch/swipe handlers for mobile
@@ -181,10 +239,10 @@ function GalleryComponent({
     if (Math.abs(swipeDistance) > minSwipeDistance) {
       if (swipeDistance > 0) {
         // Swiped left, go to next image
-        handleNext();
+        handleNext('swipe');
       } else {
         // Swiped right, go to previous image
-        handlePrevious();
+        handlePrevious('swipe');
       }
     }
 
@@ -204,6 +262,7 @@ function GalleryComponent({
       className={galleryClasses}
       role="region"
       aria-label={galleryAriaLabel}
+      data-vf-google-analytics-region={analyticsRegion || undefined}
       tabIndex={enableKeyboard ? 0 : undefined}
       onKeyDown={handleKeyDown}
     >
@@ -286,18 +345,20 @@ function GalleryComponent({
           <>
             <button
               className="mg-gallery__arrow mg-gallery__arrow--prev"
-              onClick={handlePrevious}
+              onClick={() => handlePrevious('click')}
               disabled={!loop && activeIndex === 0}
               aria-label={prevLabel}
+              data-vf-analytics-label="Gallery: Previous"
               type="button"
             >
               ‹
             </button>
             <button
               className="mg-gallery__arrow mg-gallery__arrow--next"
-              onClick={handleNext}
+              onClick={() => handleNext('click')}
               disabled={!loop && activeIndex === media.length - 1}
               aria-label={nextLabel}
+              data-vf-analytics-label="Gallery: Next"
               type="button"
             >
               ›
@@ -308,18 +369,20 @@ function GalleryComponent({
           <div className="mg-gallery__arrow-controls">
             <button
               className="mg-gallery__arrow-button mg-gallery__arrow-button--prev"
-              onClick={handlePrevious}
+              onClick={() => handlePrevious('click')}
               disabled={!loop && activeIndex === 0}
               aria-label={prevLabel}
+              data-vf-analytics-label="Gallery: Previous"
               type="button"
             >
               ‹
             </button>
             <button
               className="mg-gallery__arrow-button mg-gallery__arrow-button--next"
-              onClick={handleNext}
+              onClick={() => handleNext('click')}
               disabled={!loop && activeIndex === media.length - 1}
               aria-label={nextLabel}
+              data-vf-analytics-label="Gallery: Next"
               type="button"
             >
               ›
@@ -361,11 +424,12 @@ function GalleryComponent({
                   !item.thumbnail &&
                   'mg-gallery__thumbnail--html'
               )}
-              onClick={() => handleThumbnailClick(index)}
+              onClick={() => goTo(index, 'thumbnail')}
               role="tab"
               aria-selected={index === activeIndex}
               aria-current={index === activeIndex ? 'true' : undefined}
               aria-label={`View ${item.title || item.alt || 'content'}`}
+              data-vf-analytics-label="Gallery: Thumbnail"
               type="button"
             >
               {item.type === 'html' && !item.thumbnail && item.html ? (
@@ -454,6 +518,13 @@ GalleryComponent.propTypes = {
     nextLabel: PropTypes.string,
     loadingLabel: PropTypes.string,
   }),
+  /** `data-vf-google-analytics-region` on the root; pass an empty string to omit it. */
+  analyticsRegion: PropTypes.string,
 };
 
-export const Gallery = React.memo(GalleryComponent);
+// The cast is for Storybook's docgen server: without React's type
+// definitions, `React.memo` returns `any` and hides the props documented
+// above. It has no effect at run time.
+export const Gallery = /** @type {typeof GalleryComponent} */ (
+  React.memo(GalleryComponent)
+);

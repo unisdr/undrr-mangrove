@@ -15,6 +15,34 @@ import {
 
 const EMPTY_ITEMS = [];
 
+/** @typedef {{id: string | number, label: string}} ComboBoxItem */
+
+/**
+ * Searchable field for choosing an item or entering a custom value.
+ *
+ * @param {Object} props
+ * @param {string} props.label Field label
+ * @param {string} [props.id] ID for the text input
+ * @param {boolean} [props.hideLabel=false] Visually hide the label
+ * @param {ComboBoxItem[]} [props.items=[]] Choices to filter
+ * @param {string} [props.placeholder] Text shown while the input is empty
+ * @param {string} [props.inputValue] Controlled input text
+ * @param {string} [props.defaultInputValue] Initial uncontrolled input text
+ * @param {(value: string) => void} [props.onInputChange] Called when the input text changes
+ * @param {string | number | null} [props.selectedKey] Controlled selection, or null to clear it
+ * @param {string | number | null} [props.defaultSelectedKey] Initial uncontrolled selection, or null for no selection
+ * @param {(key: string | number | null) => void} [props.onSelectionChange] Called when the selection changes
+ * @param {boolean} [props.allowsCustomValue=false] Allow text that does not match an item
+ * @param {boolean} [props.required=false] Require a value for form submission
+ * @param {boolean} [props.disabled=false] Disable the field
+ * @param {boolean} [props.error] Set an external invalid state
+ * @param {string} [props.helpText] Help text below the field
+ * @param {string} [props.errorText] Message shown when the field is invalid
+ * @param {string} [props.openButtonLabel='Show suggestions'] Accessible label for the suggestions button
+ * @param {Element} [props.popoverContainer] Host element for the suggestion list portal
+ * @param {string} [props.name] Form field name
+ * @param {string} [props.className] Additional class for the root element
+ */
 export function ComboBox({
   label,
   id,
