@@ -1533,6 +1533,13 @@
       "Padded Variant"
     ]
   },
+  "design-decisions-delta-2027": {
+    "props": {},
+    "examples": [
+      "Compare themes",
+      "Same components"
+    ]
+  },
   "design-decisions-grid-layout": {
     "props": {},
     "examples": [
