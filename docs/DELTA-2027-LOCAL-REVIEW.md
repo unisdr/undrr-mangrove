@@ -2,7 +2,7 @@
 
 Compare the existing Delta theme with Delta 2027, based on Anders's v0.7.2 handoff. Both panes use the same existing Mangrove components and content. Each pane is a separate document, so its theme styles cannot affect the other pane.
 
-This guide covers the theme review in [draft PR #1498](https://github.com/unisdr/undrr-mangrove/pull/1498). For package paths, token mappings and implementation limits, see [Delta 2027 theme](DELTA-2027.md).
+This guide covers the theme review in [draft PR #1523](https://github.com/unisdr/undrr-mangrove/pull/1523). For package paths, token mappings and implementation limits, see [Delta 2027 theme](DELTA-2027.md).
 
 ## Open the comparison
 

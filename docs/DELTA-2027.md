@@ -2,7 +2,7 @@
 
 Delta 2027 applies Anders's v0.7.2 design handoff to existing Mangrove components. It adds a separate theme alongside the existing Delta theme, which keeps its name, stylesheet and appearance.
 
-The implementation is available for review in [draft PR #1498](https://github.com/unisdr/undrr-mangrove/pull/1498), on the Mangrove 3 stack. Design approval and validation in the Delta application are still pending.
+The implementation is available for review in [draft PR #1523](https://github.com/unisdr/undrr-mangrove/pull/1523), for Mangrove 3. Design approval and validation in the Delta application are still pending.
 
 ## Try the theme
 
@@ -16,7 +16,7 @@ Use separate wrappers or frames for different brands. Nesting another brand insi
 
 ## How the tokens reach components
 
-A token gives a value a name, such as an action colour or a spacing size. Under the aligned shared contract ([proposal](proposals/delta-token-exchange.md)), `tokens/delta-2027.tokens.json` uses the same top-level groups and paths (`primitive`, `semantic`, `typography`, `spacing.{2xs..3xl}`, `radius`, `shadow`, `motion`, `layout`, `accessibility`) as Mangrove's base and UNDRR sources, emitting clean `--mg-semantic-*`, `--mg-typography-*`, and `--mg-spacing-*` properties alongside legacy `--mg-color-*` adapters.
+A token gives a value a name, such as an action colour or a spacing size. Under the aligned shared contract ([specification](proposals/delta-token-exchange.md)), `tokens/delta-2027.tokens.json` uses the same top-level groups and paths (`primitive`, `semantic`, `typography`, `spacing.{2xs..3xl}`, `radius`, `shadow`, `motion`, `layout`, `accessibility`) as Mangrove's base and UNDRR sources, emitting clean `--mg-semantic-*`, `--mg-typography-*`, and `--mg-spacing-*` properties alongside legacy `--mg-color-*` adapters.
 
 DTCG defines a shared format for token names, types and values. The Mangrove build combines the Delta source with inherited Mangrove values, then produces CSS and a complete JSON file for other tools. See [Design-token sources](DESIGN-TOKENS.md) for the format and build rules.
 

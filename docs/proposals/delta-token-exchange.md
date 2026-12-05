@@ -1,6 +1,6 @@
 # Shared Mangrove–Delta DTCG 2025.10 Token Specification
 
-**Status: proposed alignment (stacked on [PR #1498](https://github.com/unisdr/undrr-mangrove/pull/1498)) for agreement with Anders and [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).**
+**Mangrove 3 implementation.** See the [decision in #1495](https://github.com/unisdr/undrr-mangrove/issues/1495#issuecomment-7443238110) and [implementation in #1523](https://github.com/unisdr/undrr-mangrove/pull/1523).
 
 > **Read the full specification & migration docs:**
 >
@@ -9,16 +9,16 @@
 > - **Standalone Mangrove / UNDRR DTCG 2025.10 JSON:** [`mangrove-shared-contract.dtcg.tokens.json`](mangrove-shared-contract.dtcg.tokens.json)
 > - **Step-by-step migration guide & Claude Code prompt for Anders:** [`delta-poc-migration-guide.md`](delta-poc-migration-guide.md)
 
-This proposal moves Mangrove and Delta 2027 onto **the exact same DTCG 2025.10 token schema**. Both systems publish the same top-level groups and semantic token paths (`primitive`, `semantic`, `typography`, `spacing.{2xs..3xl}`, `radius`, `shadow`, `motion`, `layout`, `accessibility`) with different brand values, while Mangrove's existing `--mg-*` CSS custom properties and legacy Sass outputs remain 100% unchanged and backwards-compatible.
+Mangrove and Delta 2027 share a DTCG 2025.10 semantic token contract. Both systems publish the same top-level groups and semantic token paths (`primitive`, `semantic`, `typography`, `spacing.{2xs..3xl}`, `radius`, `shadow`, `motion`, `layout`, `accessibility`) with different brand values, while Mangrove's existing `--mg-*` CSS custom properties and legacy Sass outputs remain 100% unchanged and backwards-compatible.
 
 ## Format and DTCG Exchange Files
 
-All specs conform to the [DTCG 2025.10 format specification](https://www.designtokens.org/tr/2025.10/format/). For external consumers, designers, and tools like Claude Code, use the **clean standalone shared-contract files**; for full Mangrove package builds (including legacy `--mg-color-*` aliases), use the generated exports from [`scripts/build-tokens.cjs`](../../scripts/build-tokens.cjs):
+Use the standalone shared-contract examples to review the [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) paths or try the Delta PoC migration. For integration, use the versioned exports under `tokens/` in the assembled package. To generate the full exports locally, run `yarn build:tokens` and look in `dist/tokens/`.
 
 | System                          | Clean standalone DTCG 2025.10 JSON                                                                                    | Full Mangrove build DTCG export                                        | Editable source                                                                                                                   | Notes                                                                           |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Delta 2027 (aligned PoC)        | [delta-shared-contract.dtcg.tokens.json](delta-shared-contract.dtcg.tokens.json) _(122 tokens, self-contained)_       | [delta-2027.dtcg.tokens.json](delta-2027.dtcg.tokens.json)             | [`tokens/delta-2027.tokens.json`](../../tokens/delta-2027.tokens.json)                                                            | Ready to feed straight into Anders's PoC or Claude Code                         |
-| Mangrove / UNDRR default        | [mangrove-shared-contract.dtcg.tokens.json](mangrove-shared-contract.dtcg.tokens.json) _(116 tokens, self-contained)_ | [mangrove-default.dtcg.tokens.json](mangrove-default.dtcg.tokens.json) | [`tokens/mangrove.tokens.json`](../../tokens/mangrove.tokens.json) + [`tokens/undrr.tokens.json`](../../tokens/undrr.tokens.json) | Identical shared semantic contract; legacy `--mg-*` bundles stay byte-identical |
+| Delta 2027 (aligned PoC)        | [delta-shared-contract.dtcg.tokens.json](delta-shared-contract.dtcg.tokens.json) _(122 tokens, self-contained)_       | `dist/tokens/delta-2027.tokens.json`             | [`tokens/delta-2027.tokens.json`](../../tokens/delta-2027.tokens.json)                                                            | Ready to feed straight into Anders's PoC or Claude Code                         |
+| Mangrove / UNDRR default        | [mangrove-shared-contract.dtcg.tokens.json](mangrove-shared-contract.dtcg.tokens.json) _(116 tokens, self-contained)_ | `dist/tokens/mangrove.tokens.json` | [`tokens/mangrove.tokens.json`](../../tokens/mangrove.tokens.json) + [`tokens/undrr.tokens.json`](../../tokens/undrr.tokens.json) | Identical shared semantic contract; legacy `--mg-*` bundles stay byte-identical |
 | Delta v0.7.2 (historical input) | —                                                                                                                     | [delta-v0.7.2.dtcg.tokens.json](delta-v0.7.2.dtcg.tokens.json)         | Anders's 17 Nov 2026 handoff (`sha256: e25a55fd...`)                                                                              | Retained unmodified for diffing and verification                                |
 
 For a human-readable glossary of every token name, its plain-English meaning, its `--mg-*` CSS variable, and sample values for both brands, see [`shared-token-specification.md`](shared-token-specification.md).

@@ -1,8 +1,8 @@
 # Delta v0.7.2 → Shared Contract Mapping
 
-Mapping between Anders's Delta v0.7.2 design handoff (received 17 November 2026), Mangrove's existing CSS custom-property adapters, and the proposed shared DTCG 2025.10 semantic contract tracked by [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
+Mapping between Anders's Delta v0.7.2 design handoff (received 17 November 2026), Mangrove's existing CSS custom-property adapters, and the shared DTCG 2025.10 semantic contract tracked by [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
 
-For the full side-by-side Mangrove vs. Delta DTCG specification and Anders's v0.7.2 migration table, see [Proposed shared token contract](proposals/delta-token-exchange.md).
+For the full side-by-side Mangrove vs. Delta DTCG specification and Anders's v0.7.2 migration table, see [Shared token contract](proposals/delta-token-exchange.md).
 
 ## Shared Contract Groups
 

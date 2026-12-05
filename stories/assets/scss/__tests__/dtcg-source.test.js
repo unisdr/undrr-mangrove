@@ -577,21 +577,6 @@ describe('self-contained portable exchange documents', () => {
     expect(mangroveValues.get('semantic.action.default')).not.toEqual(
       deltaValues.get('semantic.action.default')
     );
-
-    const proposalMangrove = JSON.parse(
-      fs.readFileSync(
-        path.join(ROOT, 'docs/proposals/mangrove-default.dtcg.tokens.json'),
-        'utf8'
-      )
-    );
-    const proposalDelta = JSON.parse(
-      fs.readFileSync(
-        path.join(ROOT, 'docs/proposals/delta-2027.dtcg.tokens.json'),
-        'utf8'
-      )
-    );
-    expect(proposalMangrove).toEqual(documents.get('mangrove.tokens.json'));
-    expect(proposalDelta).toEqual(documents.get('delta-2027.tokens.json'));
   });
 
   test('standalone shared-contract JSON files are valid, self-contained, and cover 100% of Delta v0.7.2', () => {

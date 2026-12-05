@@ -28,7 +28,7 @@ The standalone example independently resolves the complete token documents and d
 - [Isolated ComboBox proof guide](https://github.com/unisdr/undrr-mangrove/blob/khawkins98/delta-2027-combobox-proof/docs/DELTA-2027-COMBOBOX-PROOF.md)
 - [Standalone source-edit screenshot](review/delta-2027/token-only-source-edit.png)
 
-The ComboBox source and its evidence live on `khawkins98/delta-2027-combobox-proof`. The core theme and standalone example live on `khawkins98/delta-2027-theme`, in draft PR #1498.
+The ComboBox source and its evidence live on `khawkins98/delta-2027-combobox-proof`. The core theme and standalone example are reviewed in [draft PR #1523](https://github.com/unisdr/undrr-mangrove/pull/1523).
 
 ## Validation
 
