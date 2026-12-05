@@ -18,7 +18,7 @@
  *    component build, whose keys become `components/<Key>.js`.
  * 3. `package.json` — the `scss` script's Sass directory compile
  *    (`stories/assets/scss` -> `stories/assets/css`), whose output becomes
- *    `css/`, plus the six standalone React Aria stylesheets.
+ *    `css/`, plus the scoped ComboBox and standalone brand stylesheets.
  * 4. `scripts/copy-docs-to-dist.mjs` — `DOCS_SOURCES` and the `llms-*.txt`
  *    sub-manifests the AI manifest generator writes, which become `docs/`.
  *
@@ -155,13 +155,7 @@ function publishedPaths() {
   const storiesRoot = path.join(ROOT, 'stories');
   for (const file of walk(storiesRoot)) {
     if (!file.endsWith('.scss')) continue;
-    const published = `scss/${rel(storiesRoot, file)}`;
-    if (
-      published.startsWith('scss/assets/scss/aria/') &&
-      published !== 'scss/assets/scss/aria/_combo-box.scss'
-    )
-      continue;
-    paths.add(published);
+    paths.add(`scss/${rel(storiesRoot, file)}`);
   }
 
   // docs/ — the editorial manual and the llms-*.txt sub-manifests.

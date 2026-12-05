@@ -45,9 +45,8 @@ entry is `components/ComboBox.js` and requires React Aria Components in the
 consuming application, including a Drupal page that mounts a React island.
 CSS-only and server-rendered controls do not load that runtime.
 
-The broad `.react-aria-*` stylesheet used in the Storybook research gallery is
-not published. See [React Aria inside Mangrove](REACT-ARIA-BOUNDARY.md) for the
-component ownership rule.
+See [React Aria inside Mangrove](REACT-ARIA-BOUNDARY.md) for the component
+ownership rule.
 
 ### JavaScript modules
 

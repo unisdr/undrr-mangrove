@@ -146,10 +146,10 @@ describe('the published-path model', () => {
       return found;
     };
 
-    const researchFiles = walk(
-      path.join(dist, 'assets', 'scss', 'aria')
-    ).filter(file => path.basename(file) !== '_combo-box.scss');
-    expect(researchFiles).toEqual([]);
+    const ariaSassFiles = walk(path.join(dist, 'assets', 'scss', 'aria')).map(
+      file => path.basename(file)
+    );
+    expect(ariaSassFiles).toEqual(['_combo-box.scss']);
 
     const inDist = new Set();
     for (const file of walk(dist)) {

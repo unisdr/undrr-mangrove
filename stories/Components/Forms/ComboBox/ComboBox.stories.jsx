@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { I18nProvider } from 'react-aria-components';
+import { resolveLanguage } from '../../../../.storybook/language';
 import ComboBox from './ComboBox';
 import { Drawer } from '../../Navigation/Drawer/Drawer';
 import '../../../assets/scss/aria/_combo-box.scss';
@@ -12,6 +14,13 @@ const hazards = [
 export default {
   title: 'Components/Forms/ComboBox',
   component: ComboBox,
+  decorators: [
+    (Story, { globals }) => (
+      <I18nProvider locale={resolveLanguage(globals).lang}>
+        <Story />
+      </I18nProvider>
+    ),
+  ],
   args: {
     label: 'Hazard type',
     placeholder: 'Search hazards',

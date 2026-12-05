@@ -18,8 +18,6 @@ Mangrove serves server-rendered Drupal and vanilla JavaScript, and some Drupal p
 
 The consumer CRUD example uses the existing Drawer for the longer create/edit form and a native `<dialog>` for the short delete confirmation, following ShareButtons' modal pattern. The dialog styling is local to that example; it does not publish a generic modal API.
 
-`aria/react-aria.css` remains a Storybook research artifact and is excluded from the npm and CDN package. It targets React Aria's default classes across many controls and would create a second visual API beside the existing `mg-` controls. Those default classes also disappear when an application supplies `className`, so they are a weak contract for consumer code. See [React Aria's styling guide](https://react-aria.adobe.com/styling).
-
 ## Adding a React Aria implementation
 
 1. State the user need and compare the existing Mangrove component. If the job is the same, extend or replace that component behind its current public API; document migration only when the API must change. If the job differs, give it a distinct, user-facing name such as ComboBox.
@@ -29,4 +27,4 @@ The consumer CRUD example uses the existing Drawer for the longer create/edit fo
 5. For overlays, define portal placement and theme inheritance with the consumer. The current ComboBox has a `popoverContainer` escape hatch because React Aria's portal container API is unstable. The first Escape closes suggestions inside Mangrove's Drawer; check focus and stacking order in the consuming host. Before adding a second overlay-based control, decide on one shared portal policy rather than repeating escape hatches.
 6. Verify the five themes, keyboard, pointer and touch, validation, Arabic/RTL, zoom, forced colours and reduced motion as applicable. Keep both the React and vanilla/Drupal paths usable where Mangrove already supports both.
 
-The [ComboBox](../stories/Components/Forms/ComboBox/ComboBox.mdx) is the first candidate under this policy. It is still a pilot until a product application exercises the published package and its CSS cascade. The broad gallery remains useful for evaluating primitives; it is not a catalogue of promised Mangrove components.
+The [ComboBox](../stories/Components/Forms/ComboBox/ComboBox.mdx) is the first candidate under this policy. It is still a pilot until a product application exercises the published package and its CSS cascade. The [research galleries](https://github.com/unisdr/undrr-mangrove/blob/0c4307822e665958eb8cb206c491fb0786900998/stories/Documentation) and [architecture notes](https://github.com/unisdr/undrr-mangrove/blob/0c4307822e665958eb8cb206c491fb0786900998/docs/ARIA-ARCHITECTURE-NOTES.md) are archived at the experimental revision.

@@ -153,7 +153,7 @@ describe('design-token generator', () => {
     }
     expect(literals.length).toBeGreaterThan(10);
 
-    // Scoped to hand-written themes and adapter files where duplication has
+    // Scoped to hand-written themes where duplication has
     // occurred. (_tokens-data-viz.scss does re-state neutral and DELTA channel
     // values; that palette is a separate concern and is not migrated here.)
     const hardcoded = [];
@@ -161,8 +161,6 @@ describe('design-token generator', () => {
       ...['preventionweb', 'irp', 'mcr', 'delta'].map(
         brand => `stories/assets/scss/_theme-${brand}.scss`
       ),
-      'stories/assets/scss/aria/_runtime-theme-aliases.scss',
-      'stories/assets/scss/aria/_tokens-shared.scss',
       'stories/assets/scss/_tokens-tabs.scss',
       'stories/assets/scss/_variables.scss',
     ];
