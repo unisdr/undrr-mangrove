@@ -384,6 +384,39 @@
       "Row States"
     ]
   },
+  "components-forms-combobox": {
+    "props": {
+      "allowsCustomValue": "bool | optional | default=false | described",
+      "className": "string | optional | no default | described",
+      "defaultInputValue": "string | optional | no default | described",
+      "defaultSelectedKey": "string | number | optional | no default | described",
+      "disabled": "bool | optional | default=false | described",
+      "error": "bool | optional | no default | described",
+      "errorText": "string | optional | no default | described",
+      "helpText": "string | optional | no default | described",
+      "hideLabel": "bool | optional | default=false | described",
+      "id": "string | optional | no default | described",
+      "inputValue": "string | optional | no default | described",
+      "items": "{ id: string | number, label: string }[] | optional | default=[] | described",
+      "label": "string | required | no default | described",
+      "name": "string | optional | no default | described",
+      "onInputChange": "func | optional | no default | described",
+      "onSelectionChange": "func | optional | no default | described",
+      "openButtonLabel": "string | optional | default='Show suggestions' | described",
+      "placeholder": "string | optional | no default | described",
+      "popoverContainer": "object | optional | no default | described",
+      "required": "bool | optional | default=false | described",
+      "selectedKey": "string | number | optional | no default | described"
+    },
+    "examples": [
+      "Default",
+      "Custom Value",
+      "Invalid",
+      "Disabled",
+      "In Drawer",
+      "Controlled"
+    ]
+  },
   "components-forms-form-action": {
     "props": {
       "action": "element | required | no default | described",

@@ -270,6 +270,10 @@ export function buildPackageJson(pkg) {
     keywords: pkg.keywords,
     author: pkg.author,
     license: pkg.license,
+    // Component dependencies are optional at the package level because a
+    // CSS-only or vanilla JS consumer does not load the React entries.
+    peerDependencies: pkg.peerDependencies,
+    peerDependenciesMeta: pkg.peerDependenciesMeta,
   };
 }
 

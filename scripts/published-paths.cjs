@@ -18,7 +18,7 @@
  *    component build, whose keys become `components/<Key>.js`.
  * 3. `package.json` — the `scss` script's Sass directory compile
  *    (`stories/assets/scss` -> `stories/assets/css`), whose output becomes
- *    `css/`.
+ *    `css/`, plus the scoped ComboBox and standalone brand stylesheets.
  * 4. `scripts/copy-docs-to-dist.mjs` — `DOCS_SOURCES` and the `llms-*.txt`
  *    sub-manifests the AI manifest generator writes, which become `docs/`.
  *
@@ -139,6 +139,14 @@ function publishedPaths() {
     const stem = rel(scssRoot, file).replace(/\.scss$/, '');
     paths.add(`css/${stem}.css`);
     paths.add(`css/${stem}.css.map`);
+  }
+
+  // Scoped optional control CSS and framework-neutral per-brand tokens.
+  if (fs.existsSync(path.join(scssRoot, 'aria/_combo-box.scss'))) {
+    paths.add('css/combo-box.css');
+    for (const brand of ['mangrove', 'preventionweb', 'irp', 'mcr', 'delta']) {
+      paths.add(`css/tokens/${brand}.css`);
+    }
   }
 
   // scss/ — every .scss under stories/, keeping its path below stories/.

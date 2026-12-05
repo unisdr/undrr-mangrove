@@ -17,6 +17,7 @@
     "components-embedcontainer",
     "components-footer",
     "components-forms-checkbox",
+    "components-forms-combobox",
     "components-forms-form-action",
     "components-forms-formerrorsummary",
     "components-forms-formgroup",
