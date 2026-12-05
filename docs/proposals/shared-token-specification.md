@@ -1,10 +1,6 @@
 # Shared Mangrove–Delta Token Specification (Plain-English Annex)
 
-This plain-text specification lists **every token** in the shared [DTCG 2025.10](https://www.designtokens.org/tr/2025.10/format/) contract, what it means in plain English, its CSS custom property name, and concrete sample values from both brands:
-
-- **Migrated Delta 2027 JSON (clean shared contract):** [`delta-shared-contract.dtcg.tokens.json`](delta-shared-contract.dtcg.tokens.json)
-- **Mangrove / UNDRR JSON (clean shared contract):** [`mangrove-shared-contract.dtcg.tokens.json`](mangrove-shared-contract.dtcg.tokens.json)
-- **Migration guide for Anders's PoC:** [`delta-poc-migration-guide.md`](delta-poc-migration-guide.md)
+Use this reference to look up a shared role and see how Mangrove and Delta 2027 use it. See [where to get the generated files](delta-token-exchange.md) or [how to migrate the Delta v0.7.2 PoC](delta-poc-migration-guide.md).
 
 > **How to read this document:**
 > Use **`semantic.*`**, **`typography.*`**, **`spacing.*`**, **`radius.*`**, **`shadow.*`**, **`motion.*`**, **`layout.*`**, and **`accessibility.*`** in components and feature code. **`primitive.*`** tokens are raw colour palettes that feed `semantic.*` and can change structure per brand.

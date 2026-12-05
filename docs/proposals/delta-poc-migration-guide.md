@@ -1,20 +1,10 @@
-# Delta PoC Migration Guide (v0.7.2 → Shared DTCG 2025.10 Contract)
+# Migrate the Delta v0.7.2 PoC
 
-This guide is for **Anders** (and any code/design-token tooling such as **Claude Code**) to migrate the Delta v0.7.2 proof of concept onto the agreed shared Mangrove–Delta DTCG 2025.10 contract.
+1. Use `tokens/delta-2027.tokens.json` from the assembled Mangrove 3 package. To run against a checkout, run `yarn build:tokens` and load `dist/tokens/delta-2027.tokens.json`. This export includes the shared role paths and resolves its references within the file.
+2. Update the PoC’s token loader and styles using the rename table below. The [token reference](shared-token-specification.md) gives the meanings and current values. Earlier standalone review files for [Delta 2027](https://github.com/unisdr/undrr-mangrove/blob/99e641c22d4ed92f52d2f246f43097246c5999c5/docs/proposals/delta-shared-contract.dtcg.tokens.json) and [Mangrove](https://github.com/unisdr/undrr-mangrove/blob/99e641c22d4ed92f52d2f246f43097246c5999c5/docs/proposals/mangrove-shared-contract.dtcg.tokens.json) remain available for reproducing the original handoff.
+3. Verify that controls in the PoC use the expected values and states, including keyboard focus, readable placeholders and disabled fields. The repository checks the generated Delta export against all 111 typed values in the [normalised v0.7.2 fixture](delta-v0.7.2.dtcg.tokens.json).
 
-## 1. We Already Migrated Your v0.7.2 JSON
-
-You do **not** need to hand-convert `tokens.json` from v0.7.2. All 111 typed values from your 17 November 2026 handoff ([`delta-v0.7.2.dtcg.tokens.json`](delta-v0.7.2.dtcg.tokens.json)) have already been migrated into:
-
-- **Ready-to-use Delta DTCG 2025.10 file:** [`delta-shared-contract.dtcg.tokens.json`](delta-shared-contract.dtcg.tokens.json) _(122 tokens, zero legacy Mangrove clutter, self-contained)_
-- **Matching Mangrove / UNDRR DTCG 2025.10 file:** [`mangrove-shared-contract.dtcg.tokens.json`](mangrove-shared-contract.dtcg.tokens.json) _(same shared schema, UNDRR values)_
-- **Plain-English token reference:** [`shared-token-specification.md`](shared-token-specification.md)
-
-Every Delta colour, font, spacing, radius, shadow, motion, layout, and target-size value stays **visually identical** to v0.7.2. Only a small set of token paths changed so Mangrove and Delta can share one specification across all UNDRR brands.
-
----
-
-## 2. Exact Rename & Addition Map (v0.7.2 → Shared Contract)
+## Renamed and added tokens
 
 | Category           | Original v0.7.2 path                           | New shared contract path                                      | Notes                                                                                                                                                                        |
 | ------------------ | ---------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +33,7 @@ Every Delta colour, font, spacing, radius, shadow, motion, layout, and target-si
 
 ---
 
-## 3. Code & CSS Wiring Examples
+## Update CSS that reads the old names
 
 If your PoC generates CSS custom properties (`--*`) or reads the JSON tokens in JS/TS:
 
@@ -75,24 +65,4 @@ If your PoC generates CSS custom properties (`--*`) or reads the JSON tokens in 
   background: var(--mg-semantic-background-disabled);
   color: var(--mg-semantic-text-disabled);
 }
-```
-
----
-
-## 4. Drop-In Claude Code Prompt for Your PoC
-
-Replace your PoC's `tokens.json` with [`delta-shared-contract.dtcg.tokens.json`](delta-shared-contract.dtcg.tokens.json) (and keep [`shared-token-specification.md`](shared-token-specification.md) nearby for reference), then paste this prompt into Claude Code:
-
-```text
-We are migrating our Delta v0.7.2 proof of concept to the shared Mangrove–Delta DTCG 2025.10 token contract.
-I have replaced our token file with delta-shared-contract.dtcg.tokens.json (documented in shared-token-specification.md).
-
-Please update our token build/loader, CSS/Tailwind/Style Dictionary config, and all component styles to use the new paths:
-1. Read standard DTCG 2025.10 values ($value / $type; sRGB colour components in 0..1 floats, dimensions as { value, unit }, etc.).
-2. Update primitive.warm.* -> primitive.surface.* and primitive.accent.* -> primitive.brand.primary.* (and add primitive.brand.secondary.*).
-3. Update semantic.text.placeholder -> semantic.text.disabled, and ensure visible <input>/<textarea> placeholders use semantic.text.secondary while disabled controls use semantic.text.disabled + semantic.background.disabled.
-4. Adopt semantic.background.toast, semantic.action.selected, semantic.action.secondary, semantic.action.secondaryHover, and semantic.focus.ringInverse where components previously hardcoded or referenced primitives directly.
-5. Update typography.scale.{11,12,14,20,24,30} -> typography.size.{caption,label,body,title,kpi,display}, and adopt typography.size.subheading (16px, promoted from section-title) and typography.weight.bold (700).
-6. Update spacing.{1,2,3,4,6,8,12,16} -> spacing.{2xs,xs,sm,md,lg,xl,2xl,3xl}.
-7. Verify that all rendered colours, sizes, and spacings match v0.7.2 visually and that no references to the old keys remain.
 ```

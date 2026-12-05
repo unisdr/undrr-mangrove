@@ -114,48 +114,4 @@ The gate checks rendered fields, buttons, selection, tabs, error and disabled st
 
 ## Recorded review
 
-### Initial theme review
-
-The following results and screenshots record the review on 17 November 2026 at [commit `f8fc7df4`](https://github.com/unisdr/undrr-mangrove/commit/f8fc7df441df616454d4ccd4a5cae92369d90b4e). They are evidence from that build, not a claim that every component or consuming application has been validated.
-
-- [Desktop comparison, 1440 × 1000](review/delta-2027/desktop-comparison.png)
-- [Mobile right-to-left fields and controls, 390 × 844](review/delta-2027/mobile-rtl.png)
-- [Mobile right-to-left card and scrollable table, 390 × 844](review/delta-2027/mobile-rtl-content.png)
-
-The visual review confirmed that both panes load their own theme, Inter and IBM Plex Mono load, fields remain editable, selection and checkbox changes work, and saving updates the preview confirmation. Arrow keys changed the selected tab. The local token override changed the new primary button and restored its original colour when disabled.
-
-The mobile page stayed within 390px; the wider table scrolled within its own area. Review caught a clipped native select caused by padding intended for a larger field. The theme now uses horizontal field padding with a 32px control height.
-
-These screenshots show normal colours. Orca's WebKit keyboard commands moved focus and activated controls but did not expose `:focus-visible`, so the screenshots do not establish focus-ring appearance. The separate Chromium gate verified keyboard focus, an inset field focus indicator, a visible system-colour outline under forced colours, and usable controls with reduced motion.
-
-Independent red-team review found and verified fixes for field padding, pale colours used as card text, hero title contrast and aliases through complete-colour adapters. Production testing also caught a `:dir()` transform that substituted language selectors and missed English content deliberately displayed in RTL. Select spacing now uses explicit direction boundaries.
-
-All 111 supplied typed values matched the portable export. The six existing single-theme stylesheet bundles remained byte-identical to the foundation baseline. The production build, lint, manifest validation and npm package assembly passed. Lint reported 0 errors and 26 existing warnings. Jest passed 223 suites and 5,113 tests, with one existing skip. The assembled package contained the new stylesheet, complete token exchange file, 19 webfont assets and both font licences.
-
-### Expanded component review
-
-A follow-up review on 17 November 2026 opened all 13 additional representative stories in production Storybook, using Orca's WebKit browser at 1200px desktop and 390px mobile RTL. Each loaded Delta 2027. The pages stayed within their viewport widths, and the card images loaded. The checks below cover those examples and actions, not every variant or state.
-
-| Additional family | Checks performed |
-| --- | --- |
-| Empty state | Heading, explanation and actions fit on desktop and mobile RTL. |
-| Tag | Static chips wrapped within the mobile viewport. |
-| Book card | Complete cover and title remained visible. |
-| Horizontal book card | Cover, metadata, text and action reflowed on mobile. |
-| Horizontal card | Photo, text and action reflowed within the mobile viewport. |
-| Dialog | Opened and closed with Escape. Desktop width was 480px; mobile RTL filled the 390 × 844 viewport after the native maximum-width fix. |
-| Form action | Search text remained editable; Enter kept the value and stayed on the demonstration page. |
-| Radio | The unchecked option could be selected and showed the accent fill. |
-| Segmented control | Selection changed to Frequency; after focusing it, ArrowRight selected Exposure. |
-| Textarea | Two entered lines were retained in the 80px field. |
-| Tree | ArrowLeft collapsed and ArrowRight expanded the branch. Actual row rectangles showed 16px indentation, including the guide border, and 32px pitch in both LTR and mobile RTL after clearing the inherited list inset. |
-| Notice | The information notice's heading and explanation remained readable and fitted the mobile viewport. |
-| Snackbar | Opened as a 320px dark notification with white text; Close removed its status content on desktop and mobile RTL. Its retained placement is at the top of the viewport. |
-
-The separately linked switch example also toggled successfully and rendered a 32 × 18px track. These visual checks do not establish focus-ring appearance across the added families, screen-reader behaviour or physical-device results. The Chromium regression gate records its own tested keyboard and media conditions.
-
-## What remains outside this review
-
-The review page shows a selection of the changed components. The theme toolbar also allows inspection of other existing component stories. This comparison does not validate the complete handoff, design approval, application compatibility or complete accessibility conformance.
-
-The separate ComboBox proof has its own examples and checks. The native select shown in this gallery does not establish its checkmark selection, popup styling or theme inheritance. Production integration of the proof remains pending. The handoff also describes components that do not yet have a Mangrove equivalent. Their implementation and the remaining integration checks are recorded in [the tracker issue, #1495](https://github.com/unisdr/undrr-mangrove/issues/1495); this theme review does not change those acceptance criteria.
+See the [desktop and mobile comparisons and original verification](https://github.com/unisdr/undrr-mangrove/blob/99e641c22d4ed92f52d2f246f43097246c5999c5/docs/DELTA-2027-LOCAL-REVIEW.md#recorded-review) and the [findings and fixes](https://github.com/unisdr/undrr-mangrove/blob/99e641c22d4ed92f52d2f246f43097246c5999c5/docs/DELTA-2027-REVIEW-FINDINGS.md). These records cover the reviewed specimens. Visual approval, the live Delta integration and the separate ComboBox host review are still open.

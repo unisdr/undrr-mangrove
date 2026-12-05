@@ -544,6 +544,18 @@ describe('self-contained portable exchange documents', () => {
     });
   });
 
+  const sharedContractKeys = values =>
+    [...values.keys()]
+      .filter(
+        key =>
+          /^(semantic|typography|layout|accessibility)\./.test(key) ||
+          /^radius\.(sm|md|lg|xl|full)$/.test(key) ||
+          /^shadow\.(sm|md|lg)$/.test(key) ||
+          /^motion\.(duration|easing)\./.test(key) ||
+          /^spacing\.(2xs|xs|sm|md|lg|xl|2xl|3xl)$/.test(key)
+      )
+      .sort();
+
   test('Mangrove default and Delta 2027 share identical semantic contract paths with brand-specific values', () => {
     const documents = buildDtcgDocuments();
     const mangroveValues = resolveDocument(
@@ -552,17 +564,6 @@ describe('self-contained portable exchange documents', () => {
     const deltaValues = resolveDocument(
       documents.get('delta-2027.tokens.json')
     );
-    const sharedContractKeys = values =>
-      [...values.keys()]
-        .filter(
-          key =>
-            /^(semantic|typography|radius|shadow|layout|accessibility)\./.test(
-              key
-            ) ||
-            /^motion\.(duration|easing)\./.test(key) ||
-            /^spacing\.(2xs|xs|sm|md|lg|xl|2xl|3xl)$/.test(key)
-        )
-        .sort();
     expect(sharedContractKeys(mangroveValues)).toEqual(
       sharedContractKeys(deltaValues)
     );
@@ -579,42 +580,16 @@ describe('self-contained portable exchange documents', () => {
     );
   });
 
-  test('standalone shared-contract JSON files are valid, self-contained, and cover 100% of Delta v0.7.2', () => {
-    const readJson = rel =>
-      JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
-    const documents = buildDtcgDocuments();
-    const fullMangrove = resolveDocument(documents.get('mangrove.tokens.json'));
-    const fullDelta = resolveDocument(documents.get('delta-2027.tokens.json'));
-
-    const standaloneMangrove = readJson(
-      'docs/proposals/mangrove-shared-contract.dtcg.tokens.json'
+  test('the generated Delta 2027 export preserves v0.7.2 values and emits the shared CSS roles', () => {
+    const deltaValues = resolveDocument(
+      buildDtcgDocuments().get('delta-2027.tokens.json')
     );
-    const standaloneDelta = readJson(
-      'docs/proposals/delta-shared-contract.dtcg.tokens.json'
+    const v072 = JSON.parse(
+      fs.readFileSync(
+        path.join(ROOT, 'docs/proposals/delta-v0.7.2.dtcg.tokens.json'),
+        'utf8'
+      )
     );
-    const v072 = readJson('docs/proposals/delta-v0.7.2.dtcg.tokens.json');
-
-    expect(() =>
-      validateDocument(standaloneMangrove, 'mangrove-shared-contract')
-    ).not.toThrow();
-    expect(() =>
-      validateDocument(standaloneDelta, 'delta-shared-contract')
-    ).not.toThrow();
-    expect(JSON.stringify(standaloneMangrove)).not.toContain('$extensions');
-    expect(JSON.stringify(standaloneDelta)).not.toContain('$extensions');
-
-    const smValues = resolveDocument(standaloneMangrove);
-    const sdValues = resolveDocument(standaloneDelta);
-
-    const nonPrimitiveKeys = values =>
-      [...values.keys()].filter(key => !key.startsWith('primitive.')).sort();
-    expect(nonPrimitiveKeys(smValues)).toEqual(nonPrimitiveKeys(sdValues));
-
-    for (const key of nonPrimitiveKeys(smValues)) {
-      expect(smValues.get(key)).toEqual(fullMangrove.get(key));
-      expect(sdValues.get(key)).toEqual(fullDelta.get(key));
-    }
-
     const v072Values = resolveDocument(v072);
     const scaleToSize = {
       11: 'caption',
@@ -650,8 +625,7 @@ describe('self-contained portable exchange documents', () => {
 
     for (const [oldKey, oldValue] of v072Values) {
       const mappedKey = mapV072Key(oldKey);
-      expect(sdValues.has(mappedKey)).toBe(true);
-      expect(sdValues.get(mappedKey)).toEqual(oldValue);
+      expect(deltaValues.get(mappedKey)).toEqual(oldValue);
     }
 
     const deltaScss = build().get(
@@ -659,7 +633,7 @@ describe('self-contained portable exchange documents', () => {
     );
     const toKebab = segment =>
       segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-    for (const key of nonPrimitiveKeys(sdValues)) {
+    for (const key of sharedContractKeys(deltaValues)) {
       const cssName = `--mg-${key.split('.').map(toKebab).join('-')}`;
       expect(deltaScss).toContain(`${cssName}:`);
     }
