@@ -83,7 +83,9 @@ describe('ComboBox', () => {
       items,
       errorText: 'Pick a hazard',
     };
-    const { rerender } = render(<ComboBox {...props} error />);
+    const { rerender } = render(
+      <ComboBox {...props} selectedKey={null} error />
+    );
     const input = screen.getByRole('combobox', { name: 'Hazard type' });
     expect(input).toHaveAttribute('aria-invalid', 'true');
     rerender(<ComboBox {...props} selectedKey="flood" error={false} />);
@@ -122,11 +124,14 @@ describe('ComboBox', () => {
     const input = screen.getByRole('combobox', { name: 'Hazard type' });
     fireEvent.focus(input);
     fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyUp(input, { key: 'ArrowDown' });
     expect(await screen.findByRole('option', { name: 'Flood' })).toBeVisible();
-    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(false);
+    fireEvent.keyUp(input, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByRole('option', { name: 'Flood' })).toBeNull();
-    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(true);
+    fireEvent.keyUp(input, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

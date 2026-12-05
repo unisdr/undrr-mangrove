@@ -40,7 +40,7 @@ When ComboBox sits inside Mangrove Drawer, the open suggestion list owns the fir
 ## CSS and JavaScript
 
 - Styles: `css/combo-box.css` (opt-in), sourced from `stories/assets/scss/aria/_combo-box.scss`.
-- JavaScript: `components/ComboBox.js` in the assembled npm package. React and React Aria Components are optional peers. Install `react-aria-components` in an application that imports this entry.
+- JavaScript: `components/ComboBox.js` in the assembled npm package. React and React Aria Components are optional peers. Install `react-aria-components@^1.23.0` in an application that imports this entry.
 - Theme values: `--mg-control-*` roles and existing Mangrove form, focus, spacing and typography tokens. The component never relies on `.react-aria-*` class names.
 
 Tailwind 4 puts utilities in a cascade layer. To let those utilities override the pilot's CSS, declare the order before either import and place the optional stylesheet in the earlier layer:
@@ -57,6 +57,7 @@ See [React Aria inside Mangrove](https://github.com/unisdr/undrr-mangrove/blob/m
 
 ## Changelog
 
+- **1.3**, 2026-12-05: Adopted React Aria Components 1.23.0. Escape cancels the browser's default action when it closes the suggestion list. The release also improves VoiceOver announcements for grouped suggestions.
 - **1.2**, 2026-09-26: Let controlled forms explicitly clear an earlier validation error with `error={false}` after a valid selection.
 - **1.1**, 2026-09-26: Published as Mangrove ComboBox with scoped CSS and a shared optional React Aria runtime; removed the broad stock-class skin from distribution.
 - **1.0**, 2026-09-25: Added a narrow React Aria pilot for Mangrove 2 tokens and a real searchable control.
