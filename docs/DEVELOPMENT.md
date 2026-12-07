@@ -19,7 +19,7 @@ covers consuming Mangrove rather than developing it.
 
 ## Prerequisites
 
-- Node.js 22.12.0 or later; CI and Docker run on Node 26. The repo ships a `.nvmrc` so `nvm use` picks the pinned version. `engines.node` in `package.json` enforces the floor.
+- Stylelint 18 requires Node.js 22.22.2+ on the 22.x line, 24.15.0+ on the 24.x line, or 26.0.0 and later. CI and Docker run on Node 26. Run `nvm use` to select the version in `.nvmrc`.
 - Yarn v4 (enabled via Corepack; version pinned via `packageManager` in `package.json`)
 - Docker (optional, for containerized development)
 - Git
