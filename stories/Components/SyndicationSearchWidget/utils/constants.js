@@ -79,7 +79,7 @@ export const DOMAINS = [
   {
     id: 'ariseglobalnetwork_org',
     name: 'ARISE',
-    url: 'https://arise.undrr.org',
+    url: 'https://www.ariseglobalnetwork.org',
   },
 ];
 
