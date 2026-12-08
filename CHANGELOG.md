@@ -11,6 +11,35 @@ This file collects only cross-cutting library-wide notes that don't fit either l
 
 ## Unreleased
 
+## 2.6.1, 2026-12-08
+
+See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.6.1) for full details.
+
+Mangrove 2.6.1 fixes ARISE search card URLs and makes linked Tree rows easier to activate with a pointer or keyboard.
+
+### Bug fixes and hardening
+
+- **ARISE search results.** Relative card links and images now resolve to the public ARISE website. After Drupal adopts the corrected bundle, restore the live homepage widgets and remove any temporary URL rewrite. No search reindex is needed. ([#1559](https://github.com/unisdr/undrr-mangrove/pull/1559))
+- **Tree navigation.** The highlighted area of a linked row now opens its destination, while the parent chevron expands or collapses the branch. Activating a linked leaf calls its selection handler once. ([#1537](https://github.com/unisdr/undrr-mangrove/pull/1537))
+
+### Documentation and discoverability
+
+- **Component catalogue.** Storybook now runs on stable 11.0.0 and preserves bookmarked Controls links. ([#1545](https://github.com/unisdr/undrr-mangrove/pull/1545))
+
+### Dependencies
+
+- **DOMPurify.** The dependency floor is now 3.5.1. ([#1554](https://github.com/unisdr/undrr-mangrove/pull/1554))
+
+- **Contributor tooling.** Stylelint 18 requires Node.js 22.22.2+ on 22.x, 24.15+ on 24.x, or 26+. Babel, Vitest and the CSS build tools also received updates. ([#1493](https://github.com/unisdr/undrr-mangrove/pull/1493), [#1538](https://github.com/unisdr/undrr-mangrove/pull/1538), [#1544](https://github.com/unisdr/undrr-mangrove/pull/1544))
+
+### CDN
+
+Use matching 2.6.1 CSS and JavaScript after the shared-web-assets production deployment.
+
+```html
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
+```
+
 ## 2.6.0, 2026-11-26
 
 See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.6.0) for full details.
