@@ -184,6 +184,25 @@ describe('ResultItem', () => {
     expect(inner.className).toContain('mg-card__hc');
   });
 
+  it('resolves ARISE teaser links and images against the public domain', () => {
+    const hit = createHit({
+      field_domain_access: ['ariseglobalnetwork_org'],
+      teaser:
+        '<a href="/node/106255?lang=en">Guidelines</a>' +
+        '<img src="/sites/default/files/cover.jpg?itok=abc" alt="Cover" />',
+    });
+    render(<ResultItem hit={hit} displayMode="card" />);
+
+    expect(screen.getByRole('link', { name: 'Guidelines' })).toHaveAttribute(
+      'href',
+      'https://www.ariseglobalnetwork.org/node/106255?lang=en'
+    );
+    expect(screen.getByRole('img', { name: 'Cover' })).toHaveAttribute(
+      'src',
+      'https://www.ariseglobalnetwork.org/sites/default/files/cover.jpg?itok=abc'
+    );
+  });
+
   it('injects domain label into teaser HTML', () => {
     render(<ResultItem hit={createHit()} />);
 
