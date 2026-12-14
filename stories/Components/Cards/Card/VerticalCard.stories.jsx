@@ -309,31 +309,36 @@ export const StackedInColumn = {
   name: 'Stacked in a column',
   play: async ({ canvasElement }) => {
     await canvasElement.ownerDocument.fonts.ready;
-    const column = canvasElement.querySelector('.mg-story-stack');
-    const cards = column.querySelectorAll('.mg-card__vc');
-    expect(cards).toHaveLength(2);
-    const first = cards[0].getBoundingClientRect();
-    const second = cards[1].getBoundingClientRect();
-    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
-    expect(second.bottom).toBeLessThanOrEqual(
-      column.getBoundingClientRect().bottom + 1
-    );
+    const columns = canvasElement.querySelectorAll('.mg-story-stack');
+    const footer = canvasElement
+      .querySelector('footer')
+      .getBoundingClientRect();
+    expect(columns).toHaveLength(2);
+    columns.forEach((column, index) => {
+      const cards = column.querySelectorAll('.mg-card__vc');
+      expect(cards).toHaveLength(index === 0 ? 2 : 4);
+      const bounds = column.getBoundingClientRect();
+      let previousBottom = bounds.top;
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        expect(rect.top).toBeGreaterThanOrEqual(previousBottom);
+        previousBottom = rect.bottom;
+      });
+      expect(previousBottom).toBeLessThanOrEqual(bounds.bottom + 1);
+      expect(previousBottom).toBeLessThanOrEqual(footer.top + 1);
+    });
   },
   render: args => (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
-        gap: '1rem',
-        maxWidth: '800px',
-      }}
-    >
-      <div className="mg-story-stack">
-        <VerticalCard {...args} data={groupedCards.slice(0, 2)} />
+    <div style={{ maxWidth: '800px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+        <div className="mg-story-stack" style={{ flex: '1 1 240px' }}>
+          <VerticalCard {...args} data={groupedCards.slice(0, 2)} />
+        </div>
+        <div className="mg-story-stack" style={{ flex: '1 1 240px' }}>
+          <VerticalCard {...args} data={groupedCards.slice(1, 5)} />
+        </div>
       </div>
-      <div>
-        <VerticalCard {...args} data={groupedCards.slice(2)} />
-      </div>
+      <footer>End of related content</footer>
     </div>
   ),
 };
