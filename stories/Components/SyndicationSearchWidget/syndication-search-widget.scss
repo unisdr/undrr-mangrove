@@ -143,9 +143,17 @@ $search-input-padding-x: mg-rem(44);
   line-height: 1;
 }
 
+.mg-search__form-external {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
 // Keep the input and both buttons on one row, even in narrow portal hosts.
 .mg-search__form.mg-form-action {
   container-type: inline-size;
+
+  // Give shrink-to-fit hosts a preferred width despite inline size containment.
+  contain-intrinsic-inline-size: mg-rem(256);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
 }

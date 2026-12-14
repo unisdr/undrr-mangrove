@@ -505,3 +505,24 @@ it('applies direct matching across shared displays without overriding their inde
   });
   expect(window.location.hash).toBe('');
 });
+
+it('restores inclusive matching after removing the shared default selection', () => {
+  const { news } = configs();
+  const key = 'field_country_region';
+  news.sharedControls.directMatchFields = {
+    [key]: 'field_country_region_direct',
+  };
+  const shared = {
+    ...news.sharedControls,
+    defaultFilters: [{ key, value: '70' }],
+  };
+  const store = getSharedStore(
+    document.implementation.createHTMLDocument(),
+    withSharedControls({ ...news, sharedControls: shared })
+  );
+  store.dispatch(actions.setDirectFacet(key, true));
+  store.configure(withSharedControls(news));
+  expect(store.getSnapshot().facets[key]).toBeUndefined();
+  store.dispatch(actions.setFacet(key, '94'));
+  expect(store.getSnapshot().directFacets[key]).toBeFalsy();
+});

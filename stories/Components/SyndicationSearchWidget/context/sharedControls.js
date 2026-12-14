@@ -1,4 +1,8 @@
-import { FACET_FIELDS, isFilterVisible } from '../utils/constants';
+import {
+  FACET_FIELDS,
+  directMatchField,
+  isFilterVisible,
+} from '../utils/constants';
 import { facetsFromDefaults } from '../utils/hashState';
 import { isTabFacet } from '../utils/customFacetTabs';
 
@@ -140,7 +144,12 @@ export function getSharedStore(document, config) {
         ),
         facets,
         facetOperators: keep(snapshot.facetOperators),
-        directFacets: keep(snapshot.directFacets),
+        directFacets: Object.fromEntries(
+          Object.entries(snapshot.directFacets).filter(
+            ([name]) =>
+              facets[name]?.length && directMatchField(definition, name)
+          )
+        ),
         revision: snapshot.revision + 1,
       });
     },

@@ -776,10 +776,10 @@ export const actions = {
     immediate,
   }),
 
-  setFacet: (key, value, replace = true) => ({
-    type: ActionTypes.SET_FACET,
-    payload: { key, value, replace },
-  }),
+  setFacet: (key, value, replace = true) =>
+    replace && Array.isArray(value) && !value.length
+      ? actions.removeFacet(key)
+      : { type: ActionTypes.SET_FACET, payload: { key, value, replace } },
 
   removeFacet: (key, value) => ({
     type: ActionTypes.REMOVE_FACET,
