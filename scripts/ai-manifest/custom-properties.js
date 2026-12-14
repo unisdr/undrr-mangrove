@@ -125,6 +125,7 @@ export const MIN_PROPERTIES = {
   'components-reading-column': 1,
   'components-showmore': 1,
   'components-status-label': 15,
+  'design-decisions-grid-layout': 1,
   'components-tabs': 16,
   'components-tag': 3,
   'patterns-content-hub': 11,
@@ -165,6 +166,7 @@ export const OWNERS = {
   'components-reading-column': ['--mg-reading-with-contents-width'],
   'components-showmore': ['--mg-show-more-'],
   'components-status-label': ['--mg-status-label-'],
+  'design-decisions-grid-layout': ['--mg-grid-template'],
   'components-tabs': ['--mg-tab-'],
   'components-tag': ['--mg-tag-'],
   'patterns-content-hub': ['--mg-hub-header-'],
@@ -378,6 +380,9 @@ export const PROPERTY_DOCS = {
     'Fill of the negative / offline indicator, shared with ServiceNotice.',
   '--mg-status-label-indicator-ring':
     'Derived from --mg-status-label-indicator-border-width and carried into the inner polygons of the two clip-path shapes. Set the border width instead: setting this one alone leaves the ring on those two shapes disagreeing with the other five.',
+
+  '--mg-grid-template':
+    'Track list on mg-grid--template grids. Set it on the grid element and add mg-grid--unstacked to use the same tracks below tablet width.',
 
   // Tabs
   '--mg-tab-sticky-offset':

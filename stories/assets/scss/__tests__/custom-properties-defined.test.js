@@ -35,6 +35,7 @@ const BUNDLES = [
 ];
 
 const INPUT_HOOKS = {
+  '--mg-grid-template': 'Explicit track list supplied on a custom grid',
   '--mg-tab-sticky-offset':
     'Consumer docking offset for the sticky Tab variant, with a 0px fallback',
   '--mg-tab-sticky-background':

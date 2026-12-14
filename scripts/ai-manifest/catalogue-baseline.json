@@ -12,6 +12,7 @@
     },
     "examples": [
       "Buttons",
+      "Group alignment",
       "Editorial CTA",
       "Long labels",
       "All variants",
