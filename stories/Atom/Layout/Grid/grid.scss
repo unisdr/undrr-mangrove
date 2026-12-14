@@ -182,6 +182,17 @@ g-grid {
     }
   }
 
+  // Keep the responsive column count below tablet width unless opted out.
+  @media (min-width: $mg-breakpoint-tablet) {
+    .mg-grid.mg-grid--template {
+      grid-template-columns: var(--mg-grid-template);
+    }
+  }
+
+  .mg-grid--template.mg-grid--unstacked {
+    grid-template-columns: var(--mg-grid-template);
+  }
+
   // Reading layout variant: flexible content column plus fixed rail.
   $mg-grid-article-breakpoint: $mg-breakpoint-tablet;
   $mg-grid-article-rail-width: 16rem;
