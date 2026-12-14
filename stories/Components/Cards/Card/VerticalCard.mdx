@@ -37,6 +37,15 @@ The card works without an image. The content area fills the full card.
 
 Use CSS grid (default stretch alignment) or flex with `align-items: stretch`. Cards fill available height, maintain 16:9 images, and push CTAs to the bottom. Standalone cards keep natural height. Each row sizes independently.
 
+### Stacked cards
+
+A vertical card fills a stretched column when it is the only element inside.
+With sibling cards or other content in the same column, each card takes its
+natural height in normal flow. Use a separate wrapper per card when each
+card should fill its own slot.
+
+<Canvas of={VerticalCardStories.StackedInColumn} />
+
 ### Responsive grid
 
 Place cards directly in a CSS grid with its default stretch alignment. Resize
@@ -46,7 +55,7 @@ this example to compare rows, including cards without an image or action.
 
 ### Flex rows and wrappers
 
-Set `align-items: stretch` on the row. If wrapping cards, apply `display: flex` to the wrapper. Ancestors with `align-items: start` or block wrappers will keep cards at natural height.
+Set `align-items: stretch` on the row. For equal heights with separate wrappers, place one card inside each stretched wrapper.
 
 <Canvas of={VerticalCardStories.FlexRowOfCards} />
 
@@ -174,6 +183,8 @@ corner: photo cards now apply padding to `.mg-card__content` instead of the
 outer `.mg-card` surface.
 
 ## Changelog
+
+- **1.7.1**, 2026-12-14: Stacked vertical cards size to their content in a shared column. A single card still fills a stretched wrapper.
 
 - **1.7.0**, 2026-10-16: Photo media reaches the outer card edges while text and controls remain inset. Responsive horizontal media fills the leading edge, including in RTL. Titles without labels use a single content inset. Publication teasers use a single cover border; icon cards keep their inset content. Existing HTML classes and props remain supported.
 

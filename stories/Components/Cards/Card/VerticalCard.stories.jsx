@@ -305,6 +305,39 @@ const checkCardRows = async ({ canvasElement }) => {
   });
 };
 
+export const StackedInColumn = {
+  name: 'Stacked in a column',
+  play: async ({ canvasElement }) => {
+    await canvasElement.ownerDocument.fonts.ready;
+    const column = canvasElement.querySelector('.mg-story-stack');
+    const cards = column.querySelectorAll('.mg-card__vc');
+    expect(cards).toHaveLength(2);
+    const first = cards[0].getBoundingClientRect();
+    const second = cards[1].getBoundingClientRect();
+    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
+    expect(second.bottom).toBeLessThanOrEqual(
+      column.getBoundingClientRect().bottom + 1
+    );
+  },
+  render: args => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
+        gap: '1rem',
+        maxWidth: '800px',
+      }}
+    >
+      <div className="mg-story-stack">
+        <VerticalCard {...args} data={groupedCards.slice(0, 2)} />
+      </div>
+      <div>
+        <VerticalCard {...args} data={groupedCards.slice(2)} />
+      </div>
+    </div>
+  ),
+};
+
 export const InSeparateColumns = {
   name: 'In separate columns (uneven content)',
   play: async ({ canvasElement }) => {
@@ -317,9 +350,13 @@ export const InSeparateColumns = {
       const card = column.querySelector('.mg-card__vc');
       const columnBottom = column.getBoundingClientRect().bottom;
       const cardBottom = card.getBoundingClientRect().bottom;
-      // The card fills its own column's full height, not just its own
-      // content's height — even though the columns are separate boxes with
-      // no shared flex/grid row of their own to stretch against.
+      const sibling = card.nextElementSibling;
+      if (sibling) {
+        const bounds = sibling.getBoundingClientRect();
+        expect(bounds.top).toBeGreaterThanOrEqual(cardBottom);
+        expect(bounds.bottom).toBeLessThanOrEqual(columnBottom + 1);
+        return;
+      }
       expect(Math.abs(columnBottom - cardBottom)).toBeLessThan(1);
     });
   },
@@ -336,13 +373,8 @@ export const InSeparateColumns = {
         maxWidth: '900px',
       }}
     >
-      {/* Each card sits in its own plain <div> column rather than as a
-          direct flex/grid sibling of the others — a common pattern for
-          CMS-templated three-up layouts. CSS Grid's own align-items:
-          stretch still equalises the three column <div>s to the same
-          height (the middle one has extra content), but nothing makes the
-          card inside each column fill that column's height without this
-          component's own block-size: 100%. */}
+      {/* The outer cards fill their columns. The middle card shares
+          its column with the paragraph, which must stay inside the row. */}
       <div className="mg-story-column">
         <VerticalCard {...args} data={[groupedCards[0]]} />
       </div>
