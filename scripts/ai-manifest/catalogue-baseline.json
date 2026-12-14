@@ -171,6 +171,7 @@
       "Button only, no card link",
       "Mixed group (linked, button only, unlinked)",
       "Legacy Gutenberg markup (empty href)",
+      "Stacked in a column",
       "In separate columns (uneven content)",
       "Grid Of Cards",
       "Flex Row Of Cards",
