@@ -297,6 +297,10 @@ Items with no value set are ranked as if their longevity were 80, but a tier fil
 
 **Let visitors search and filter** switches between a search page (on) and an editor-curated listing (off). Turning it off hides the search box, filters, results count, search time and filter chips, and stops the widget writing its state into the page URL. If a listing still shows a search box or filters, the panel offers to hide them or to make the widget a search page.
 
+Visitors can open **Search tips** beside the search button for examples such as `"early warning"` (an exact phrase), `flood -coastal` (exclude coastal), `flood OR drought` (either term) and `resilien*` (words beginning with that prefix). Escape closes the panel.
+
+On sites configured to offer **Include child terms**, visitors see the checkbox after selecting a country or region. They can uncheck it to require the selected tag itself. This narrows the results within the limits you set under **Narrow results**. The site integrator enables this option for each supported filter after indexing. Choosing **Directly tagged only** in the editor fixes the scope of the whole listing.
+
 On a search page:
 
 | Setting | Attribute | Description |

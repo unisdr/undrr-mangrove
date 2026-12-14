@@ -143,6 +143,79 @@ $search-input-padding-x: mg-rem(44);
   line-height: 1;
 }
 
+// Keep the input and both buttons on one row, even in narrow portal hosts.
+.mg-search__form.mg-form-action {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+@container (width < 24rem) {
+  .mg-search__submit {
+    padding-inline: var(--mg-spacing-150);
+  }
+
+  .mg-search__submit-text {
+    display: none;
+  }
+}
+
+.mg-search__tips-toggle {
+  align-self: center;
+  background: rgb(var(--mg-color-white));
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: $search-primary;
+  cursor: pointer;
+  font-size: var(--mg-font-size-400);
+  font-weight: bold;
+  inline-size: mg-rem(36);
+  block-size: mg-rem(36);
+  margin-inline-start: var(--mg-spacing-75);
+  padding: 0;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: $search-chip-bg;
+    color: $search-primary-dark;
+  }
+
+  &:focus-visible {
+    @include mg-focus-ring;
+  }
+}
+
+.mg-search__tips:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, mg-rem(155)), 1fr));
+  gap: var(--mg-spacing-75);
+  padding: var(--mg-spacing-100);
+  margin: var(--mg-spacing-75) 0 0;
+  background: $search-chip-bg;
+  color: $search-text;
+  font-size: var(--mg-font-size-250);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  dt {
+    font-weight: bold;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  code {
+    color: inherit;
+    background: none;
+    box-shadow: none;
+    font-size: inherit;
+    padding: 0;
+    white-space: normal;
+  }
+}
+
 // Active filters
 .mg-search__active-filters {
   display: flex;
@@ -1659,6 +1732,21 @@ $search-input-padding-x: mg-rem(44);
 // ========================================
 // Facet Operator Toggle (AND/OR)
 // ========================================
+
+.mg-search__facet-hierarchy {
+  display: flex;
+  min-block-size: 24px;
+  align-items: center;
+  gap: var(--mg-spacing-50);
+  margin-top: var(--mg-spacing-75);
+  font-size: var(--mg-font-size-200);
+  font-weight: 400;
+  cursor: pointer;
+
+  @media (any-pointer: coarse) {
+    min-block-size: 44px;
+  }
+}
 
 .mg-search__facet-operator {
   display: flex;

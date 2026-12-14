@@ -122,6 +122,9 @@ const initialState = {
   // Operator per facet: 'OR' (default) or 'AND'
   facetOperators: {},
 
+  // Selected taxonomy facets restricted to directly assigned terms.
+  directFacets: {},
+
   // Custom facet selections: { [facetId]: [selectedOptionIndices] }
   customFacets: {},
   tabFacetConfigs: [],
@@ -172,6 +175,7 @@ export const ActionTypes = {
   REMOVE_FACET: 'REMOVE_FACET',
   CLEAR_FACETS: 'CLEAR_FACETS',
   SET_FACET_OPERATOR: 'SET_FACET_OPERATOR',
+  SET_DIRECT_FACET: 'SET_DIRECT_FACET',
   SET_CUSTOM_FACET: 'SET_CUSTOM_FACET',
   REMOVE_CUSTOM_FACET: 'REMOVE_CUSTOM_FACET',
   SET_SORT: 'SET_SORT',
@@ -234,24 +238,12 @@ function searchReducer(state, action) {
     case ActionTypes.REMOVE_FACET: {
       const { key, value } = action.payload;
 
-      // If no value specified, remove entire facet
-      if (value === undefined) {
-        const { [key]: removed, ...remainingFacets } = state.facets;
-        const { [key]: removedOp, ...remainingOperators } =
-          state.facetOperators;
-        return {
-          ...state,
-          facets: remainingFacets,
-          facetOperators: remainingOperators,
-          page: 1,
-        };
-      }
-
-      // Remove specific value from facet
-      const currentValues = state.facets[key] || [];
-      const newValues = currentValues.filter(v => v !== value);
-
+      const newValues =
+        value === undefined
+          ? []
+          : (state.facets[key] || []).filter(v => v !== value);
       if (newValues.length === 0) {
+        const { [key]: removedDirect, ...directFacets } = state.directFacets;
         const { [key]: removed, ...remainingFacets } = state.facets;
         const { [key]: removedOp, ...remainingOperators } =
           state.facetOperators;
@@ -259,6 +251,7 @@ function searchReducer(state, action) {
           ...state,
           facets: remainingFacets,
           facetOperators: remainingOperators,
+          directFacets,
           page: 1,
         };
       }
@@ -278,9 +271,19 @@ function searchReducer(state, action) {
         ...state,
         facets: facetsFromDefaults(action.payload?.defaultFilters),
         facetOperators: {},
+        directFacets: {},
         customFacets: tabSelections(state.tabFacetConfigs, state.customFacets),
         page: 1,
       };
+
+    case ActionTypes.SET_DIRECT_FACET: {
+      const { key, direct } = action.payload;
+      return {
+        ...state,
+        directFacets: { ...state.directFacets, [key]: direct },
+        page: 1,
+      };
+    }
 
     case ActionTypes.SET_FACET_OPERATOR: {
       const { key, operator } = action.payload;
@@ -465,6 +468,7 @@ function searchReducer(state, action) {
           EVENT_SORT_VALUES.includes(defaultSort) ||
           EVENT_SORT_VALUES.includes(initialSort),
         facets: initialFacets || facetsFromDefaults(defaultFilters),
+        directFacets: action.payload.directFacets || {},
         facetOperators: initialFacets
           ? initialFacetOperators || {}
           : state.facetOperators,
@@ -493,6 +497,7 @@ function searchReducer(state, action) {
           state.hasEventSorts || EVENT_SORT_VALUES.includes(sortBy),
         facets,
         facetOperators,
+        directFacets: action.payload.directFacets || {},
         customFacets: {
           ...state.customFacets,
           ...tabSelections(state.tabFacetConfigs, customFacets || {}),
@@ -657,6 +662,7 @@ export function SearchProvider({
       query: shared.query,
       queryIsTyped: shared.queryIsTyped,
       facets: { ...privateValues(state.facets), ...shared.facets },
+      directFacets: shared.directFacets,
       facetOperators: {
         ...privateValues(state.facetOperators),
         ...shared.facetOperators,
@@ -783,6 +789,11 @@ export const actions = {
   clearFacets: options => ({
     type: ActionTypes.CLEAR_FACETS,
     ...(options ? { payload: options } : {}),
+  }),
+
+  setDirectFacet: (key, direct) => ({
+    type: ActionTypes.SET_DIRECT_FACET,
+    payload: { key, direct },
   }),
 
   setFacetOperator: (key, operator) => ({

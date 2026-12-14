@@ -1532,3 +1532,19 @@ test('field policy changes cancel pending files and reset the next modal to allo
   expect(screen.getAllByRole('checkbox')).toHaveLength(1);
   expect(screen.getByRole('checkbox', { name: 'Title' })).toBeChecked();
 });
+
+test('download uses the same direct field as the results', async () => {
+  setup(false, {}, response(25), {
+    directMatchFields: { field_country_region: 'field_country_region_direct' },
+  });
+  act(() => {
+    dispatch(actions.setFacet('field_country_region', '70'));
+    dispatch(actions.setDirectFacet('field_country_region', true));
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Download results' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Download CSV' }));
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+  expect(JSON.parse(fetch.mock.calls[0][1].body).post_filter).toEqual({
+    term: { field_country_region_direct: '70' },
+  });
+});

@@ -30,6 +30,7 @@ export function withSharedControls(config) {
     ssrResults: undefined,
     defaultQuery: shared.defaultQuery || '',
     visibleFilters: shared.visibleFilters ?? null,
+    directMatchFields: shared.directMatchFields,
     allowedTypes: shared.allowedTypes ?? null,
     customFacets: [
       ...(config.customFacets || []).filter(isTabFacet),
@@ -81,6 +82,7 @@ export function getSharedStore(document, config) {
     query: config.sharedControls.defaultQuery || '',
     facets: baseline(),
     facetOperators: {},
+    directFacets: {},
     customFacets: {},
     queryIsTyped: false,
     revision: 0,
@@ -138,6 +140,7 @@ export function getSharedStore(document, config) {
         ),
         facets,
         facetOperators: keep(snapshot.facetOperators),
+        directFacets: keep(snapshot.directFacets),
         revision: snapshot.revision + 1,
       });
     },
@@ -185,10 +188,20 @@ export function getSharedStore(document, config) {
             next.facets[payload.key] = (next.facets[payload.key] || []).filter(
               value => value !== payload.value
             );
-          if (!next.facets[payload.key]?.length)
+          if (!next.facets[payload.key]?.length) {
             delete next.facetOperators[payload.key];
+            next.directFacets = { ...snapshot.directFacets };
+            delete next.directFacets[payload.key];
+          }
           break;
         }
+        case 'SET_DIRECT_FACET':
+          if (!keys.has(payload.key)) return false;
+          next.directFacets = {
+            ...snapshot.directFacets,
+            [payload.key]: payload.direct,
+          };
+          break;
         case 'SET_FACET_OPERATOR':
           if (!keys.has(payload.key)) return false;
           next.facetOperators = {
@@ -213,6 +226,7 @@ export function getSharedStore(document, config) {
         case 'CLEAR_FACETS':
           next.facets = baseline();
           next.facetOperators = {};
+          next.directFacets = {};
           next.customFacets = {};
           break;
         default:

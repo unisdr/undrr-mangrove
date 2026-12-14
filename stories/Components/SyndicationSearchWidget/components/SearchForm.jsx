@@ -5,7 +5,7 @@
  * @module SearchWidget/components/SearchForm
  */
 
-import React, { useCallback, useId } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import {
   useSearchConfig,
   useSearchDispatch,
@@ -39,6 +39,8 @@ export function SearchForm({
   const config = useSearchConfig();
   const dispatch = useSearchDispatch();
   const labels = useSearchLabels();
+  const [tipsOpen, setTipsOpen] = useState(false);
+  const tipsButton = useRef(null);
   const generatedId = useId();
   const inputId = widgetId ? `search-${widgetId}` : generatedId;
 
@@ -80,6 +82,14 @@ export function SearchForm({
       role="search"
       aria-label={labels.searchFormLabel}
       onSubmit={handleSubmit}
+      onKeyDown={event => {
+        if (tipsOpen && event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          setTipsOpen(false);
+          tipsButton.current.focus();
+        }
+      }}
       data-vf-google-analytics-region={analyticsRegion(config, 'form')}
     >
       <div className="mg-search__input-wrapper">
@@ -141,6 +151,32 @@ export function SearchForm({
           {labels.submitSearchText}
         </span>
       </button>
+      <button
+        type="button"
+        ref={tipsButton}
+        className="mg-search__tips-toggle"
+        aria-label={labels.searchTips}
+        title={labels.searchTips}
+        aria-expanded={tipsOpen}
+        aria-controls={`${inputId}-tips`}
+        onClick={() => setTipsOpen(open => !open)}
+        data-vf-analytics-label="Search: Search tips"
+      >
+        <span aria-hidden="true">?</span>
+      </button>
+      <dl className="mg-search__tips" id={`${inputId}-tips`} hidden={!tipsOpen}>
+        {tipsOpen &&
+          ['searchPhrase', 'searchExclude', 'searchEither', 'searchPrefix'].map(
+            key => (
+              <div key={key}>
+                <dt>{labels[key]}</dt>
+                <dd>
+                  <code dir="auto">{labels[`${key}Example`]}</code>
+                </dd>
+              </div>
+            )
+          )}
+      </dl>
     </form>
   );
 }

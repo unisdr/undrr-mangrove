@@ -478,3 +478,30 @@ it('preserves a grouped display’s reader sort across local period configuratio
   );
   expect(latest('/news').sort).toEqual([{ published_at: { order: 'asc' } }]);
 });
+
+it('applies direct matching across shared displays without overriding their independent scope', async () => {
+  const config = configs();
+  config.news.sharedControls.directMatchFields = {
+    field_country_region: 'field_country_region_direct',
+  };
+  render(<Page config={config} />);
+  const controls = within(document.getElementById('shared-facets'));
+  fireEvent.click(
+    await controls.findByRole('button', { name: 'Country and region' })
+  );
+  fireEvent.click(controls.getByRole('option', { name: '2' }));
+  fireEvent.click(
+    controls.getByRole('checkbox', { name: 'Include child terms' })
+  );
+  await waitFor(() => {
+    for (const endpoint of ['/news', '/events']) {
+      expect(JSON.stringify(latest(endpoint).post_filter)).toContain(
+        '"field_country_region_direct":"2"'
+      );
+      expect(requestText(endpoint)).toContain(
+        endpoint === '/news' ? 'type:news' : 'type:event'
+      );
+    }
+  });
+  expect(window.location.hash).toBe('');
+});
