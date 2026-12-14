@@ -4,10 +4,20 @@ import { chromium } from 'playwright-core';
 
 const browser = await chromium.launch();
 try {
-  for (const theme of ['style', 'style-preventionweb', 'style-all']) {
+  for (const theme of [
+    'style',
+    'style-preventionweb',
+    'style-irp',
+    'style-mcr',
+    'style-delta',
+    'style-all',
+  ]) {
+    const brand = theme === 'style-all' ? 'preventionweb' : theme.slice(6);
     const page = await browser.newPage({ reducedMotion: 'reduce' });
+    await page.route('https://**', route => route.abort());
     await page.setContent(`<!doctype html>
       <style>blockquote { border-left: 5px solid }</style>
+      <body class="${brand ? `mg-theme-${brand}` : ''}">
       <div class="mg-buttons" style="width: 320px">
         <a class="mg-button mg-button-primary" href="#one">One</a>
         <a class="mg-button mg-button-primary" href="#two">Two</a>
@@ -18,7 +28,8 @@ try {
       <blockquote class="mg-quote-highlight__quote">Quote</blockquote>
       <div class="mg-highlight-box mg-highlight-box--primary">
         <a href="#action" class="mg-button mg-button-secondary">Action</a>
-      </div>`);
+        <a href="#outline" class="mg-button mg-button-secondary mg-button-outline">Outline</a>
+      </div></body>`);
     await page.addStyleTag({ path: `stories/assets/css/${theme}.css` });
     const group = page.locator('.mg-buttons');
     for (const dir of ['ltr', 'rtl']) {
@@ -69,6 +80,12 @@ try {
       );
     const [first, second] = await tracks();
     assert.ok(Math.abs(2 * first - second) < 1);
+    await grid.evaluate(el => el.removeAttribute('style'));
+    const [left, right] = await tracks();
+    assert.ok(Math.abs(left - right) < 1);
+    await grid.evaluate(el =>
+      el.style.setProperty('--mg-grid-template', '1fr 2fr')
+    );
     await page.setViewportSize({ width: 375, height: 800 });
     assert.equal((await tracks()).length, 1);
     await grid.evaluate(el => el.classList.add('mg-grid--unstacked'));
@@ -79,15 +96,20 @@ try {
         .evaluate(el => getComputedStyle(el).borderLeftWidth),
       '0px'
     );
-    const action = page.locator('.mg-button-secondary');
-    for (const hover of [false, true]) {
-      if (hover) await action.hover();
-      assert.equal(
-        await action.evaluate(el => getComputedStyle(el).borderColor),
-        await page
-          .locator('.mg-highlight-box')
-          .evaluate(el => getComputedStyle(el).color)
-      );
+    const ink = await page
+      .locator('.mg-highlight-box')
+      .evaluate(el => getComputedStyle(el).color);
+    for (const action of await page.locator('.mg-button-secondary').all()) {
+      for (const hover of [false, true]) {
+        if (hover) await action.hover();
+        assert.deepEqual(
+          await action.evaluate(el => {
+            const style = getComputedStyle(el);
+            return [style.color, style.borderColor];
+          }),
+          [ink, ink]
+        );
+      }
     }
     await page.close();
   }

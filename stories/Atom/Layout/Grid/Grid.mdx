@@ -40,9 +40,9 @@ Use the grid to create a layout of your choice based on the design you want to a
 
 #### Custom column widths
 
-Set `--mg-grid-template` on a grid with `mg-grid--template` to specify the
+Set `--mg-grid-template` in the inline style of a grid with `mg-grid--template` to specify the
 tracks from tablet width upwards. Add `mg-grid--unstacked` only if the
-tracks should stay side by side on small screens.
+tracks should stay side by side on small screens. If a host removes the inline style, the numbered grid class keeps its standard responsive layout.
 
 ```html
 <div

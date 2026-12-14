@@ -182,15 +182,15 @@ g-grid {
     }
   }
 
-  // Keep the responsive column count below tablet width unless opted out.
-  @media (min-width: $mg-breakpoint-tablet) {
-    .mg-grid.mg-grid--template {
+  // If a syndicator strips inline styles, retain the responsive column count.
+  .mg-grid.mg-grid--template:where([style*="--mg-grid-template"]) {
+    @media (min-width: $mg-breakpoint-tablet) {
       grid-template-columns: var(--mg-grid-template);
     }
-  }
 
-  .mg-grid--template.mg-grid--unstacked {
-    grid-template-columns: var(--mg-grid-template);
+    &.mg-grid--unstacked {
+      grid-template-columns: var(--mg-grid-template);
+    }
   }
 
   // Reading layout variant: flexible content column plus fixed rail.
