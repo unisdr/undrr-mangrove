@@ -219,6 +219,37 @@ describe('search filter and sort events', () => {
     ]);
   });
 
+  it('reports a hierarchy change with the current operator and no translated labels', async () => {
+    render(
+      <SyndicationSearchWidget
+        config={{
+          ...CONFIG,
+          directMatchFields: { field_hazard: 'field_hazard_direct' },
+        }}
+      />
+    );
+    const hazard = await facet('field_hazard');
+    await choose(hazard, 'Flood');
+    await choose(hazard, 'Drought');
+    fireEvent.click(await within(hazard).findByRole('radio', { name: /all/i }));
+    events.length = 0;
+    fireEvent.click(
+      within(hazard).getByRole('checkbox', { name: 'Include child terms' })
+    );
+    expect(details()).toEqual([
+      {
+        region: 'undrr-search-facets',
+        kind: 'field',
+        key: 'field_hazard',
+        action: 'hierarchy',
+        changed: [],
+        values: ['12', '34'],
+        operator: 'and',
+        includeChildren: false,
+      },
+    ]);
+  });
+
   it('reports the match mode once a facet has two values', async () => {
     render(<SyndicationSearchWidget config={CONFIG} />);
     const hazard = await facet('field_hazard');

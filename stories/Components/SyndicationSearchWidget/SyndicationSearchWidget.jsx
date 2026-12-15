@@ -225,8 +225,10 @@ SyndicationSearchWidget.propTypes = {
         value: PropTypes.string,
       })
     ),
-    /** Facet keys to show; null shows all available facets. */
-    visibleFilters: PropTypes.arrayOf(PropTypes.string),
+    /** Facet visibility by key. Only explicit false hides a facet. */
+    visibleFilters: PropTypes.objectOf(PropTypes.bool),
+    /** Taxonomy facet keys mapped to fields containing directly assigned term IDs. */
+    directMatchFields: PropTypes.objectOf(PropTypes.string),
     /** Content type restrictions; null allows all types. */
     allowedTypes: PropTypes.arrayOf(PropTypes.string),
     /** Additional query string appended to every search request. */
@@ -239,6 +241,7 @@ SyndicationSearchWidget.propTypes = {
     sharedControls: PropTypes.shape({
       id: PropTypes.string.isRequired,
       visibleFilters: PropTypes.object,
+      directMatchFields: PropTypes.objectOf(PropTypes.string),
       allowedTypes: PropTypes.object,
       customFacets: PropTypes.array,
       defaultFilters: PropTypes.array,
@@ -374,6 +377,7 @@ function SyndicationSearchWidgetInner({ lang, dir }) {
         preserveSort: !!config.sharedControls?.id,
         initialFacets: fromHash?.facets || null,
         initialFacetOperators: fromHash?.facetOperators || null,
+        directFacets: fromHash?.directFacets,
         initialSort: config.showSort === false ? null : fromHash?.sort || null,
       })
     );

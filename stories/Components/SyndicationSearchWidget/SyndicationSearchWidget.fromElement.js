@@ -103,6 +103,17 @@ export default function syndicationSearchWidgetFromElement(container) {
   }
 
   // JSON-encoded complex props
+  for (const key of ['visibleFilters', 'directMatchFields']) {
+    if (!dataset[key]) continue;
+    try {
+      const fields = JSON.parse(dataset[key]);
+      if (fields && typeof fields === 'object' && !Array.isArray(fields)) {
+        config[key] = fields;
+      }
+    } catch {
+      /* ignore malformed JSON */
+    }
+  }
   if (dataset.defaultFilters) {
     try {
       config.defaultFilters = JSON.parse(dataset.defaultFilters);

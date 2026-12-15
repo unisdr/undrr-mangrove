@@ -98,14 +98,15 @@ export default function SearchExport({ isStale = false }) {
       })
     );
   }
-  const { query, facets, facetOperators, customFacets, sortBy } = state;
+  const { query, facets, facetOperators, directFacets, customFacets, sortBy } =
+    state;
   const body = useMemo(
     () =>
       buildExportQuery(
-        { query, facets, facetOperators, customFacets, sortBy },
+        { query, facets, facetOperators, directFacets, customFacets, sortBy },
         config
       ),
-    [config, query, facets, facetOperators, customFacets, sortBy]
+    [config, query, facets, facetOperators, directFacets, customFacets, sortBy]
   );
   const requestKey = JSON.stringify([
     searchRequestKey(exportEndpoint, body),
