@@ -90,6 +90,12 @@ describe('the published-path model', () => {
     }
   });
 
+  test('publishes the searchable control as an opt-in entry', () => {
+    expect(paths.has('css/combo-box.css')).toBe(true);
+    expect(paths.has('components/ComboBox.js')).toBe(true);
+    expect(paths.has('aria/react-aria.css')).toBe(false);
+  });
+
   test('names the editorial manual and its sub-manifest under docs/', () => {
     // undrr/web-backlog#3109: public copies on the asset library, which
     // mirrors dist/ as mangrove/latest/ and the package as mangrove/{version}/.

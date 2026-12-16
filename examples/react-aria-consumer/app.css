@@ -1,0 +1,20 @@
+@layer theme, base, mg-components, components, utilities;
+
+/* The assembled package is the input, including its CSS and React bundles. */
+@import '@undrr/undrr-mangrove/css/style-all.css';
+@import '@undrr/undrr-mangrove/css/combo-box.css' layer(mg-components);
+
+.consumer-shell {
+  margin-inline: auto;
+  max-inline-size: 32rem;
+  padding: 1.5rem;
+}
+
+.consumer-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+.consumer-fields > button {
+  justify-self: start;
+}

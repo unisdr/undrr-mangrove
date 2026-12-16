@@ -151,6 +151,7 @@ export default [
       CtaButton: './stories/Components/Buttons/CtaButton/CtaButton.entry.js',
       TextInput: './stories/Components/Forms/TextInput/TextInput.jsx',
       Select: './stories/Components/Forms/Select/Select.jsx',
+      ComboBox: './stories/Components/Forms/ComboBox/ComboBox.jsx',
       Checkbox: './stories/Components/Forms/Checkbox/Checkbox.jsx',
       Radio: './stories/Components/Forms/Radio/Radio.jsx',
       SegmentedControl:
@@ -187,6 +188,7 @@ export default [
       react: 'react',
       'react-dom': 'react-dom',
       'react-dom/client': 'react-dom/client',
+      'react-aria-components': 'react-aria-components',
     },
     output: {
       path: path.resolve(currentDirPath, 'dist/components'),

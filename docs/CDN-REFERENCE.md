@@ -57,6 +57,18 @@ For an application with its own styles, load one file from the package or the ve
 
 All ten `--mg-control-*` properties are complete colours. Use `text` for values and `secondary-text` for readable hints and placeholders. Use `accent` for interactive details, `surface` and `border` for resting fields, `surface-focus` and `border-focus` for focused fields, `option-hover` and `option-selected` for option backgrounds, and `error` for errors. Keep a visible focus indicator and an error message. Override a role directly on a local wrapper, for example `.search { --mg-control-border: currentColor; }`. Full themes recalculate the roles at each theme boundary.
 
+### Optional ComboBox styles (unreleased)
+
+`css/combo-box.css` styles the Mangrove `ComboBox` only. Load it with a normal
+Mangrove theme stylesheet, or with one `css/tokens/{brand}.css` file in a
+React-only application that does not load the normal stylesheet. The component
+entry is `components/ComboBox.js` and requires React Aria Components in the
+consuming application, including a Drupal page that mounts a React island.
+CSS-only and server-rendered controls do not load that runtime.
+
+See [React Aria inside Mangrove](ARCHITECTURE.md#react-aria-inside-mangrove) for the component
+ownership rule.
+
 ### JavaScript modules
 
 | Module | Path | Purpose |
