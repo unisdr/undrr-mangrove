@@ -1,5 +1,6 @@
 /** Verify rendered docs, generated snippets and copied HTML in production. */
 import assert from 'node:assert/strict';
+import { rmSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { assemble } from './assemble-npm-package.mjs';
 
@@ -95,20 +96,25 @@ async function checkDocs(page) {
 
   // Resolve the copied imports against the same package layout npm publishes.
   const pkg = assemble({ outDir: '.cache/storybook-package' });
-  for (const [component, example] of [
-    ['ComboBox', quickStart],
-    ['ComboBox', drawer],
-    ['Drawer', drawer],
-  ]) {
-    assert.doesNotMatch(example, /from ['"]@undrr\/undrr-mangrove['"]/);
-    const file = `components/${component}.js`;
-    assert.ok(
-      example.includes(
-        `import { ${component} } from '@undrr/undrr-mangrove/${file}'`
-      )
-    );
-    const bundle = await import(`${pkg}/${file}`);
-    assert.ok(bundle[component], `Missing ${component} export in ${file}`);
+  try {
+    for (const [component, example] of [
+      ['ComboBox', quickStart],
+      ['ComboBox', drawer],
+      ['Drawer', drawer],
+    ]) {
+      assert.doesNotMatch(example, /from ['"]@undrr\/undrr-mangrove['"]/);
+      const file = `components/${component}.js`;
+      assert.ok(
+        example.includes(
+          `import { ${component} } from '@undrr/undrr-mangrove/${file}'`
+        )
+      );
+      const bundle = await import(`${pkg}/${file}`);
+      assert.ok(bundle[component], `Missing ${component} export in ${file}`);
+    }
+  } finally {
+    // A second copy of package.json would collide with the repo in Jest.
+    rmSync(pkg, { recursive: true, force: true });
   }
   assert.deepEqual(errors, [], 'Rendered docs must not raise uncaught errors');
 }
