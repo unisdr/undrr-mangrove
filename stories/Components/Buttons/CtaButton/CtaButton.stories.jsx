@@ -52,6 +52,23 @@ export const DefaultButtons = {
   name: 'Buttons',
 };
 
+export const ButtonGroups = {
+  name: 'Group alignment',
+  render: (_args, { globals: { locale } }) => {
+    const { detail } = getCaptionForLocale(locale);
+    return (
+      <div className="mg-grid mg-grid__col-1">
+        {['center', 'end', 'between', 'vertical'].map(layout => (
+          <div className={`mg-buttons mg-buttons--${layout}`} key={layout}>
+            <CtaButton label={detail} href="#first" />
+            <CtaButton label={detail} href="#second" Type="Secondary" />
+          </div>
+        ))}
+      </div>
+    );
+  },
+};
+
 export const EditorialCta = {
   args: {
     label: 'Browse all publications',

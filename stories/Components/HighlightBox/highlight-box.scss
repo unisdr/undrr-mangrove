@@ -33,6 +33,13 @@
 // Tone variants
 .mg-highlight-box--primary {
   background: var(--button-color-background, #{rgb(var(--mg-color-blue-900))});
+
+  --mg-border-color-button-secondary: rgb(var(--mg-color-white));
+
+  .mg-button-secondary.mg-button-outline {
+    color: rgb(var(--mg-color-white));
+    border-color: currentColor;
+  }
 }
 
 .mg-highlight-box--secondary {

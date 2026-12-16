@@ -7,6 +7,14 @@ const cls = (...classes) =>
   classes.filter(Boolean).length > 0 ? classes.filter(Boolean).join(' ') : null;
 
 // Content contract: see schemas/card.schema.js for canonical field names and documented deviations.
+/**
+ * A horizontal publication card with an optional cover and a call to action.
+ *
+ * @param {Object} props
+ * @param {import('./VerticalCard').VerticalCardItem[]} props.items Card data.
+ * @param {'primary'|'secondary'|'tertiary'|'quaternary'} [props.variant='primary'] Visual variant.
+ * @param {string} [props.className] Additional CSS classes.
+ */
 export function HorizontalBookCard({ items, variant = 'primary', className }) {
   const variantClass =
     variant && variant !== 'primary' ? `mg-card--${variant}` : null;

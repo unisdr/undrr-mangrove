@@ -39,6 +39,15 @@ The card works without an image. The content area fills the full card.
 
 Use CSS grid (default stretch alignment) or flex with `align-items: stretch`. Cards fill available height, maintain 16:9 images, and push CTAs to the bottom. Standalone cards keep natural height. Each row sizes independently.
 
+### Stacked cards
+
+A vertical card fills a stretched column when it is the only element inside.
+With sibling cards or other content in the same column, each card takes its
+natural height in normal flow. Use a separate wrapper per card when each
+card should fill its own slot.
+
+<Canvas of={VerticalCardStories.StackedInColumn} />
+
 ### Responsive grid
 
 Place cards directly in a CSS grid with its default stretch alignment. Resize
@@ -48,7 +57,7 @@ this example to compare rows, including cards without an image or action.
 
 ### Flex rows and wrappers
 
-Set `align-items: stretch` on the row. If wrapping cards, apply `display: flex` to the wrapper. Ancestors with `align-items: start` or block wrappers will keep cards at natural height.
+Set `align-items: stretch` on the row. For equal heights with separate wrappers, place one card inside each stretched wrapper.
 
 <Canvas of={VerticalCardStories.FlexRowOfCards} />
 
@@ -71,7 +80,7 @@ Use the `variant` prop to change the title accent color. These match the Hero co
 
 Use the variant control below the canvas to preview each option.
 
-**Contrast:** `secondary` no longer paints the title in the orange accent, which was 2.65 against WCAG's 4.5 on the card surface and 2.37 on DELTA's tinted one. The orange carries no text at any size, so the title takes the interactive colour like any other card link and the accent becomes a 4px rule on the card's leading edge. That rule is 2.95 against white, under the 3:1 of SC 1.4.11, so it is emphasis rather than the only signal. See [the colour contrast methodology](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text) for the measurements.
+**Contrast:** `secondary` no longer paints the title in the orange accent, which was 2.65 against the 4.5 that WCAG requires on the card surface and 2.37 on the tinted DELTA one. The orange carries no text at any size, so the title takes the interactive colour like any other card link and the accent becomes a 4px rule on the card's leading edge. That rule is 2.95 against white, under the 3:1 of SC 1.4.11, so it is emphasis rather than the only signal. See [the colour contrast methodology](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text) for the measurements.
 
 ## Title link visibility
 
@@ -178,6 +187,8 @@ outer `.mg-card` surface.
 ## Changelog
 
 - **2.0.0**, 2026-10-27 ([#891](https://github.com/unisdr/undrr-mangrove/pull/891)): **Unreleased breaking candidate.** Rename `data` → `items` and `imgback`/`imgalt` → `image.{src,alt}`, with `summaryText` → `summary` and `label1`/`label2` → the first two entries of `labels[]`. Preserve current media geometry, optional content and link behaviour while aligning the draft contract.
+
+- **1.7.1**, 2026-12-14 ([#1564](https://github.com/unisdr/undrr-mangrove/pull/1564)): Stacked vertical cards size to their content in a shared column. A single card still fills a stretched wrapper.
 
 - **1.7.0**, 2026-10-16: Photo media reaches the outer card edges while text and controls remain inset. Responsive horizontal media fills the leading edge, including in RTL. Titles without labels use a single content inset. Publication teasers use a single cover border; icon cards keep their inset content. Existing HTML classes and props remain supported.
 

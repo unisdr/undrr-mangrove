@@ -113,7 +113,7 @@ export default {
     centered: {
       control: 'boolean',
       description: 'Center-align content',
-      defaultValue: false,
+      table: { defaultValue: { summary: 'false' } },
     },
     variant: {
       options: ['default', 'negative'],
@@ -121,7 +121,7 @@ export default {
         type: 'inline-radio',
       },
       description: 'Visual variant',
-      defaultValue: 'default',
+      table: { defaultValue: { summary: 'default' } },
     },
   },
 };
@@ -398,7 +398,6 @@ export const Negative = {
     return (
       <IconCard
         {...args}
-        variant="negative"
         items={[
           {
             icon: componentIcon,
@@ -414,6 +413,7 @@ export const Negative = {
   },
   args: {
     centered: false,
+    variant: 'negative',
   },
   decorators: [
     Story => (

@@ -127,6 +127,9 @@ export default [
       ScrollContainer:
         './stories/Components/ScrollContainer/ScrollContainer.hydrate.js',
       UserFeedback: './stories/Components/UserFeedback/UserFeedback.hydrate.js',
+      QuizQuestion:
+        './stories/Components/Quiz/QuizQuestion/QuizQuestion.hydrate.js',
+      QuizScore: './stories/Components/Quiz/QuizScore/QuizScore.hydrate.js',
       QuoteHighlight:
         './stories/Components/QuoteHighlight/QuoteHighlight.hydrate.js',
       SyndicationSearchWidget:
@@ -148,6 +151,7 @@ export default [
       CtaButton: './stories/Components/Buttons/CtaButton/CtaButton.entry.js',
       TextInput: './stories/Components/Forms/TextInput/TextInput.jsx',
       Select: './stories/Components/Forms/Select/Select.jsx',
+      ComboBox: './stories/Components/Forms/ComboBox/ComboBox.jsx',
       Checkbox: './stories/Components/Forms/Checkbox/Checkbox.jsx',
       Radio: './stories/Components/Forms/Radio/Radio.jsx',
       SegmentedControl:
@@ -184,6 +188,7 @@ export default [
       react: 'react',
       'react-dom': 'react-dom',
       'react-dom/client': 'react-dom/client',
+      'react-aria-components': 'react-aria-components',
     },
     output: {
       path: path.resolve(currentDirPath, 'dist/components'),
