@@ -40,10 +40,12 @@ builder-docgen integration). Storybook still decides which file and export
 each component is; if it found none, the adapter follows the story file's
 relative `meta.component` import. JSDoc block tags are read from the same
 docblock in the form the generator has always consumed (`{type}` kept); the
-docgen server's own tags omit the type. When react-docgen finds nothing, the
-docgen server's data is used unchanged.
+docgen server's own tags omit the type. If react-docgen reports only defaults or
+TypeScript syntax without PropTypes, the adapter uses the docgen server's
+complete prop list from typed JSDoc or TypeScript. This includes props
+without defaults.
 
-Against a Storybook 10 baseline this keeps every published prop, type,
+At the original Storybook 11 migration, this kept every published prop, type,
 default, description and JSDoc tag identical. Remaining differences come from
 Storybook 11's snippet printer (indentation, `<X></X>` instead of `<X />`) and
 from stories in sibling files that share a component's title, which are now
@@ -66,7 +68,7 @@ adapter does not turn those known cases into invented prop tables.
 | `path` | Excludes `stories/Quality/` records from published output and the PropTypes denominator. |
 | `description`, `reactDocgen.description` | Description/summary fallback after curated text. |
 | `jsDocTags.param[]` | Fallback prop descriptions parsed from JSDoc. |
-| `reactDocgen.props.*.type` | Recursively flattens `name` and enum/union/shape/arrayOf/objectOf/instanceOf values. Unknown type names remain printable; some existing TypeScript records have only `tsType`, which is retained while current public output keeps its existing `unknown` fallback. |
+| `reactDocgen.props.*.type` | Recursively flattens `name` and enum/union/shape/arrayOf/objectOf/instanceOf values. Legacy records with only `tsType` retain that field. Without a server type, the published type falls back to `unknown`. |
 | `reactDocgen.props.*.required`, `.defaultValue.value`, `.description` | Published prop contract; presence of props also determines coverage. |
 | `stories[].name`, `.snippet` | Generated React source examples. Story IDs are preserved and checked separately for parity. |
 | `import` | Counts discarded Storybook import hints; actual public imports are resolved from built bundle exports. |
@@ -111,7 +113,7 @@ excluding only the read-only navigation `index.json` and `manifests/` inputs, pl
 `metadata-contract.json`, the complete source navigation index in
 `navigation-index.json`, and the validation exit code/stdout/stderr. The metadata
 projection includes consumed fields, complete prop/docgen records (including
-TypeScript types not yet published by the generator) and stable story identity,
+raw TypeScript metadata) and stable story identity,
 with docgen source-file paths made relative to the current checkout so a changed
 source association remains detectable. Extraction error locations and timings
 remain outside this consumed-field projection.

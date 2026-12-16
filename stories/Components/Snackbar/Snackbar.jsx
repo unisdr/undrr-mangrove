@@ -7,17 +7,6 @@ import { Notice } from '../Notice/Notice';
 export { getSnackbarLabels } from './_labels';
 export { DEFAULT_SNACKBAR_LABELS } from './_labels';
 
-/**
- * snackbar component, should be used with react state to control the opened prop and the onClose callback
- *
- * @param {String} severity severity of the snackbar, can be error, warning, info, success, unspecified
- * @param {Boolean} opened boolean that determines if the snackbar is opened or not
- * @param {String} message text that is displayed in the snackbar
- * @param {Function} onClose on close callback that is triggered when the close button is clicked (or when the snackbar is closed)
- * @param {Number} openedMiliseconds time after opening before the snackbar automatically disappears (in milliseconds)
- * @returns Component that renders a snackbar based on opened, severity, message and onClose props
- */
-
 // Longer than the wrapper's slide transition; unmounts the body when no
 // transitionend fires (reduced motion, or the element never painted).
 const EXIT_FALLBACK_MS = 400;
@@ -71,6 +60,19 @@ const SnackbarBody = ({
   />
 );
 
+/**
+ * Show a notification controlled by the parent component.
+ *
+ * @param {Object} props
+ * @param {'error'|'warning'|'info'|'success'} [props.severity='info'] Notification style and urgency.
+ * @param {boolean} props.opened Whether the notification is visible.
+ * @param {string} props.message Notification text.
+ * @param {() => void} props.onClose Close the notification on dismissal or timeout.
+ * @param {number} [props.openedMiliseconds] Auto-dismiss delay in milliseconds. Omit for manual dismissal.
+ * @param {string} [props.lang] Language tag for built-in labels.
+ * @param {'ltr'|'rtl'|'auto'} [props.dir] Text direction override.
+ * @param {{closeLabel?: string, closeAriaLabel?: string}} [props.labels] Close button label overrides.
+ */
 const Snackbar = ({
   severity = 'info',
   opened,
@@ -118,17 +120,8 @@ const Snackbar = ({
 
     document.addEventListener('keydown', handleKeyDown);
 
-    if (opened && !prevOpenedRef.current) {
-      returnFocusRef.current = document.activeElement;
-      // An auto-dismissing toast must not take focus: it would vanish from
-      // under the reader. Only a persistent toast moves focus to its action.
-      if (!openedMiliseconds && closeButtonRef.current) {
-        closeButtonRef.current.focus();
-      }
-    }
-
+    const wrapper = wrapperRef.current;
     if (!opened && prevOpenedRef.current) {
-      const wrapper = wrapperRef.current;
       const target = returnFocusRef.current;
       if (wrapper && wrapper.contains(document.activeElement)) {
         if (target && target.isConnected && target.focus) {
@@ -139,6 +132,20 @@ const Snackbar = ({
       }
       returnFocusRef.current = null;
     }
+
+    // Restore focus before making the closing toast inert. On open, clear
+    // inert before focusing Close, or the browser ignores the focus call.
+    if (wrapper) wrapper.inert = !opened;
+
+    if (opened && !prevOpenedRef.current) {
+      returnFocusRef.current = document.activeElement;
+      // An auto-dismissing toast must not take focus: it would vanish from
+      // under the reader. Only a persistent toast moves focus to its action.
+      if (!openedMiliseconds && closeButtonRef.current) {
+        closeButtonRef.current.focus();
+      }
+    }
+
     prevOpenedRef.current = opened;
 
     return () => {
@@ -151,12 +158,6 @@ const Snackbar = ({
     const timerId = setTimeout(() => setIsRendered(false), EXIT_FALLBACK_MS);
     return () => clearTimeout(timerId);
   }, [opened, isRendered]);
-
-  // A closing toast stays visible for its exit animation but must not be
-  // read or focused. React 18 has no inert prop, so set the DOM property.
-  useEffect(() => {
-    if (wrapperRef.current) wrapperRef.current.inert = !opened;
-  }, [opened, showBody]);
 
   return (
     <aside

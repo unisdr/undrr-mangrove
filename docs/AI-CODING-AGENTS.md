@@ -107,24 +107,14 @@ return null;
 return <></>;
 ```
 
-### PropTypes coverage: there is a practical ceiling
+### Check published props
 
-`yarn validate-manifest` reports PropTypes coverage. Some entries are
-intentionally non-React or story-only, so coverage has a practical ceiling.
-Treat those as expected unless classification changes.
-
-The 12 currently exempt entries, grouped by why (re-derive the count with `yarn validate-manifest` rather than trusting this number):
-
-| Why | Entries |
-|---|---|
-| **CSS-utility documentation pages** (catalogue utility classes; no React props) | `Fontsizeutilities`, `Normalize`, `Typography`, `UtilityCSS` |
-| **Vanilla CSS patterns with no `.jsx` file** (consumed as HTML + class names; correctly listed as vanilla-HTML in the manifest) | `Tag`, `Statuslabel`, `Emptystate` |
-| **Story-only examples / page templates** (single-shot demonstrations, not reusable components) | `TypographyIntegrationExample`, `Formvalidation`, `PageTemplateExample`, `LanguageBoundaryDemo` |
-| **Intentional empty stubs** (design-token / layout demos with `Component.propTypes = {}`) | `Grid` |
-
-If you add a real React component, declare `propTypes` (and ensure docgen can
-see it) to raise coverage. If category membership changes, update the table in
-the same PR.
+`yarn validate-manifest` checks the generated catalogue. Some entries document
+CSS patterns or standalone examples with no React props. For JavaScript
+components without PropTypes, check the typed JSDoc. For TypeScript, check
+the props type. After building, inspect `ai-components/{id}.json` and run
+`yarn check:catalogue-baseline` to catch missing props or lost types even
+when the component is outside the PropTypes agreement check.
 
 ### Typed JSDoc is what Storybook 11 reads
 
@@ -137,7 +127,7 @@ warnings (unisdr/undrr-mangrove#1511).
 - `yarn jsdoc:draft <file> [ExportName]` prints a `@param` block drafted from
   the PropTypes. Reorder it to match the signature and review every line
   before committing.
-- `yarn check:prop-contracts` compares the two for every component: prop
+- `yarn check:prop-contracts` compares the two for components with PropTypes. It checks prop
   names, optionality, a real type wherever PropTypes give one, the same enum
   members wherever PropTypes list `oneOf` values (in any order or quote
   style), and the same default wherever both sides state one. Run it after

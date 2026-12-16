@@ -351,11 +351,9 @@ template {
   display: none;
 }
 
-/**
-   * Add the correct display in IE 10.
-   */
-
-[hidden] {
+// Let the browser reveal searchable content on find-in-page or a text fragment.
+// Keep the original specificity for ordinary hidden elements.
+[hidden]:where(:not([hidden="until-found" i])) {
   display: none;
 }
 
