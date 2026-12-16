@@ -58,7 +58,7 @@ const resolveLabels = createLabelResolver(
  * @param {boolean} [props.error] Set an external invalid state
  * @param {string} [props.helpText] Help text below the field
  * @param {string} [props.errorText] Message shown when the field is invalid
- * @param {string} [props.openButtonLabel='Show suggestions'] Accessible label for the suggestions button
+ * @param {string} [props.openButtonLabel] Override the suggestions button label for the current locale
  * @param {Element} [props.popoverContainer] Host element for the suggestion list portal
  * @param {string} [props.name] Form field name
  * @param {string} [props.className] Additional class for the root element

@@ -404,7 +404,7 @@
       "name": "string | optional | no default | described",
       "onInputChange": "func | optional | no default | described",
       "onSelectionChange": "func | optional | no default | described",
-      "openButtonLabel": "string | optional | default='Show suggestions' | described",
+      "openButtonLabel": "string | optional | no default | described",
       "placeholder": "string | optional | no default | described",
       "popoverContainer": "object | optional | no default | described",
       "required": "bool | optional | default=false | described",
