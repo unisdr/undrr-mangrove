@@ -141,6 +141,8 @@ jobs:
           if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != 'true' ]; then
             yarn node "$playwright_cli" install chromium
           fi
+      - name: Check syndicated layouts without CMS styles
+        run: node scripts/test-portable-layout-browser.mjs
       - name: Run Storybook stories in Vitest Browser Mode
         run: yarn test-storybook
       - name: Run browser gates against the production Storybook
