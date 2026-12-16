@@ -63,6 +63,7 @@ export function useSearch() {
     query,
     facets,
     facetOperators,
+    directFacets,
     customFacets,
     sortBy,
     page,
@@ -79,7 +80,15 @@ export function useSearch() {
   // change; the effect below only runs when its serialised form changes.
   const request = useMemo(() => {
     const body = buildQuery(
-      { query, facets, facetOperators, customFacets, sortBy, page },
+      {
+        query,
+        facets,
+        facetOperators,
+        directFacets,
+        customFacets,
+        sortBy,
+        page,
+      },
       config,
       { highlight: needsHighlight }
     );
@@ -98,6 +107,7 @@ export function useSearch() {
     query,
     facets,
     facetOperators,
+    directFacets,
     customFacets,
     sortBy,
     page,

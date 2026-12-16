@@ -16,7 +16,11 @@ import {
   useSearchConfig,
   actions,
 } from '../context/SearchContext';
-import { FACET_FIELDS, MAX_RESULT_WINDOW } from '../utils/constants';
+import {
+  FACET_FIELDS,
+  MAX_RESULT_WINDOW,
+  directMatchField,
+} from '../utils/constants';
 import {
   isSearchHash,
   parseHashState,
@@ -88,6 +92,7 @@ function readAnchorState(fields, maxPage, tabFacets) {
       sortBy: typeof source.sortBy === 'string' ? source.sortBy : 'relevance',
       facets,
       customFacets: isRecord(source.customFacets) ? source.customFacets : {},
+      directFacets: isRecord(source.directFacets) ? source.directFacets : {},
       facetOperators: isRecord(source.facetOperators)
         ? source.facetOperators
         : {},
@@ -110,6 +115,7 @@ function readAnchorState(fields, maxPage, tabFacets) {
     sortBy: parsed.sort || 'relevance',
     facets: parsed.facets || {},
     facetOperators: parsed.facetOperators,
+    directFacets: parsed.directFacets,
     ...(parsed.customFacets ? { customFacets: parsed.customFacets } : {}),
   };
 }
@@ -139,6 +145,7 @@ function getLegacyQueryParam() {
  * - #sort=<relevance|newest|oldest> - Sort order, when not the default
  * - #f.<facet key>=<value> - Selected facet value (repeat for several)
  * - #op.<facet key>=<AND|OR> - Match mode for a multi-value facet
+ * - #direct.<facet key>=1 - Selected taxonomy terms without descendants
  * - #label=<page title> - Optional page title override (read once)
  * - ?text=<query> or ?query=<query> parameter migration (converted to hash format; ?text= takes precedence)
  *
@@ -181,6 +188,7 @@ export function useHashSync({ enabled = true } = {}) {
     sortBy,
     facets,
     facetOperators,
+    directFacets,
     customFacets,
     isInitialized,
   } = state;
@@ -194,7 +202,15 @@ export function useHashSync({ enabled = true } = {}) {
     resultsPerPage,
     customFacets: tabFacets,
   } = config;
-  const fields = facetFields || FACET_FIELDS;
+  const fields = useMemo(() => {
+    const fields = facetFields || FACET_FIELDS;
+    return config.directMatchFields
+      ? fields.map(field => ({
+          ...field,
+          canMatchDirect: !!directMatchField(config, field.key),
+        }))
+      : fields;
+  }, [facetFields, config]);
   // Pages past Elasticsearch's result window can only return an error
   const maxPage = Math.max(
     1,
@@ -248,6 +264,7 @@ export function useHashSync({ enabled = true } = {}) {
     return {
       facets: parsed.facets,
       facetOperators: parsed.facetOperators,
+      directFacets: parsed.directFacets,
       sort: showSort === false ? null : parsed.sort,
       customFacets: parsed.customFacets,
       initialQuery: !isSearchHash(window.location.hash)
@@ -289,6 +306,7 @@ export function useHashSync({ enabled = true } = {}) {
           sortBy,
           facets,
           facetOperators,
+          directFacets,
           customFacets,
         },
         hashOptions
@@ -301,6 +319,7 @@ export function useHashSync({ enabled = true } = {}) {
       sortBy,
       facets,
       facetOperators,
+      directFacets,
       customFacets,
       hashOptions,
       writeHash,
@@ -389,6 +408,7 @@ export function useHashSync({ enabled = true } = {}) {
       sortBy,
       facets,
       facetOperators,
+      directFacets,
       customFacets,
     };
     const previous = previousSearchStateRef.current;
@@ -437,6 +457,7 @@ export function useHashSync({ enabled = true } = {}) {
     sortBy,
     facets,
     facetOperators,
+    directFacets,
     customFacets,
     tabFacets,
     hashOptions,
@@ -470,6 +491,7 @@ export function useHashSync({ enabled = true } = {}) {
             sortBy,
             facets,
             facetOperators,
+            directFacets,
             customFacets,
           };
           if (saveAnchorState(current)) restored = current;
@@ -507,6 +529,7 @@ export function useHashSync({ enabled = true } = {}) {
           (showSort !== false && hashState.sort) || defaultSort || 'relevance',
         facets: hashState.facets || defaultFacets,
         facetOperators: hashState.facets ? hashState.facetOperators : {},
+        directFacets: hashState.directFacets,
         customFacets: hashState.customFacets,
       };
 
@@ -546,6 +569,7 @@ export function useHashSync({ enabled = true } = {}) {
     sortBy,
     facets,
     facetOperators,
+    directFacets,
     customFacets,
     tabFacets,
   ]);

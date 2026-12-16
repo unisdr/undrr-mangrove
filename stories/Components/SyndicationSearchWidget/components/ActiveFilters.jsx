@@ -23,6 +23,7 @@ import {
   getLanguage,
   getContentType,
   FACET_FIELDS,
+  directMatchField,
   isFilterVisible,
   parseTypeValue,
 } from '../utils/constants';
@@ -41,7 +42,12 @@ export function ActiveFilters() {
   const regionRef = useRef(null);
   const { getLabel: getTaxonomyLabel } = useTaxonomies();
 
-  const { facets, facetOperators, customFacets: customFacetSelections } = state;
+  const {
+    facets,
+    facetOperators,
+    directFacets,
+    customFacets: customFacetSelections,
+  } = state;
   const {
     showActiveFilters,
     visibleFilters,
@@ -74,8 +80,10 @@ export function ActiveFilters() {
 
       // Hide a complete baseline group, including repeated configured values.
       // A changed group (defaults plus extras, or a subset) remains removable.
+      const direct = directFacets?.[key] && directMatchField(config, key);
       const defaults = new Set(defaultFacets[key] || []);
       if (
+        !direct &&
         defaults.size === new Set(values).size &&
         values.every(value => defaults.has(value)) &&
         !(facetOperators[key] === 'AND' && defaults.size > 1)
@@ -97,7 +105,7 @@ export function ActiveFilters() {
         result.push({
           key,
           value,
-          label,
+          label: direct ? `${label} (${labels.directOnly})` : label,
           fieldLabel: fieldConfig.label,
           isCustomFacet: false,
           operator,
@@ -139,6 +147,9 @@ export function ActiveFilters() {
   }, [
     facets,
     facetOperators,
+    directFacets,
+    labels.directOnly,
+    config,
     customFacetSelections,
     facetFields,
     visibleFilters,

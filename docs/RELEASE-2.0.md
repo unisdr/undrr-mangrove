@@ -18,7 +18,7 @@ Mangrove 2.0 is a major refresh of the library. Theming moved to runtime CSS cus
 
 ## Install
 
-2.0 is the `latest` release on npm, so a plain install now resolves to it. Pin the major if you are not ready to upgrade a 1.x project yet (`npm install @undrr/undrr-mangrove@^1`).
+This guide covers the move from 1.x to 2.0. See the [latest release notes](https://mangrove.undrr.org/?path=/docs/getting-started-release-notes-what-s-new--docs) for subsequent updates. Pin the major if you are not ready to upgrade a 1.x project yet (`npm install @undrr/undrr-mangrove@^1`).
 
 **1.x is now in best-effort support.** There is no schedule for further 1.x releases, and new features and fixes land in 2.x. Plan your upgrade with the [upgrade checklist](#upgrade-checklist).
 

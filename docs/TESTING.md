@@ -135,6 +135,10 @@ automatically; do not add a second `setProjectAnnotations` setup file.
 Storybook's global loader awaits the selected theme's lazy Sass chunk before
 rendering and assertions. Theme toolbar changes also update docs-only pages.
 
+### Standalone layout checks
+
+After `yarn scss`, run `node scripts/test-portable-layout-browser.mjs`. Chromium checks button alignment in both reading directions, responsive grids, quotes and highlight-box actions across six stylesheets without CMS styles. CI runs this check after installing Chromium.
+
 ### Checks against the production build
 
 Vitest tests source modules, so the standalone browser gates still exercise

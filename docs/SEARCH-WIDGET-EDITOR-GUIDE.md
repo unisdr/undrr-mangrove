@@ -31,6 +31,8 @@ The hidden terms join the reader's own words in a single search whose default op
 | `["type:publication", "published_at:[2020-01-01 TO 2024-12-31]"]` | Publications from 2020–2024 |
 | `["field_domain_access:www_preventionweb_net"]` | Only PreventionWeb content |
 | `["field_country_region:172"]` | Only content tagged Japan |
+| `["field_country_region:70"]` | Americas, including content tagged only with a country in the region |
+| `["field_country_region_direct:70"]` | Content explicitly tagged with Americas, even if also tagged with a country |
 | `["field_hazard:345"]` | Only earthquake content |
 | `["field_collections:65548"]` | Only content in the "Artificial intelligence (AI) for disaster risk reduction" collection |
 | `["(type:news OR type:event)"]` | News or events |
@@ -40,6 +42,14 @@ The hidden terms join the reader's own words in a single search whose default op
 | `["has_image:true"]` | Only results with an image, useful in card displays |
 
 Separate entries combine with AND: `["type:news", "field_theme:311"]` means news **and** climate change. For OR, use parentheses inside a single entry. Field filters and free-text terms such as `DRR` can be mixed in one expression.
+
+**Country and region matching in Drupal**
+
+Under **Expert narrowing**, open **Custom query filters** and search for a country or region by name. By default, choosing Americas includes pages tagged only with Belize. Select **Directly tagged only** to require the Americas tag. A page tagged with both Americas and Belize still matches.
+
+If **Hidden search terms** already contains a single expression such as `field_country_region:70`, use the checkbox there. Each additional filter narrows the results. Edit compound expressions as text.
+
+> Direct matching requires the Drupal update and a full search reindex. Until the reindex finishes, direct matches may be incomplete.
 
 > **Website filters and automatic website detection:** **Website** under **Narrow results** is set to **This page's website (automatic)** by default and filters every widget to the website it is published on. A `field_domain_access` entry in **Custom query filters** applies as well, not instead, so on any other website the two website filters combine with AND and the widget returns almost nothing. Whenever **Custom query filters** fix the website, set **Website** to that website instead of automatic.
 
@@ -286,6 +296,10 @@ Items with no value set are ranked as if their longevity were 80, but a tier fil
 ### Search and filters
 
 **Let visitors search and filter** switches between a search page (on) and an editor-curated listing (off). Turning it off hides the search box, filters, results count, search time and filter chips, and stops the widget writing its state into the page URL. If a listing still shows a search box or filters, the panel offers to hide them or to make the widget a search page.
+
+Visitors can open **Search tips** beside the search button for examples such as `"early warning"` (an exact phrase), `flood -coastal` (exclude coastal), `flood OR drought` (either term) and `resilien*` (words beginning with that prefix). Escape closes the panel.
+
+On sites configured to offer **Include child terms**, visitors see the checkbox after selecting a country or region. They can uncheck it to require the selected tag itself. This narrows the results within the limits you set under **Narrow results**. The site integrator enables this option for each supported filter after indexing. Choosing **Directly tagged only** in the editor fixes the scope of the whole listing.
 
 On a search page:
 
@@ -552,7 +566,8 @@ Example: `["type:collections", "field_collection_type:847"]` shows only "Disaste
 | --- | --- | --- |
 | `field_theme` | Theme term IDs | |
 | `field_hazard` | Hazard term IDs | |
-| `field_country_region` | Country and region term IDs | Covers every content type tagged with a country |
+| `field_country_region` | Country and region term IDs | Includes parent terms |
+| `field_country_region_direct` | Country and region term IDs | Includes only explicitly assigned terms |
 | `field_syndication` | Syndication term IDs | On blogs, conference events, events, landing pages, news, publications, resources and vacancies |
 | `field_collections` | Collection node IDs | On blogs, news, publications and resources; an item can be in several collections |
 
@@ -636,7 +651,7 @@ Term 1177 is a duplicate "Financing DRR"; use `317`.
 | `1179` | Thunderstorm |
 | `1180` | Land subsidence |
 
-**Countries and regions**: `field_country_region`. The vocabulary has 235 terms: continents, country groupings and countries. Commonly used regions and groupings:
+**Countries and regions** use `field_country_region` to include child terms or `field_country_region_direct` to require an explicit tag. Both fields use the same 235 term IDs for continents, country groupings and countries. The table lists common regions and groupings.
 
 | Term ID | Name |
 | --- | --- |

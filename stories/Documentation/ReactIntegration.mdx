@@ -39,11 +39,13 @@ and UNDRR branding. For broader context, review
 yarn add @undrr/undrr-mangrove
 ```
 
-Mangrove requires React 18 or later as a peer dependency. If you do not already have React installed:
+React components need React and React DOM 18 or later. These peers are optional for applications using only CSS or vanilla JavaScript. If you need to install them, run the following command.
 
 ```bash
 yarn add react react-dom
 ```
+
+For the [ComboBox](?path=/docs/components-forms-combobox--docs) in Mangrove 2.7.0 or later, install `react-aria-components@^1.23.0` and load `@undrr/undrr-mangrove/css/combo-box.css` alongside your theme or a standalone brand stylesheet such as `@undrr/undrr-mangrove/css/tokens/mangrove.css`.
 
 ## Importing components
 
@@ -67,9 +69,7 @@ library to use one card.
 **Check whether the binding is named or default.** It is not uniform. Most
 bundles export the component under its own name, a few export it only as a
 default, and getting it wrong gives you `undefined` rather than an error at the
-import. The table below lists the working import line for every published
-component; the [machine-readable manifest](https://mangrove.undrr.org/llms.txt)
-carries the same lines, generated from the built bundles.
+import. The table below shows common imports. The [machine-readable manifest](https://mangrove.undrr.org/llms.txt) lists imports generated from the built bundles.
 
 To mount components into server-rendered HTML containers, the hydration runtime
 is a subpath too, with a default export:
@@ -91,13 +91,13 @@ Load the compiled CSS from the UNDRR CDN. Pick the theme that matches your site:
 <!-- UNDRR default theme -->
 <link
   rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.0/css/style.css"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
 />
 
 <!-- Or a site-specific theme -->
 <link
   rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.0/css/style-preventionweb.css"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style-preventionweb.css"
 />
 ```
 
@@ -114,12 +114,7 @@ If your build pipeline supports Sass, you can import the source SCSS files direc
 
 ## Available components
 
-Every bundle the npm package publishes under `components/`, with the import
-line that resolves against it. Generated from the built bundles, so a component
-missing here ships in no bundle and cannot be imported from npm at all —
-`CookieConsentBanner`, `Snackbar` and `CodeBlock` are the three in that position
-today. All three are available in Storybook and in this repository, and none has
-a webpack entry.
+Each example uses a published component subpath. `CookieConsentBanner`, `Snackbar` and `CodeBlock` are available in Storybook and this repository only.
 
 | Component                 | Import                                                                                                   |
 | ------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -127,6 +122,7 @@ a webpack entry.
 | `Breadcrumbs`             | `import { Breadcrumbcomponent } from '@undrr/undrr-mangrove/components/Breadcrumbs.js';`                 |
 | `Checkbox`                | `import { Checkbox } from '@undrr/undrr-mangrove/components/Checkbox.js';`                               |
 | `Chips`                   | `import { Chips } from '@undrr/undrr-mangrove/components/Chips.js';`                                     |
+| `ComboBox`                | `import { ComboBox } from '@undrr/undrr-mangrove/components/ComboBox.js';`                               |
 | `CopyButton`              | `import { CopyButton } from '@undrr/undrr-mangrove/components/CopyButton.js';`                           |
 | `CtaButton`               | `import { CtaButton } from '@undrr/undrr-mangrove/components/CtaButton.js';`                             |
 | `Drawer`                  | `import { Drawer } from '@undrr/undrr-mangrove/components/Drawer.js';`                                   |

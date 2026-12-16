@@ -514,6 +514,18 @@ describe('SearchContext', () => {
       expect(state.facets.type).toEqual(['news', 'event', 'publication']);
     });
 
+    it('resets direct matching when an empty array replaces the selection', () => {
+      const key = 'field_country_region';
+      act(() => {
+        dispatch(actions.setFacet(key, '70'));
+        dispatch(actions.setDirectFacet(key, true));
+        dispatch(actions.setFacet(key, []));
+        dispatch(actions.setFacet(key, '94'));
+      });
+      expect(state.facets[key]).toEqual(['94']);
+      expect(state.directFacets[key]).toBeUndefined();
+    });
+
     it('REMOVE_FACET removes a specific value', () => {
       act(() => {
         dispatch(actions.setFacet('type', ['news', 'event']));
