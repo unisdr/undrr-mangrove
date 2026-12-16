@@ -4,9 +4,8 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
-
-- **Snackbar.** Opening a persistent notification now moves keyboard focus to Close. Dismissing it restores focus to the trigger if focus is still inside the notification. Timed notifications leave focus in place.
 - **Stacked tabs and FAQs.** Browser search and text fragment links can now reveal collapsed answers in supporting browsers. If your site uses `[hidden] { display: none !important }`, scope the rule to `[hidden]:not([hidden="until-found" i])` so the browser can search these panels. ([#1509](https://github.com/unisdr/undrr-mangrove/issues/1509))
+- **Snackbar.** Opening a persistent notification now moves keyboard focus to Close. Dismissing it restores focus to the trigger if focus is still inside the notification. Timed notifications leave focus in place. ([#1588](https://github.com/unisdr/undrr-mangrove/pull/1588))
 
 ## 2.7.0, 2026-12-16
 
