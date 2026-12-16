@@ -144,10 +144,12 @@ describe('Mangrove 2.0 token contract (compiled CSS)', () => {
   const ALL_BUNDLES = ['style', ...BRANDS.map(b => `style-${b}`), 'style-all'];
 
   test.each([...ALL_BUNDLES, 'style-gutenberg'])(
-    '%s includes the reading measure and token-based section padding',
+    '%s includes the reading width and token-based section padding',
     name => {
       const css = compile(name);
-      expect(css).toMatch(/\.mg-u-measure\s*\{\s*max-inline-size: 49rem;/);
+      expect(css).toMatch(
+        /\.mg-u-reading-width\s*\{\s*max-inline-size: 49rem;/
+      );
       for (const [axis, step] of [
         ['inline', 200],
         ['block', 300],

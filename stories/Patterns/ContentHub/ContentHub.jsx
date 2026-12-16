@@ -382,7 +382,7 @@ export function ContentHub({
             />
           )}
           {!hero && (
-            <div className="mg-u-measure">
+            <div className="mg-u-reading-width">
               <h1>{title}</h1>
               <p>{intro}</p>
             </div>
@@ -400,7 +400,7 @@ export function ContentHub({
               )}
               <section>
                 <h2>{text.related}</h2>
-                <p className="mg-u-measure mg-u-font-size-500">
+                <p className="mg-u-reading-width mg-u-font-size-500">
                   {text.relatedIntro}
                 </p>
                 <div className={`mg-grid mg-grid__col-3`}>
@@ -418,7 +418,7 @@ export function ContentHub({
                 <section className="mg-u-padding-block-300 mg-container-full-width mg-u-background-color--neutral-50">
                   <div>
                     <h2>{text.aboutHeading}</h2>
-                    <p className="mg-u-measure mg-u-font-size-500">
+                    <p className="mg-u-reading-width mg-u-font-size-500">
                       {text.aboutText}
                     </p>
                     <div className="mg-grid mg-grid__col-3">

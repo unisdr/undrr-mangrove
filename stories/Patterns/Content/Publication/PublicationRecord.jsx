@@ -125,7 +125,7 @@ export function PublicationRecord({
             </h1>
             {value.summary && (
               <p
-                className="mg-u-measure mg-u-font-size-500"
+                className="mg-u-reading-width mg-u-font-size-500"
                 lang={value.lang}
                 dir="auto"
               >

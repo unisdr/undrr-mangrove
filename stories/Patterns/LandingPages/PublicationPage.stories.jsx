@@ -77,7 +77,7 @@ const renderPublication = (reportBrand, id) => {
       <Hero data={publicationHero(overviewId)} />
       <div className="mg-container mg-demo-shell">
         <section className="mg-u-padding-block-300" id={overviewId}>
-          <div className="mg-publication-example__intro mg-u-measure mg-content">
+          <div className="mg-publication-example__intro mg-u-reading-width mg-content">
             <h2>Overview</h2>
             <p>
               This is illustrative publication content. In a real report,
@@ -98,7 +98,7 @@ const renderPublication = (reportBrand, id) => {
             stats={publicationStats}
           />
         </section>
-        <section className="mg-u-padding-block-300 mg-u-measure mg-content">
+        <section className="mg-u-padding-block-300 mg-u-reading-width mg-content">
           <h2>Methods and qualifications</h2>
           <p>
             Keep methods, uncertainty and limitations next to the findings they
@@ -106,7 +106,7 @@ const renderPublication = (reportBrand, id) => {
             results.
           </p>
         </section>
-        <section className="mg-u-padding-block-300 mg-u-measure mg-content">
+        <section className="mg-u-padding-block-300 mg-u-reading-width mg-content">
           <h2>Further reading</h2>
           <p>
             <a href="https://www.undrr.org/publications">

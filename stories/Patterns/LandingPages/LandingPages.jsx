@@ -338,7 +338,7 @@ export function LandingPage({ archetype = 'topic', locale = 'english', id }) {
 
               <section>
                 <h2>{page.routesHeading}</h2>
-                <p className="mg-u-measure mg-u-font-size-500">
+                <p className="mg-u-reading-width mg-u-font-size-500">
                   {page.routesIntro}
                 </p>
                 <div className="mg-grid mg-grid__col-3">
@@ -357,7 +357,7 @@ export function LandingPage({ archetype = 'topic', locale = 'english', id }) {
               <section className="mg-u-padding-block-300 mg-container-full-width mg-u-background-color--neutral-50">
                 <div>
                   <h2>{page.bandHeading}</h2>
-                  <p className="mg-u-measure mg-u-font-size-500">
+                  <p className="mg-u-reading-width mg-u-font-size-500">
                     {page.bandText}
                   </p>
                   <div className="mg-grid mg-grid__col-2">
@@ -405,7 +405,7 @@ export function LandingPage({ archetype = 'topic', locale = 'english', id }) {
               <div className="mg-u-padding-block-400 mg-container-full-width mg-u-background-color--interactive mg-u-color--white">
                 <div>
                   <h1>{page.title}</h1>
-                  <p className="mg-u-measure mg-u-font-size-500">
+                  <p className="mg-u-reading-width mg-u-font-size-500">
                     {page.intro}
                   </p>
                 </div>
@@ -438,7 +438,7 @@ export function LandingPage({ archetype = 'topic', locale = 'english', id }) {
 
           {archetype === 'index' && (
             <>
-              <div className="mg-u-measure">
+              <div className="mg-u-reading-width">
                 <h1>{page.title}</h1>
                 <p className="mg-u-font-size-500">{page.intro}</p>
               </div>

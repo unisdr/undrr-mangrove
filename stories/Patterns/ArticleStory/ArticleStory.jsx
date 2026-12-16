@@ -473,7 +473,7 @@ export function ArticleStory({
                     </a>
                   </p>
                   <h1 className="mg-u-font-size-900">{text.title}</h1>
-                  <p className="mg-u-measure mg-u-font-size-500">
+                  <p className="mg-u-reading-width mg-u-font-size-500">
                     {text.summary}
                   </p>
                   <p className="mg-u-font-size-250">

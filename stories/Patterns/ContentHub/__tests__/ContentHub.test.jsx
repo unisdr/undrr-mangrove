@@ -210,7 +210,7 @@ test.each(['overview', 'how-to-report'])(
     render(<ContentHub initialPage={page} withHero />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
-      document.querySelector('div.mg-u-measure > h1')
+      document.querySelector('div.mg-u-reading-width > h1')
     ).not.toBeInTheDocument();
     // Identity is invariant chrome: a hero must not change or displace it.
     expect(document.querySelector('.mg-hub-header__identity').textContent).toBe(

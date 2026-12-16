@@ -520,17 +520,17 @@ export default {
     },
 
     // ---------------------------------------------------------------
-    // Spacing and measure
+    // Spacing and reading width
     // ---------------------------------------------------------------
     {
-      name: 'Spacing and measure',
+      name: 'Spacing and reading width',
       description: 'Reading width and logical padding for page sections.',
       classes: [
         {
-          class: 'mg-u-measure',
+          class: 'mg-u-reading-width',
           description:
             'Caps the inline size of a block at 49rem without centring it.',
-          usage: '<p class="mg-u-measure">Introduction</p>',
+          usage: '<p class="mg-u-reading-width">Introduction</p>',
         },
         {
           class: 'mg-u-padding-inline-200',
