@@ -4,6 +4,8 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+- **Stacked tabs and FAQs.** Browser search and text fragment links can now reveal collapsed answers in supporting browsers. If your site uses `[hidden] { display: none !important }`, scope the rule to `[hidden]:not([hidden="until-found" i])` so the browser can search these panels. ([#1509](https://github.com/unisdr/undrr-mangrove/issues/1509))
+
 ## 2.7.0, 2026-12-16
 
 See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.7.0) for full details.
