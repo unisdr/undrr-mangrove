@@ -2511,7 +2511,7 @@ Content families organize full-page, teaser and card presentations. Read content
 - Release changelog (machine-readable): ${DOCS_BASE}releases.json
 - Project changelog (markdown): ${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md
 - v2.0 Release notes: ${DOCS_BASE}?path=/docs/getting-started-release-notes-v2-0--docs
-- Icons inventory: ${DOCS_BASE}ai-components/components-icons.json
+- Icons inventory: ${index.library.iconsUrl}
 - Theme token dictionary: ${DOCS_BASE}tokens.json (theme tokens only; component custom properties are documented per component)
 - Editorial manual for UNDRR web content (news, publications, blogs, events) as well as UI copy and component docs: capitalization, punctuation, numbers, abbreviations, italics, spelling, UNDRR terminology, disability inclusive and gender-inclusive language, each rule credited to its United Nations system or UNDRR source in the doc itself: ${DOCS_BASE}llms-editorial-manual.txt
 - UNDRR editorial guides for writing news, events, publications and blogs: https://assets.undrr.org/docs/editorial-guides/README.md
@@ -2541,7 +2541,7 @@ Icons gallery:
 ${DOCS_BASE}?path=/docs/components-icons--docs
 
 Static icon inventory (machine-readable):
-${DOCS_BASE}ai-components/components-icons.json
+${index.library.iconsUrl}
 
 ### Choose the shortest discovery path
 
@@ -2823,6 +2823,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
         componentIndex: `${DOCS_BASE}ai-components/index.json`,
         contentPatterns: `${DOCS_BASE}content-patterns.json`,
         utilities: `${DOCS_BASE}ai-components/utilities.json`,
+        icons: index.library.iconsUrl,
         tokens: `${DOCS_BASE}tokens.json`,
         editorialManual: `${DOCS_BASE}llms-editorial-manual.txt`,
         ...Object.fromEntries(

@@ -175,7 +175,7 @@ Storybook is a single-page app. If an agent fetches the deployed URL, it gets an
 
 The site root has a [`llms.txt`](https://mangrove.undrr.org/llms.txt) file following the [llms.txt convention](https://llmstxt.org/). It is plain text with a project summary, CDN theme URLs, conventions, and links to the component index, utilities, Icons gallery, and the machine-readable icon inventory.
 
-A structured [`llms.json`](https://mangrove.undrr.org/llms.json) provides the same data in machine-parseable JSON, with all URLs as proper fields. Fetch tools that summarize markdown won't lose the URLs from the JSON version. It now includes an `iconsUrl` field that points directly to the static icon inventory JSON.
+A structured [`llms.json`](https://mangrove.undrr.org/llms.json) provides the same data in machine-parseable JSON, with all URLs as proper fields. Fetch tools that summarize markdown won't lose the URLs from the JSON version. Follow `urls.icons` for the [static icon inventory](https://mangrove.undrr.org/ai-components/components-icons.json).
 
 A separate, topic-scoped sub-manifest, [`llms-editorial-manual.txt`](https://mangrove.undrr.org/llms-editorial-manual.txt), carries only writing/style rules (capitalization, punctuation, numbers, abbreviations, italics, spelling, UNDRR terminology, disability inclusive and gender-inclusive language) for an agent generating UI copy or docs prose — fetch it instead of the full `llms.txt` when component data isn't needed.
 
@@ -230,6 +230,27 @@ Components with syndication support (Footer) include a `vanillaHtmlEmbed` field 
 Components whose static `renderedHtml` is not interactive on its own (ServiceNotice) include a `hydration` field: the container selector, CDN module URLs, every `data-*` attribute, the custom events the component dispatches, and a complete vanilla HTML example (stylesheet, import map, container and module script). Module and stylesheet URLs carry the current package version. The index entry for such a component has `hydration: true`, and `yarn validate-manifest` fails if a curated `hydration` object is missing `selector`, `modules` or `example`. Curate it in `scripts/ai-manifest/component-data.js`, using `{{version}}` in URLs like the rest of the curated data.
 
 Components enhanced by a dependency-free module from `/js/` instead of React (the `.mg-switch` pending state on Checkbox) use a `vanillaModule` field with the same shape and validation. It needs neither React, `hydrate.js` nor an import map, so it is kept apart from `hydration`, and the index flags it `vanillaModule: true`.
+
+### Gallery inventories
+
+For the complete list of icons, fetch `urls.icons` from `llms.json` and read the
+response’s `availableIcons` array. Each entry has a `name`, `label` and `source`.
+Use `name` as the CSS class suffix. For example, `globe` gives
+`class="mg-icon mg-icon-globe"`.
+
+The component index exposes the same URL at `library.iconsUrl` and as the Icons
+entry’s `detailsUrl`. Use the array to enumerate icons. The rendered example
+only shows a sample.
+
+When adding a gallery, generate its inventory from the same data the gallery
+uses. For Icons this is `stories/Atom/Icons/Icons.json`.
+
+1. Add a named array to the component detail JSON. Keep existing fields and
+   include a stable identifier and a readable label for each item.
+2. Link to that static JSON from the component index, `llms.json` and `llms.txt`.
+   Use the configured documentation base URL so preview links work too.
+3. Test that the links agree and the published list matches the source. See
+   `scripts/__tests__/icon-inventory.test.js` for an example.
 
 ### CSS custom properties (`customProperties`)
 
