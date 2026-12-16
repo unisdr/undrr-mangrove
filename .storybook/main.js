@@ -69,6 +69,7 @@ export default {
         [
           'About Mangrove',
           'Getting started guide',
+          'Release notes – What’s new',
           'Integration',
           [
             'Vanilla HTML and CSS',
