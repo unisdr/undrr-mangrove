@@ -382,7 +382,7 @@ export function ContentHub({
             />
           )}
           {!hero && (
-            <div className="mg-demo-intro">
+            <div className="mg-u-measure">
               <h1>{title}</h1>
               <p>{intro}</p>
             </div>
@@ -400,7 +400,7 @@ export function ContentHub({
               )}
               <section>
                 <h2>{text.related}</h2>
-                <p className="mg-demo-lede | mg-u-font-size-500">
+                <p className="mg-u-measure mg-u-font-size-500">
                   {text.relatedIntro}
                 </p>
                 <div className={`mg-grid mg-grid__col-3`}>
@@ -415,10 +415,10 @@ export function ContentHub({
               {page === 'overview' && (
                 // Full-width tinted band, the alternating rhythm real UNDRR
                 // landing pages are built from.
-                <section className="mg-demo-band | mg-container-full-width mg-u-background-color--neutral-50">
+                <section className="mg-u-padding-block-300 mg-container-full-width mg-u-background-color--neutral-50">
                   <div>
                     <h2>{text.aboutHeading}</h2>
-                    <p className="mg-demo-lede | mg-u-font-size-500">
+                    <p className="mg-u-measure mg-u-font-size-500">
                       {text.aboutText}
                     </p>
                     <div className="mg-grid mg-grid__col-3">

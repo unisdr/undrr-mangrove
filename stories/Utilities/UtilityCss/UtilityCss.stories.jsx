@@ -821,3 +821,16 @@ export const PushUtilities = () => (
 );
 
 PushUtilities.storyName = 'Push alignment utilities';
+
+export const SpacingAndMeasure = {
+  name: 'Spacing and measure',
+  render: () => (
+    <div className="mg-u-background-color--neutral-50 mg-u-padding-inline-200 mg-u-padding-block-300">
+      <p className="mg-u-measure">
+        A flood warning gives people time to act. A clear message explains which
+        areas are at risk, when flooding is expected and where people can find
+        help.
+      </p>
+    </div>
+  ),
+};

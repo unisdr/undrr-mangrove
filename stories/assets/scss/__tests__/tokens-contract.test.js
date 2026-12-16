@@ -143,6 +143,24 @@ describe('Mangrove 2.0 token contract (compiled CSS)', () => {
   };
   const ALL_BUNDLES = ['style', ...BRANDS.map(b => `style-${b}`), 'style-all'];
 
+  test.each([...ALL_BUNDLES, 'style-gutenberg'])(
+    '%s includes the reading measure and token-based section padding',
+    name => {
+      const css = compile(name);
+      expect(css).toMatch(/\.mg-u-measure\s*\{\s*max-inline-size: 49rem;/);
+      for (const [axis, step] of [
+        ['inline', 200],
+        ['block', 300],
+        ['block', 400],
+      ]) {
+        const rule = css
+          .split(`.mg-u-padding-${axis}-${step} {`)[1]
+          ?.split('}')[0];
+        expect(rule).toContain(`padding-${axis}: var(--mg-spacing-${step});`);
+      }
+    }
+  );
+
   // Components standardized on `rgb(var(--x) / a)`; `rgba(var(` is the classic
   // typo that renders inconsistently across browsers.
   test.each(ALL_BUNDLES)(

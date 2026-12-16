@@ -79,7 +79,9 @@ test('minimal record omits unknown metadata, media, access and citation without 
   expect(container.querySelector('main img')).toBeNull();
   expect(container.querySelector('time')).toBeNull();
   expect(container.querySelector('dl')).toBeNull();
-  expect(container.querySelector('.mg-demo-lede')).toBeNull();
+  expect(
+    container.querySelector('.mg-publication-record__header p.mg-u-measure')
+  ).toBeNull();
   expect(container.textContent).not.toMatch(
     /unavailable|last checked|download|citation/i
   );
