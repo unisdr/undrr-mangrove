@@ -211,19 +211,27 @@ async function checkStoryControls(page) {
   story.searchParams.delete('args');
   await page.goto(story.href);
   const float = controls.getByRole('group', { name: 'float', exact: true });
-  await float.getByRole('radio', { name: 'None' }).waitFor();
-  await float.getByRole('radio', { name: 'start' }).check();
+  // Storybook can briefly restore the previous radio while the preview
+  // updates its args. Click once and wait for the selection to settle.
+  async function selectFloat(name) {
+    await float.getByRole('radio', { name, exact: true }).click();
+    await float
+      .getByRole('radio', { name, exact: true, checked: true })
+      .waitFor();
+  }
+
+  await selectFloat('start');
   await preview.locator('.mg-highlight-box--float-start').waitFor();
-  await float.getByRole('radio', { name: 'end' }).check();
+  await selectFloat('end');
   await preview.locator('.mg-highlight-box--float-end').waitFor();
-  await float.getByRole('radio', { name: 'None' }).check();
+  await selectFloat('None');
   const floating = preview.locator('[class*="mg-highlight-box--float-"]');
   await floating.waitFor({ state: 'detached' });
 
   story.searchParams.set('path', '/story/components-highlightbox--float-start');
   await page.goto(story.href);
   await preview.locator('.mg-highlight-box--float-start').waitFor();
-  await float.getByRole('radio', { name: 'None' }).check();
+  await selectFloat('None');
   await page.waitForURL(
     address => address.searchParams.get('args') === 'float:!null'
   );
