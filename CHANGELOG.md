@@ -17,7 +17,7 @@ Mangrove 2.7.0 adds a searchable React ComboBox and standalone brand tokens. It 
 
 ### New features
 
-- **ComboBox.** Use the searchable field for suggestions or free text. Install `react-aria-components@^1.23.0` alongside React and React DOM 18 or later, import `components/ComboBox.js`, and load `css/combo-box.css` with a theme or standalone token sheet. Keep native Select for fixed choices. ([#1572](https://github.com/unisdr/undrr-mangrove/pull/1572))
+- **ComboBox.** Use the [searchable field](https://mangrove.undrr.org/?path=/docs/components-forms-combobox--docs) for suggestions or free text. Install `react-aria-components@^1.23.0` alongside React and React DOM 18 or later, import `components/ComboBox.js`, and load `css/combo-box.css` with a theme or standalone token sheet. Keep native Select for fixed choices. ([#1572](https://github.com/unisdr/undrr-mangrove/pull/1572))
 - **Brand tokens.** Load one of the five [standalone token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens) to use Mangrove values without component styles or JavaScript. Ten control colour roles are also available in full themes. ([#1571](https://github.com/unisdr/undrr-mangrove/pull/1571))
 - **Syndicated search.** Visitors can see query examples in seven languages and, on configured sites, narrow results to explicitly tagged terms. Configure and reindex the Drupal direct term field before enabling the child-term checkbox with `directMatchFields`. ([#1569](https://github.com/unisdr/undrr-mangrove/pull/1569))
 
@@ -29,6 +29,7 @@ Mangrove 2.7.0 adds a searchable React ComboBox and standalone brand tokens. It 
 
 ### Documentation and discoverability
 
+- **Release notes and examples.** Find the latest changes on the introduction page or under Getting started. The component gallery now distinguishes native Select from searchable ComboBox. The ComboBox quick start includes the styles and imports you need in a React application. ([#1579](https://github.com/unisdr/undrr-mangrove/pull/1579), [#1580](https://github.com/unisdr/undrr-mangrove/pull/1580))
 - **React integration.** The guide covers the optional peer, stylesheet and component import. The assembled example demonstrates a multilingual field in a themed Drawer. ([#1576](https://github.com/unisdr/undrr-mangrove/pull/1576))
 
 ### Dependencies
