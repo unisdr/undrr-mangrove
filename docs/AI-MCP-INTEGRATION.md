@@ -235,6 +235,9 @@ Components enhanced by a dependency-free module from `/js/` instead of React (th
 
 For the complete list of icons, fetch `urls.icons` from `llms.json` and read the
 response’s `availableIcons` array. Each entry has a `name`, `label` and `source`.
+Use `name` as the CSS class suffix. For example, `globe` gives
+`class="mg-icon mg-icon-globe"`.
+
 The component index exposes the same URL at `library.iconsUrl` and as the Icons
 entry’s `detailsUrl`. Use the array to enumerate icons. The rendered example
 only shows a sample.
