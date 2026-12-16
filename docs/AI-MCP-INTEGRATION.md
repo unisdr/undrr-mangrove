@@ -145,7 +145,7 @@ With the Storybook MCP server running, agents can:
 
 ### Setting up MCP for local development
 
-Storybook can serve an MCP endpoint at `/mcp`, but **it is not enabled in this repository**: the installed Storybook (10.5.x) only reports that endpoint as ready when `@storybook/addon-mcp` is listed in `.storybook/main.js`, and it is neither listed nor installed. Without it, `/mcp` reports `status: "not-installed"`.
+Mangrove uses Storybook 11. The local `/mcp` endpoint requires the separate `@storybook/addon-mcp` addon. This repository does not install or register it. The static catalogue works without a running MCP server.
 
 To try it locally you have to add the addon first:
 
@@ -175,7 +175,7 @@ Storybook is a single-page app. If an agent fetches the deployed URL, it gets an
 
 The site root has a [`llms.txt`](https://mangrove.undrr.org/llms.txt) file following the [llms.txt convention](https://llmstxt.org/). It is plain text with a project summary, CDN theme URLs, conventions, and links to the component index, utilities, Icons gallery, and the machine-readable icon inventory.
 
-A structured [`llms.json`](https://mangrove.undrr.org/llms.json) provides the same data in machine-parseable JSON, with all URLs as proper fields. Fetch tools that summarize markdown won't lose the URLs from the JSON version. It now includes an `iconsUrl` field that points directly to the static icon inventory JSON.
+A structured [`llms.json`](https://mangrove.undrr.org/llms.json) provides the same data in machine-parseable JSON, with all URLs as proper fields. Fetch tools that summarize markdown won't lose the URLs from the JSON version. Follow `urls.icons` for the [static icon inventory](https://mangrove.undrr.org/ai-components/components-icons.json).
 
 A separate, topic-scoped sub-manifest, [`llms-editorial-manual.txt`](https://mangrove.undrr.org/llms-editorial-manual.txt), carries only writing/style rules (capitalization, punctuation, numbers, abbreviations, italics, spelling, UNDRR terminology, disability inclusive and gender-inclusive language) for an agent generating UI copy or docs prose — fetch it instead of the full `llms.txt` when component data isn't needed.
 
@@ -217,7 +217,7 @@ Agents can filter by `vanillaHtml: true` (works as plain HTML/CSS) or `requiresR
 
 Each component gets its own JSON file (roughly 0.3-21 KB) with some of:
 
-- **Props** with types, defaults, and descriptions (from PropTypes and JSDoc)
+- **Props** with types, defaults and descriptions. The catalogue preserves PropTypes shapes where available. For components without PropTypes, it uses Storybook’s typed JSDoc or TypeScript metadata.
 - **Story examples** with JSX code snippets (from Storybook)
 - **Rendered HTML** — copy-pasteable HTML showing the actual DOM structure. Some components are auto-rendered from the built React bundles using `renderToStaticMarkup`; others have curated HTML examples.
 - **CSS classes** — list of the classes the component uses. Only curated components carry this (about a third of the files); `renderedHtml` is on roughly three quarters. Check for the key rather than assuming it is there.
@@ -230,6 +230,27 @@ Components with syndication support (Footer) include a `vanillaHtmlEmbed` field 
 Components whose static `renderedHtml` is not interactive on its own (ServiceNotice) include a `hydration` field: the container selector, CDN module URLs, every `data-*` attribute, the custom events the component dispatches, and a complete vanilla HTML example (stylesheet, import map, container and module script). Module and stylesheet URLs carry the current package version. The index entry for such a component has `hydration: true`, and `yarn validate-manifest` fails if a curated `hydration` object is missing `selector`, `modules` or `example`. Curate it in `scripts/ai-manifest/component-data.js`, using `{{version}}` in URLs like the rest of the curated data.
 
 Components enhanced by a dependency-free module from `/js/` instead of React (the `.mg-switch` pending state on Checkbox) use a `vanillaModule` field with the same shape and validation. It needs neither React, `hydrate.js` nor an import map, so it is kept apart from `hydration`, and the index flags it `vanillaModule: true`.
+
+### Gallery inventories
+
+For the complete list of icons, fetch `urls.icons` from `llms.json` and read the
+response’s `availableIcons` array. Each entry has a `name`, `label` and `source`.
+Use `name` as the CSS class suffix. For example, `globe` gives
+`class="mg-icon mg-icon-globe"`.
+
+The component index exposes the same URL at `library.iconsUrl` and as the Icons
+entry’s `detailsUrl`. Use the array to enumerate icons. The rendered example
+only shows a sample.
+
+When adding a gallery, generate its inventory from the same data the gallery
+uses. For Icons this is `stories/Atom/Icons/Icons.json`.
+
+1. Add a named array to the component detail JSON. Keep existing fields and
+   include a stable identifier and a readable label for each item.
+2. Link to that static JSON from the component index, `llms.json` and `llms.txt`.
+   Use the configured documentation base URL so preview links work too.
+3. Test that the links agree and the published list matches the source. See
+   `scripts/__tests__/icon-inventory.test.js` for an example.
 
 ### CSS custom properties (`customProperties`)
 
@@ -335,9 +356,9 @@ copy-docs-to-dist.mjs   → dist/docs/EDITORIAL-MANUAL.md, dist/docs/llms-*.txt
 
 `generate-ai-manifest.js` auto-renders React components from `dist/` using `renderToStaticMarkup`, then merges four data sources: the Storybook manifest (props, types), auto-rendered HTML, curated data from `component-data.js` (descriptions, CSS classes, flags, page templates), and release/changelog data from `CHANGELOG.md` via `parse-changelog.js`. Components that render cleanly in Node.js get auto-generated HTML. Components needing browser APIs fall back to curated HTML examples. When run with `--validate`, it checks for stale curated keys, accessibility anti-patterns, and PropTypes coverage.
 
-The pipeline lives in `scripts/ai-manifest/`. Its Storybook input now passes through a preserving, validated adapter in `component-metadata.js`. See the [input contract and parity workflow](MANIFEST-INPUT-CONTRACT.md) before changing metadata extraction; `index.json` does not replace prop/docgen information or attached MDX changelogs. An [opt-in source-only extraction candidate](MANIFEST-SOURCE-SPIKE.md) can generate the same catalogue without building the site, while retaining the experimental Storybook preset dependency; the normal build remains the default.
+Run `yarn build` to generate the Storybook metadata and component bundles. Storybook 11 writes the files referenced by its component manifest under `docs-build-temp/services/`. The adapter in `scripts/ai-manifest/component-metadata.js` resolves those references and validates the input. See the [input contract and parity workflow](MANIFEST-INPUT-CONTRACT.md) before changing metadata extraction.
 
-To regenerate by hand:
+To refresh the catalogue from an existing build:
 
 ```bash
 MANGROVE_DOCS_BASE_URL=https://mangrove.undrr.org/ \
@@ -352,7 +373,7 @@ Several tools exist for connecting Storybook to LLMs. We evaluated them and foun
 
 | Tool | What it does | What it doesn't do |
 |------|-------------|-------------------|
-| [`@storybook/mcp`](https://www.npmjs.com/package/@storybook/mcp) (Storybook 10.3+) | Built-in MCP server with component docs, story previews, and test running. Live queries against a running dev server. | Generate static files. Provide rendered HTML for vanilla consumers. Work without a running server (unless self-hosted). Include page recipes, required assets, or branding constraints. |
+| [`@storybook/addon-mcp`](https://www.npmjs.com/package/@storybook/addon-mcp) | Query component docs, preview stories and run tests against a local server. | Publish static HTML examples, page recipes and required assets for downstream sites. |
 | [`@fluentui/storybook-llms-extractor`](https://www.npmjs.com/package/@fluentui/storybook-llms-extractor) | Extracts Storybook metadata into llms.txt format using Playwright. Per-component text files with props and stories. | Provide rendered HTML output. Include page recipes, required scripts, or branding constraints. |
 | [Storybook component manifest](https://github.com/storybookjs/storybook/issues/32276) | Built-in JSON manifest with props, types, and story snippets. | Include rendered HTML, CSS class inventories, or integration guidance. Storybook's own research explicitly excluded visual rendering. |
 
@@ -362,8 +383,6 @@ Our pipeline adds what those tools do not provide:
 - **UNDRR page recipes** (required scripts, syndication patterns, branding constraints).
 - **Static deploy artifacts** on GitHub Pages (no runtime server required).
 - **CSS utility inventory** grouped by category.
-
-The ecosystem tools are complementary, not competing. We recommend `@storybook/mcp` for local development alongside our static pipeline for deployed documentation.
 
 ---
 
@@ -396,7 +415,6 @@ The Storybook team's research on agent workflows (closed Oct 2025). Key finding:
 - **Expand auto-rendering** — most webpack-bundled components are auto-rendered from `dist/` builds. Components that depend on `document` or `window` (e.g., ShareButtons) still need curated HTML
 - **MDX content in the manifest** — the Storybook manifest includes raw MDX source that we don't currently process. The Fluent UI extractor shows this can be converted to useful Markdown.
 - **HTML browse page** — a static `index.html` for debugging the manifest in a browser (idea from the Fluent UI extractor)
-- **Watch `@storybook/mcp`** — Storybook 10.3 ships a built-in MCP server with story test running. If we add it, it would complement our static pipeline for local development, not replace it.
 
 ## Further reading
 

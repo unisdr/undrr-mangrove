@@ -148,6 +148,8 @@ In React, `Imagecaption` (and `Images`) renders a string `paragraph` as a `<p>`,
 
 ## Changelog
 
+- **1.3.1**, 2026-12-16 ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511)): Documented the image sources, alternative text and caption options for Storybook and the catalogue.
+
 - **1.3**, 2026-10-09 ([web-backlog#3130](https://gitlab.com/undrr/web-backlog/-/issues/3130)): Added `.mg-image-caption__text`, a wrapper for captions that are not a single `<p>` (several paragraphs or bare text), so they lay out as one caption block with the divider before the credit. `Imagecaption` uses it when `paragraph` is element or array content. Existing markup is unchanged.
 - **1.2**, 2026-03-21: Removed viewport scroll animations (`data-viewport`, `mg-scale-up`, `mg-opacity-only`). Components now render immediately.
 - **1.1**, 2026-03-21: Renamed CSS classes to `mg-` prefix (`image-figcaption` → `mg-image-figcaption`, `image__caption` → `mg-image-caption`, `credits` → `mg-credits`). Added BEM modifiers for size variants (`mg-image-figcaption--medium`, `mg-image-figcaption--portrait`). Replaced `defaultProps` with destructured defaults.

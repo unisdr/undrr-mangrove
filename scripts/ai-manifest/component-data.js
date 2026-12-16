@@ -86,7 +86,7 @@ export const REQUIRES_REACT = {
   'components-notice-cookieconsentbanner':
     'CookieConsentBanner manages consent state and cookie storage. Requires React.',
   'components-notice-snackbar':
-    'Snackbar manages auto-dismiss timing and state. Requires React.',
+    'ShowOffSnackbar is a demo wrapper. In React, pass opened, message and onClose to Snackbar and manage visibility in the parent.',
   'components-scrollcontainer':
     'ScrollContainer manages horizontal scroll state with navigation buttons. Requires React. Can be hydrated via createHydrator.',
   'components-user-feedback':
@@ -1499,6 +1499,9 @@ npm run build</code></pre>
       }),
     },
   },
+
+  // The story imports Snackbar as SnackbarComponent to preserve its story ID.
+  'components-notice-snackbar': { name: 'Snackbar' },
 
   // --- Service notice (auto-rendered + hydration) ---
   'components-notice-service-notice': {
