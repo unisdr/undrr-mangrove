@@ -54,6 +54,31 @@ describe('ComboBox', () => {
     expect(screen.queryByRole('option', { name: 'Drought' })).toBeNull();
   });
 
+  test('exposes keyboard navigation and selection to assistive technology', async () => {
+    render(<ComboBox label="Hazard" items={items} />);
+    const input = screen.getByRole('combobox', { name: 'Hazard' });
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    const list = await screen.findByRole('listbox');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(input).toHaveAttribute('aria-controls', list.id);
+    const activeOption = () =>
+      document.getElementById(input.getAttribute('aria-activedescendant'));
+    expect(activeOption()).toBe(screen.getByRole('option', { name: 'Flood' }));
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(activeOption()).toBe(
+      screen.getByRole('option', { name: 'Drought' })
+    );
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(input).toHaveValue('Drought');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(
+      await screen.findByRole('option', { name: 'Drought', selected: true })
+    ).toBeVisible();
+  });
+
   test('omits a disabled selection from the submitted form', () => {
     const { container } = render(
       <form>
@@ -182,6 +207,9 @@ describe('ComboBox', () => {
     expect(screen.getByText('Hazard type')).toHaveAttribute('for', input.id);
     expect(input).toHaveValue('Flood');
     expect(input).toBeRequired();
+    expect(screen.getByText('Hazard type')).toHaveClass(
+      'mg-combobox__label--required'
+    );
     expect(input).toHaveAttribute('aria-describedby');
     expect(screen.getByText('Choose one hazard')).toBeVisible();
     expect(screen.getByText('Hazard type')).toHaveClass('mg-u-sr-only');

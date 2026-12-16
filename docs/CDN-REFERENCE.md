@@ -153,7 +153,7 @@ React 19 removed UMD builds. Use import maps with esm.sh:
 </script>
 ```
 
-Bundled components export `fromElement`; pair with `/components/hydrate.js` to avoid manual `createRoot` lifecycle code. See [Hydration guide](https://mangrove.undrr.org/?path=/docs/getting-started-integration-hydration-guide--docs).
+For components that export `fromElement`, use `/components/hydrate.js` to manage the React root. ComboBox accepts React props directly and has no `fromElement` export. See [Hydration guide](https://mangrove.undrr.org/?path=/docs/getting-started-integration-hydration-guide--docs).
 
 ### Documentation
 
