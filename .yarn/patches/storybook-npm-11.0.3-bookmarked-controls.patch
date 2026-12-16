@@ -137,11 +137,11 @@ index f3ec1f5c91970e60a58773b3db16748a42ad9525..01a29e28f20bd868d697e6cd2fe6fa5d
 -  registerService2 as registerService
 +  emitTransformCode
  };
-diff --git a/dist/preview/_chunks/runtime-D0rb_m3B.js b/dist/preview/_chunks/runtime-D0rb_m3B.js
-index a5bd6b9d62e1b436bb3d6c669ac7ad9aa4bb468f..1641320f3202447ab2a17ef40633dbc49eb3eb64 100644
---- a/dist/preview/_chunks/runtime-D0rb_m3B.js
-+++ b/dist/preview/_chunks/runtime-D0rb_m3B.js
-@@ -1230,5 +1230,38 @@ function deleteUndefined(obj) {
+diff --git a/dist/preview/_chunks/runtime-qTb33YaL.js b/dist/preview/_chunks/runtime-qTb33YaL.js
+index 6654ab86c6427b8caf42a9c40c4db082634e3388..938f417b80adc1fd061195eadd3d330b660a074d 100644
+--- a/dist/preview/_chunks/runtime-qTb33YaL.js
++++ b/dist/preview/_chunks/runtime-qTb33YaL.js
+@@ -1230,6 +1230,39 @@ function deleteUndefined(obj) {
  	Object.keys(obj).forEach((key) => obj[key] === void 0 && delete obj[key]);
  	return obj;
  }
@@ -180,6 +180,7 @@ index a5bd6b9d62e1b436bb3d6c669ac7ad9aa4bb468f..1641320f3202447ab2a17ef40633dbc4
 +}
  var argTypesForValidation, ArgsStore;
  var init_ArgsStore = __esmMin((() => {
+ 	init_args();
 @@ -1259,13 +1292,14 @@ var init_ArgsStore = __esmMin((() => {
  				if (delta !== DEEPLY_EQUAL) this.updateFromDelta(story, delta);
  			}
