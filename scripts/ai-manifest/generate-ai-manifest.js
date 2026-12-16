@@ -919,16 +919,10 @@ const storybookIdToWebpackName = Object.fromEntries(
   Object.entries(COMPONENT_IDS).map(([name, id]) => [id, name])
 );
 
-// Manual overrides for components whose Storybook function name differs from
-// the name of the bundle they ship in.
-const NPM_NAME_OVERRIDES = {
-  ShowOffSnackbar: 'Snackbar', // Storybook demo wrapper name vs component name
-};
-
 /**
  * Build an import statement that resolves from the published package, or an
  * empty string when the component ships in no bundle. Tries the Storybook
- * name first, then the COMPONENT_IDS reverse lookup, then NPM_NAME_OVERRIDES.
+ * name first, then the COMPONENT_IDS reverse lookup.
  *
  * The specifier is the subpath, `@undrr/undrr-mangrove/components/Name.js`,
  * because the package root does not resolve (unisdr/undrr-mangrove#1252). The
@@ -939,7 +933,6 @@ function buildImportStatement(componentName, componentId) {
   const candidates = [
     componentName,
     storybookIdToWebpackName[componentId],
-    NPM_NAME_OVERRIDES[componentName],
   ].filter(Boolean);
   const bundle = candidates.find(n => bundleExports.has(n));
   if (!bundle) return '';
@@ -2511,7 +2504,7 @@ Content families organize full-page, teaser and card presentations. Read content
 - Release changelog (machine-readable): ${DOCS_BASE}releases.json
 - Project changelog (markdown): ${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md
 - v2.0 Release notes: ${DOCS_BASE}?path=/docs/getting-started-release-notes-v2-0--docs
-- Icons inventory: ${DOCS_BASE}ai-components/components-icons.json
+- Icons inventory: ${index.library.iconsUrl}
 - Theme token dictionary: ${DOCS_BASE}tokens.json (theme tokens only; component custom properties are documented per component)
 - Editorial manual for UNDRR web content (news, publications, blogs, events) as well as UI copy and component docs: capitalization, punctuation, numbers, abbreviations, italics, spelling, UNDRR terminology, disability inclusive and gender-inclusive language, each rule credited to its United Nations system or UNDRR source in the doc itself: ${DOCS_BASE}llms-editorial-manual.txt
 - UNDRR editorial guides for writing news, events, publications and blogs: https://assets.undrr.org/docs/editorial-guides/README.md
@@ -2541,7 +2534,7 @@ Icons gallery:
 ${DOCS_BASE}?path=/docs/components-icons--docs
 
 Static icon inventory (machine-readable):
-${DOCS_BASE}ai-components/components-icons.json
+${index.library.iconsUrl}
 
 ### Choose the shortest discovery path
 
@@ -2823,6 +2816,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
         componentIndex: `${DOCS_BASE}ai-components/index.json`,
         contentPatterns: `${DOCS_BASE}content-patterns.json`,
         utilities: `${DOCS_BASE}ai-components/utilities.json`,
+        icons: index.library.iconsUrl,
         tokens: `${DOCS_BASE}tokens.json`,
         editorialManual: `${DOCS_BASE}llms-editorial-manual.txt`,
         ...Object.fromEntries(
