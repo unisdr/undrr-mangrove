@@ -53,6 +53,10 @@ beforeEach(() => {
       keywords: ['a'],
       author: 'UNDRR',
       license: 'Apache-2.0',
+      peerDependencies: { 'react-aria-components': '^1.23.0' },
+      peerDependenciesMeta: {
+        'react-aria-components': { optional: true },
+      },
     })
   );
   write(root, 'README.md', '# readme');
@@ -263,6 +267,10 @@ test('generates the slimmed package.json', () => {
     keywords: ['a'],
     author: 'UNDRR',
     license: 'Apache-2.0',
+    peerDependencies: { 'react-aria-components': '^1.23.0' },
+    peerDependenciesMeta: {
+      'react-aria-components': { optional: true },
+    },
   });
   expect(Object.keys(pkg)).toEqual([
     'name',
@@ -275,6 +283,8 @@ test('generates the slimmed package.json', () => {
     'keywords',
     'author',
     'license',
+    'peerDependencies',
+    'peerDependenciesMeta',
   ]);
 });
 

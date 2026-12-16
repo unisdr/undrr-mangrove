@@ -26,6 +26,17 @@ export const getCaptionForLocale = locale => {
 
 Mangrove's standard button component for call-to-action elements like "Read more", "Sign up", or "View documentation."
 
+## Button groups
+
+<Canvas of={CtaButtonStories.ButtonGroups} />
+
+Wrap related actions in `.mg-buttons`. Buttons wrap at the end of a row and
+align to the start of the reading direction. Add `.mg-buttons--center`,
+`.mg-buttons--end` or `.mg-buttons--between` for other alignments.
+Use `.mg-buttons--vertical` to stack actions. It also supports centre and
+end alignment. Reserve `.mg-buttons--nowrap` for groups that fit on narrow
+screens in every supported language.
+
 ## When to use
 
 - Drive specific user actions (use links for page navigation)
@@ -198,6 +209,8 @@ For toolbars and headers where screen space is tight on mobile, use `.mg-button-
 ## Changelog
 
 - **3.0**, 2026-10-16 ([unisdr/undrr-mangrove#906](https://github.com/unisdr/undrr-mangrove/issues/906)): Icon alignment selectors now target the SVG-only `.mg-icon::before` base after icon-font retirement.
+
+- **1.6.0**, 2026-12-14 ([web-backlog#3379](https://gitlab.com/undrr/web-backlog/-/issues/3379)): Button groups support alignment, stacking and wrapping in standalone HTML.
 
 - **1.5.4**, 2026-10-29 ([#1432](https://github.com/unisdr/undrr-mangrove/issues/1432)): Example headings preserve sentence-case presentation instead of forcing uppercase; button behaviour and styling are unchanged.
 

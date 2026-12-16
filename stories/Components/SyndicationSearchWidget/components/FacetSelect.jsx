@@ -25,6 +25,7 @@ import { SelectDropdown } from './SelectDropdown';
 import { useSearchEvents, selectionChange } from '../hooks/useSearchEvents';
 import {
   ALWAYS_OR_FACETS,
+  directMatchField,
   FACET_SEARCH_THRESHOLD,
   parseTypeValue,
   getContentType,
@@ -55,6 +56,7 @@ const FIELD_TO_SUBTYPE_ALLOWLIST_KEY = {
  *   values with no label are hidden only once this is true and at least one
  *   value in the facet has a label.
  * @param {Array} props.selectedValues - Selected values of this facet
+ * @param {boolean} props.direct - Require direct tags for selected terms.
  * @param {string} props.operator - 'OR' or 'AND' for this facet
  */
 function FacetSelectComponent({
@@ -66,9 +68,11 @@ function FacetSelectComponent({
   taxonomiesReady = false,
   selectedValues = EMPTY_BUCKETS,
   operator = 'OR',
+  direct = false,
 }) {
   const dispatch = useSearchDispatch();
-  const shared = !!useSearchConfig().sharedControls?.id;
+  const config = useSearchConfig();
+  const shared = !!config.sharedControls?.id;
   const labels = useSearchLabels();
   const emit = useSearchEvents();
   const fieldsetRef = useRef(null);
@@ -405,6 +409,29 @@ function FacetSelectComponent({
         noOptionsText={labels.dropdownNoOptions}
         analyticsLabel={`Search filter: ${key}`}
       />
+      {selectedValues.length > 0 && directMatchField(config, key) && (
+        <label className="mg-search__facet-hierarchy">
+          <input
+            type="checkbox"
+            checked={!direct}
+            onChange={event => {
+              const includeChildren = event.target.checked;
+              dispatch(actions.setDirectFacet(key, !includeChildren));
+              emit(fieldsetRef.current, 'filter-change', {
+                kind: 'field',
+                key,
+                action: 'hierarchy',
+                changed: [],
+                values: selectedValues,
+                operator: currentOperator.toLowerCase(),
+                includeChildren,
+              });
+            }}
+            data-vf-analytics-label={`Search: Include child terms: ${key}`}
+          />
+          {labels.includeChildTerms}
+        </label>
+      )}
       {showOperatorToggle && (
         <div className="mg-search__facet-operator">
           <div className="mg-search__facet-operator-row">

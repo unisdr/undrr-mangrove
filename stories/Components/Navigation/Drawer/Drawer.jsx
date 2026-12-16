@@ -62,7 +62,13 @@ export const Drawer = ({
 
   useEffect(() => {
     const handleKeyDown = event => {
-      if (event.key === 'Escape' && isOpen && onCloseRef.current) {
+      // Listen during bubbling so a nested popup can consume Escape first.
+      if (
+        event.key === 'Escape' &&
+        !event.defaultPrevented &&
+        isOpen &&
+        onCloseRef.current
+      ) {
         onCloseRef.current();
       }
     };

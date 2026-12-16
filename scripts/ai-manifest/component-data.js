@@ -54,6 +54,8 @@
 // ---------------------------------------------------------------------------
 
 export const REQUIRES_REACT = {
+  'components-forms-combobox':
+    'React-only searchable ComboBox. Import components/ComboBox.js and css/combo-box.css; needs a Mangrove theme or standalone brand tokens, plus react-aria-components. No Drupal hydration.',
   'patterns-publication-record':
     'Story-only React composition, not a published renderer/import. Its included PageHeader/MegaMenu shell retains React/hydration requirements; the record content and native resource links can be emitted as static HTML without JavaScript. Consumers supply an approved host shell.',
   'design-decisions-language-boundaries':
@@ -237,6 +239,8 @@ export const COMPONENT_DATA = {
       'mg-grid',
       'mg-grid--auto-fit',
       'mg-grid--article',
+      'mg-grid--template',
+      'mg-grid--unstacked',
       'mg-grid__col-1',
       'mg-grid__col-2',
       'mg-grid__col-3',
@@ -302,6 +306,11 @@ export const COMPONENT_DATA = {
     cssClasses: [
       'mg-button',
       'mg-buttons',
+      'mg-buttons--center',
+      'mg-buttons--end',
+      'mg-buttons--between',
+      'mg-buttons--vertical',
+      'mg-buttons--nowrap',
       'mg-button-primary',
       'mg-button-secondary',
       'mg-button-outline',
@@ -1707,6 +1716,23 @@ npm run build</code></pre>
     description:
       'Dropdown select field with label, placeholder, help text, and error state.',
   },
+  'components-forms-combobox': {
+    summary:
+      'React-only searchable choice control using React Aria behaviour and Mangrove 2 tokens.',
+    description:
+      'React-only searchable choice control. Uses React Aria for interaction, Mangrove classes and framework-neutral --mg-control-* roles for styling. Import the optional JS and CSS; use Select for a simple fixed choice list.',
+    cssClasses: [
+      'mg-combobox',
+      'mg-combobox__label',
+      'mg-combobox__control',
+      'mg-combobox__input',
+      'mg-combobox__trigger',
+      'mg-combobox__popover',
+      'mg-combobox__listbox',
+      'mg-combobox__option',
+      'mg-combobox__error',
+    ],
+  },
   'components-forms-checkbox': {
     summary:
       'Styled checkbox with label and an optional full-width option row, plus the CSS-only .mg-switch toggle. Error, disabled and pending states, and a vanilla helper for switches that save a setting.',
@@ -3000,6 +3026,9 @@ npm run build</code></pre>
   },
   'components-syndicated-search': {
     cssClasses: [
+      'mg-search__tips-toggle',
+      'mg-search__tips',
+      'mg-search__facet-hierarchy',
       'mg-search__export',
       'mg-search__export-actions',
       'mg-search__export-dialog',
@@ -3030,7 +3059,7 @@ npm run build</code></pre>
     summary:
       'Search with facets, result lists, photo cards or publication catalogues. Book mode preserves artwork URLs; use publication filters and explicit grid columns.',
     description:
-      'Search interface over the UNDRR syndication API: query box, facets, active filters, result list or cards, pager and search metrics. Opt-in showExport adds an outlined Download results utility at inline start beneath pagination (or results when pagination is hidden), opening a native modal with a one-based start only for matched totals of at least 1,000, quantity and optional fields followed by a distinct Download as section for CSV/JSON actions and status, then quieter larger-data help. Close uses the shared quiet icon-button contract. Fields open by default in a responsive grid. CSV is the primary action and JSON uses the outline variant. Both downloads are generated in the browser, with a range bounded by 1,000 per file, exact remaining matches and the 10,000-result window; opening bounds config.exportDefaultCount or 100 by availability; numeric edits immediately cap together, with blank drafts resolved on blur or Download and nonnumeric keyboard/paste entry blocked; availability names the range fieldset once, and a read-only range strip uses the exact full total or a continuation cue plus screen-reader window description for lower bounds, and localized settled-search availability that distinguishes exact totals from lower bounds, preserving filters and sort, with actual returned-range messages and exportContactUrl for larger data requests. config.exportFields inherits all supported optional columns when omitted or null; an explicit array restricts the available choices and both files, with ID/URL always mandatory, paired date/precision and taxonomy ID/name columns, and [] or malformed policies allowing core columns only. Policy changes close the modal and abort pending downloads. This is a file/UI policy, not backend authorization. A native Fields to include disclosure offers up to nine optional metadata choices, including an initially unchecked plain-text teaser summary. Taxonomy choices pair IDs with names from the complete paginated taxonomy lookup; failed or unresolved names block the file with retry guidance. Raw teaser HTML and full body are excluded from files. ID and URL are always included, date precision is paired, the same stable selected keys in CSV and JSON, and fresh defaults on reopening. Primary Downloads examples always use the normal public APIs. A separate Local Drupal API story explicitly opts into the sanitized local deployment; there is no hostname-based switching, automatic fallback or download. Endpoint configuration remains editable. Deterministic states and the captured Website teaser sample are grouped separately under Fixtures. Type selections retain parent/subtype grouping and indentation; selected subtypes keep parent context in the collapsed summary. Unselected children included through a selected parent show a pale checked indicator; an unselected parent with selected subtypes shows a dash. These states describe inclusion without changing explicit selections or Type OR semantics. Search availability stays stable while a facet dropdown is open; selection retains keyboard focus, and Escape closes the dropdown before its enclosing mobile drawer. Custom facets with display tabs provide required native radio scopes above results, preserving other filters and scoping facet counts. Unique URL-safe option values synchronize selections with browser history; Clear all retains the scope. Book grids preserve supplied artwork URLs and use a shared desktop media stage; choose publication filters, explicit columns and concise fields for a cover catalogue. Teaser HTML is inserted directly into the result article when metrics are disabled; the metrics-enabled view keeps a separate teaser container alongside the scoring panel. Loading uses the shared flush ProgressBar in the results region and inline Loader on refresh. Skeletons remain static; optional motion uses shared timing tokens, with a dashed progress strip under reduced motion and visible outlines in forced colours. lang selects the bundled UI catalogue, independently of content-language filters. labels and data-labels provide explicit overrides. Built-in plural functions are bundled and work through hydration; custom functions require a JavaScript labels prop. The widget renders the search response as unsanitised HTML so Elasticsearch highlight markup survives, which puts the configured searchEndpoint inside its trust boundary: point it only at a service trusted to return safe HTML.',
+      'Search interface over the UNDRR syndication API: query box, facets, active filters, result list or cards, pager and search metrics. Search tips illustrate query syntax beside the input. Configure directMatchFields only for taxonomy filters backed by a second, fully populated direct field to let visitors toggle Include child terms. Opt-in showExport adds an outlined Download results utility at inline start beneath pagination (or results when pagination is hidden), opening a native modal with a one-based start only for matched totals of at least 1,000, quantity and optional fields followed by a distinct Download as section for CSV/JSON actions and status, then quieter larger-data help. Close uses the shared quiet icon-button contract. Fields open by default in a responsive grid. CSV is the primary action and JSON uses the outline variant. Both downloads are generated in the browser, with a range bounded by 1,000 per file, exact remaining matches and the 10,000-result window; opening bounds config.exportDefaultCount or 100 by availability; numeric edits immediately cap together, with blank drafts resolved on blur or Download and nonnumeric keyboard/paste entry blocked; availability names the range fieldset once, and a read-only range strip uses the exact full total or a continuation cue plus screen-reader window description for lower bounds, and localized settled-search availability that distinguishes exact totals from lower bounds, preserving filters and sort, with actual returned-range messages and exportContactUrl for larger data requests. config.exportFields inherits all supported optional columns when omitted or null; an explicit array restricts the available choices and both files, with ID/URL always mandatory, paired date/precision and taxonomy ID/name columns, and [] or malformed policies allowing core columns only. Policy changes close the modal and abort pending downloads. This is a file/UI policy, not backend authorization. A native Fields to include disclosure offers up to nine optional metadata choices, including an initially unchecked plain-text teaser summary. Taxonomy choices pair IDs with names from the complete paginated taxonomy lookup; failed or unresolved names block the file with retry guidance. Raw teaser HTML and full body are excluded from files. ID and URL are always included, date precision is paired, the same stable selected keys in CSV and JSON, and fresh defaults on reopening. Primary Downloads examples always use the normal public APIs. A separate Local Drupal API story explicitly opts into the sanitized local deployment; there is no hostname-based switching, automatic fallback or download. Endpoint configuration remains editable. Deterministic states and the captured Website teaser sample are grouped separately under Fixtures. Type selections retain parent/subtype grouping and indentation; selected subtypes keep parent context in the collapsed summary. Unselected children included through a selected parent show a pale checked indicator; an unselected parent with selected subtypes shows a dash. These states describe inclusion without changing explicit selections or Type OR semantics. Search availability stays stable while a facet dropdown is open; selection retains keyboard focus, and Escape closes the dropdown before its enclosing mobile drawer. Custom facets with display tabs provide required native radio scopes above results, preserving other filters and scoping facet counts. Unique URL-safe option values synchronize selections with browser history; Clear all retains the scope. Book grids preserve supplied artwork URLs and use a shared desktop media stage; choose publication filters, explicit columns and concise fields for a cover catalogue. Teaser HTML is inserted directly into the result article when metrics are disabled; the metrics-enabled view keeps a separate teaser container alongside the scoring panel. Loading uses the shared flush ProgressBar in the results region and inline Loader on refresh. Skeletons remain static; optional motion uses shared timing tokens, with a dashed progress strip under reduced motion and visible outlines in forced colours. lang selects the bundled UI catalogue, independently of content-language filters. labels and data-labels provide explicit overrides. Built-in plural functions are bundled and work through hydration; custom functions require a JavaScript labels prop. The widget renders the search response as unsanitised HTML so Elasticsearch highlight markup survives, which puts the configured searchEndpoint inside its trust boundary: point it only at a service trusted to return safe HTML.',
     hydration: {
       note: 'The widget queries an Elasticsearch-backed API and owns all of its state, so renderedHtml is only the empty initial shell — no results, facets or pager are in it. Render an empty data-mg-search-widget container and hydrate it. fromElement returns config plus optional lang, dir and labels, so forward the full extracted props to retain language selection. Only attributes you set are included in config, so every unset option keeps its default. Malformed JSON falls back to the attribute default, except data-export-fields: invalid JSON or a non-array value permits only mandatory ID/URL columns. Omit data-export-fields to inherit all supported fields.',
       selector: '[data-mg-search-widget]',
@@ -3087,6 +3116,10 @@ npm run build</code></pre>
         'data-default-filters':
           'JSON object of filters applied to every search.',
         'data-allowed-types': 'JSON array of content types to include.',
+        'data-visible-filters':
+          'JSON map of facet keys to booleans. Set a field to false to hide its control.',
+        'data-direct-match-fields':
+          'JSON map from taxonomy filters to direct index fields. Enables Include child terms for selected values.',
         'data-custom-filters': 'JSON array of extra filter definitions.',
         'data-custom-facets':
           'JSON array of custom facets. display: tabs creates a required native radio scope above results; defaultValue is an option index. Unique URL-safe option values enable t.<facetId> history links. Labels and queries are consumer supplied.',
