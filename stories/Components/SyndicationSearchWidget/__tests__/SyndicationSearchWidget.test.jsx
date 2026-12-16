@@ -364,6 +364,8 @@ describe('SyndicationSearchWidget', () => {
         expect(
           target.querySelector('input[type="search"]')
         ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Search tips' }));
+        expect(target).toContainElement(screen.getByText('flood OR drought'));
         // ...and not as a direct child of the widget container
         const widget = document.querySelector('[data-mg-search-widget]');
         expect(

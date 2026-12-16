@@ -45,6 +45,7 @@ export function FacetsSidebar({ widgetId = 'search' }) {
     sharedAggregations,
     facets,
     facetOperators,
+    directFacets,
   } = useSearchState();
   const aggregations = sharedAggregations || localAggregations;
   const labels = useSearchLabels();
@@ -127,6 +128,7 @@ export function FacetsSidebar({ widgetId = 'search' }) {
             taxonomiesReady={taxonomiesReady}
             selectedValues={facets[field.key] || NO_VALUES}
             operator={facetOperators[field.key] || 'OR'}
+            direct={directFacets?.[field.key]}
           />
         );
       });
@@ -135,6 +137,7 @@ export function FacetsSidebar({ widgetId = 'search' }) {
     aggregations,
     facets,
     facetOperators,
+    directFacets,
     visibleFilters,
     allowedTypes,
     subtypeFields,

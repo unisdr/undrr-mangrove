@@ -1,0 +1,6 @@
+@use "standalone" as *;
+@use "../generated/tokens-delta" as *;
+
+@include standalone {
+  @include mg-tokens-delta;
+}
