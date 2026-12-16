@@ -194,6 +194,8 @@ const QRCodeModal = ({
  * @param {{mainLabel?: string, onCopy?: string, qrCodeTitle?: string, qrCodeDescription?: string, closeModal?: string, copyImage?: string, downloadImage?: string, closeMessage?: string, shareUsingDevice?: string, shareOnLinkedIn?: string, shareOnFacebook?: string, shareOnX?: string, shareViaEmail?: string, generateQRCode?: string, copyToClipboard?: string}} [props.labels] Language-specific label overrides, such as `mainLabel: "SHARE THIS "` and `onCopy: "Copied"`; omitted keys use the selected catalogue, then English
  * @param {string} [props.SharingSubject]       Subject of the email that will be prefilled for the user; also the Web Share title
  * @param {string} [props.SharingTextBody]      Body of the email that will be prefilled and appended with the link to the site
+ *
+ *  @see schemas/share-action.schema.js — canonical field names and documented deviations.
  */
 const ShareButtons = ({
   lang,

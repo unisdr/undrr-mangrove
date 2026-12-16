@@ -73,6 +73,8 @@ function Visual({ item }) {
  * A card with an icon or image and an optional call to action.
  * Layout follows the current text direction.
  *
+ * @see schemas/card.schema.js — canonical field names and documented deviations.
+ *
  * @param {Object} props
  * @param {IconCardItem[]} props.data Card data.
  * @param {boolean} [props.centered=false] Center-align content.
