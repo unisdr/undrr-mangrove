@@ -4,7 +4,7 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
-- **Delta 2027 theme:** Added an opt-in theme with its own stylesheet and selector. Mangrove and Delta 2027 share [semantic token roles](docs/proposals/delta-token-exchange.md) with brand-specific values. See [theme usage](docs/DELTA-2027.md).
+- **Delta 2027 theme:** Added an opt-in theme with its own stylesheet and selector, a light green success icon on dark notifications and colour scales for charts and maps. Mangrove and Delta 2027 share [semantic token roles](docs/proposals/delta-token-exchange.md) with brand-specific values. See [theme usage](docs/DELTA-2027.md).
 - **Token source format:** Migrated the six authored brand sources from custom YAML to typed DTCG JSON (`tokens/*.tokens.json`). Mangrove-specific CSS/Sass output rules live in the `org.undrr.mangrove` extension. Existing CSS names, theme selectors and compiled appearance remain the compatibility target. See [the source guide](docs/DESIGN-TOKENS.md) and [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
 
 - **Breaking, pending the Drupal migration:** Retired the FontAwesome icon-font fallback, `fa-*` aliases (including `.fa-before` and `.fa-2x`), React `fa-*` icon names, `$mgIconFontPath` and the published `fonts/mangrove-icon-set/` assets. SVG icons continue through `mg-icon-*`. This must ship in a release that explicitly announces the breaking change, after [undrr/web-backlog#3185](https://gitlab.com/undrr/web-backlog/-/issues/3185) is deployed and verified in production. See [migration and release gate](docs/ICON-FONT-RETIREMENT.md) and [unisdr/undrr-mangrove#906](https://github.com/unisdr/undrr-mangrove/issues/906).

@@ -1,7 +1,7 @@
 /**
  * Delta 2027 expression for existing Mangrove components.
  *
- * The v0.7.2 handoff owns this theme's surfaces and compact control treatment.
+ * The DELTA design handoff owns this theme's surfaces and compact control treatment.
  * Shared components retain their markup, behaviour and accessibility contracts.
  * https://github.com/unisdr/undrr-mangrove/blob/main/docs/DELTA-2027.md
  */
@@ -551,6 +551,10 @@
     border-color: transparent;
     color: delta(semantic-text-inverse);
     max-inline-size: 20rem;
+
+    &.mg-notice--positive {
+      --mg-notice-icon-color: #{delta(semantic-status-positive-on-dark)};
+    }
 
     .mg-notice__title,
     .mg-notice__description,

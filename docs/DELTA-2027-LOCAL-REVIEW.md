@@ -1,6 +1,6 @@
 # Review Delta 2027 locally
 
-Compare the existing Delta theme with Delta 2027, based on Anders's v0.7.2 handoff. Both panes use the same existing Mangrove components and content. Each pane is a separate document, so its theme styles cannot affect the other pane.
+Compare the existing Delta theme with Delta 2027, based on the [current design reference](DELTA-2027.md#which-version-is-this-based-on). Both panes use the same existing Mangrove components and content. Each pane is a separate document, so its theme styles cannot affect the other pane.
 
 This guide covers the theme review in [draft PR #1523](https://github.com/unisdr/undrr-mangrove/pull/1523). For package paths, token mappings and implementation limits, see [Delta 2027 theme](DELTA-2027.md).
 

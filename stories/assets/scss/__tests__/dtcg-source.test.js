@@ -556,7 +556,21 @@ describe('self-contained portable exchange documents', () => {
       )
       .sort();
 
-  test('Mangrove default and Delta 2027 share identical semantic contract paths with brand-specific values', () => {
+  // v0.7.5 added these roles for DELTA only. Keep the comparison exhaustive
+  // so removing a shared role or adding an unreviewed one still fails.
+  const deltaColours = {
+    'semantic.status.positive.onDark': [143, 211, 174],
+    'semantic.chart.category-1': [45, 111, 163],
+    'semantic.chart.category-2': [235, 104, 52],
+    'semantic.chart.category-3': [27, 175, 122],
+    'semantic.chart.magnitude-1': [205, 226, 251],
+    'semantic.chart.magnitude-2': [134, 182, 239],
+    'semantic.chart.magnitude-3': [57, 135, 229],
+    'semantic.chart.magnitude-4': [37, 106, 191],
+    'semantic.chart.magnitude-5': [16, 66, 129],
+  };
+
+  test('Delta 2027 extends the shared roles with the reviewed DELTA colours', () => {
     const documents = buildDtcgDocuments();
     const mangroveValues = resolveDocument(
       documents.get('mangrove.tokens.json')
@@ -564,8 +578,19 @@ describe('self-contained portable exchange documents', () => {
     const deltaValues = resolveDocument(
       documents.get('delta-2027.tokens.json')
     );
-    expect(sharedContractKeys(mangroveValues)).toEqual(
-      sharedContractKeys(deltaValues)
+    expect(sharedContractKeys(deltaValues)).toEqual(
+      [
+        ...sharedContractKeys(mangroveValues),
+        ...Object.keys(deltaColours),
+      ].sort()
+    );
+    for (const [key, channels] of Object.entries(deltaColours)) {
+      expect(deltaValues.get(key)).toEqual(
+        colour(channels.map(channel => channel / 255))
+      );
+    }
+    expect(deltaValues.get('primitive.green.300')).toEqual(
+      deltaValues.get('semantic.status.positive.onDark')
     );
     expect(mangroveValues.get('typography.size.body')).toEqual({
       value: 16,

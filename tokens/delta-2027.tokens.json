@@ -8,9 +8,9 @@
         "selector": ".mg-theme-delta-2027"
       },
       "handoff": {
-        "version": "0.7.2",
-        "source": "Anders: tokens.json, received 17 November 2026",
-        "sha256": "e25a55fd14ab67908e6de8b6bc7b2debc0e2d42427054e77a9293d03645299cf",
+        "version": "0.7.6",
+        "source": "https://github.com/unisdr/delta-design/blob/b385b5901c322e295a8ccc1d88eeb214680b6831/docs/tokens.json",
+        "sha256": "af4d8a4321c36a63b9e8c2c7fd028580ece8d2fabd76679c39541a43684a3f70",
         "accessibilityStandard": "WCAG 2.2 AA",
         "typographyRoles": {
           "page-title": {
@@ -188,7 +188,8 @@
             "bodyPadding": "24px",
             "footerPadding": "24px",
             "reactAria": "Dialog + Modal",
-            "header": "section-title role (16px / 500)"
+            "header": "section-title role (16px / 500)",
+            "maxHeight": "calc(100dvh - 32px)"
           },
           "toast": {
             "width": "320px",
@@ -196,10 +197,12 @@
             "radius": "{radius.lg}",
             "background": "{primitive.neutral.900}",
             "textColor": "white",
+            "iconColor": "{semantic.status.positive.onDark} for success. Other statuses: not agreed yet.",
             "autoDismiss": "4000ms",
             "criticalDismiss": "persistent",
-            "maxStack": 3,
-            "reactAria": "Toast"
+            "maxStack": 1,
+            "reactAria": "Toast",
+            "stacking": "One toast at a time: a new toast closes the one showing. Agreed 2026-12-08 (replaces up to 3)."
           },
           "nav": {
             "pattern": "top nav, quiet pill triggers",
@@ -288,8 +291,8 @@
             "animation": "none",
             "accessibility": "role=img with a text summary, 'Show as table' on every chart, tooltip on hover and keyboard",
             "colourRoles": {
-              "categories": "fixed order #2D6FA3, #eb6834, #1baf7a; max 3 when colour must separate series; passes colour-blind check (adjacent CVD dE 9.1); aqua is below 3:1 so direct labels or table are required",
-              "magnitude": "one hue light to dark: #cde2fb, #86b6ef, #3987e5, #256abf, #104281",
+              "categories": "fixed order chart-category-1 to 3; max 3 when colour must separate series; passes colour-blind check (adjacent CVD dE 9.1); category-3 is below 3:1 so direct labels or table are required",
+              "magnitude": "one hue light to dark: chart-magnitude-1 to 5",
               "status": "good, warning, critical tokens only, always with a label"
             }
           },
@@ -304,11 +307,23 @@
           },
           "dialog": {
             "bodySpacing": "8px under the header, 24px above the footer. Agreed 2026-11-09.",
-            "use": "Add, edit, view, delete and import open as dialogs on the list page, not as separate pages. Errors show under their field and clear on edit. After saving, the dialog closes and a toast confirms. Agreed 2026-11-11.",
-            "blockedDelete": "When an object cannot be deleted because it is in use, the dialog says so up front, says why and what to do, and has only a Close button. Agreed 2026-11-12."
+            "use": "Simple records (one form, no steps): add, edit, view, delete and import open as dialogs on the list page. Multi-step forms (steppers) and record view pages open as pages. Errors show under their field and clear on edit. After saving, a toast confirms. Agreed 2026-11-11, scoped 2026-12-08.",
+            "dismiss": "Clicking outside a dialog does not close it, so nobody loses what they typed. A dialog closes only with its Cancel button, its close button or the Escape key. Applies to all dialogs. Agreed 2026-11-19.",
+            "blockedDelete": "When an object cannot be deleted because it is in use, the dialog says so up front, says why and what to do, and has only a Close button. Agreed 2026-11-12.",
+            "height": "Never taller than the window (16px space above and below). Header and footer stay in place; only the content in between scrolls. Applies to all dialogs. Agreed 2026-12-11."
           },
           "topNav": {
             "siteSelector": "Bordered select trigger (a switcher, not a nav item). Agreed 2026-11-09."
+          },
+          "footer": {
+            "background": "color.bg (page colour), 1px border.subtle on top",
+            "padding": "24px top, 32px bottom; 48px above it",
+            "text": "12px (label), text.secondary; site name 14px text.primary",
+            "rows": "Row 1: site name, then About the system, Support, FAQ. Row 2 (1px border.subtle above): tagline, then Privacy policy, Terms and conditions, Version",
+            "externalLinks": "Privacy policy and Terms and conditions open in a new tab: 12px external-link icon and 'opens in a new tab' for screen readers. Each shows only when set in System settings",
+            "links": "text.secondary, underline and text.primary on hover, focus ring",
+            "mobile": "Rows stack and wrap",
+            "status": "Agreed 2026-12-09."
           },
           "textArea": {
             "base": "Same as input (border, radius, states)",
@@ -414,6 +429,7 @@
           },
           "treeSelect": {
             "layout": "Select trigger plus a popover containing a tree. Built from Select and Tree, React Aria has no tree select.",
+            "multiSelect": "Tick boxes cascade: ticking an item ticks everything inside it; an item is ticked when everything inside it is ticked, shows a dash when only some is; only the highest fully ticked items are saved and listed. Agreed 2026-12-09 (#833).",
             "status": "Agreed 2026-11-10."
           },
           "listItem": {
@@ -461,6 +477,35 @@
             "orientation": ["horizontal", "vertical"],
             "reactAria": "Separator",
             "status": "Agreed 2026-11-10."
+          },
+          "map": {
+            "library": "Leaflet",
+            "baseMap": "Esri World Light Gray Canvas, with attribution",
+            "radius": "radius-lg",
+            "border": "1px --card-border",
+            "background": "--inset",
+            "height": "320px; 260px on small screens",
+            "area": "--accent fill, 2px white outline",
+            "point": "8px circle, --accent fill, 2px white outline",
+            "maxZoom": 16,
+            "fullMap": "'View full map' secondary button 12px from top right; opens a large dialog, full screen on small screens",
+            "a11y": "Region labelled 'Map of [place]'; keyboard alternative (Geographic levels) and a text or table alternative",
+            "agreed": "2026-12-14"
+          },
+          "choropleth": {
+            "classes": [
+              "--chart-magnitude-1",
+              "--chart-magnitude-2",
+              "--chart-magnitude-3",
+              "--chart-magnitude-4",
+              "--chart-magnitude-5"
+            ],
+            "noData": "--inset, distinct from zero",
+            "outline": "1px white between areas",
+            "legend": "Under the map: each class with its range, and No data",
+            "tooltip": "Area name and value on hover and keyboard focus",
+            "table": "Show as table lists the same figures by area",
+            "agreed": "2026-12-14"
           }
         },
         "layoutRules": {
@@ -490,6 +535,12 @@
         },
         "reducedMotion": {
           "comment": "prefers-reduced-motion: set all durations to 1ms. Handled at component level - contributors do not implement this."
+        },
+        "writing": {
+          "spelling": "UK English, with 'organization' written with a z as in the current system and United Nations usage. Agreed 2026-11-11.",
+          "sentenceCase": "Sentence case for headings, labels and buttons.",
+          "dashes": "House style: hyphens, not em-dashes, in copy. Not a usability rule.",
+          "requiredFields": "Required fields: '(required)' after the label in text.secondary. Optional fields have no marker. Agreed 2026-12-09."
         }
       }
     }
@@ -805,6 +856,16 @@
             0.7529411764705882, 0.8941176470588236, 0.807843137254902
           ]
         }
+      },
+      "300": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5607843137254902, 0.8274509803921568, 0.6823529411764706
+          ]
+        },
+        "$description": "Light green for icons on the dark toast background. 8.59:1 on neutral.900. Agreed 2026-11-19."
       },
       "500": {
         "$type": "color",
@@ -1182,6 +1243,17 @@
               "format": "srgb-rgb-function"
             }
           }
+        },
+        "onDark": {
+          "$type": "color",
+          "$value": "{primitive.green.300}",
+          "$description": "Status icon on the dark toast background. Only for the toast icon. Agreed 2026-11-19.",
+          "$extensions": {
+            "org.undrr.mangrove": {
+              "name": "--mg-semantic-status-positive-on-dark",
+              "format": "srgb-rgb-function"
+            }
+          }
         }
       },
       "warning": {
@@ -1311,6 +1383,84 @@
       "org.undrr.mangrove": {
         "private": false,
         "format": "srgb-rgb-function"
+      }
+    },
+    "chart": {
+      "category-1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.17647058823529413, 0.43529411764705883, 0.6392156862745098
+          ]
+        },
+        "$description": "first series (accent)"
+      },
+      "category-2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9215686274509803, 0.40784313725490196, 0.20392156862745098
+          ]
+        },
+        "$description": "second series"
+      },
+      "category-3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.10588235294117647, 0.6862745098039216, 0.47843137254901963
+          ]
+        },
+        "$description": "third series; below 3:1, so direct labels or a table are required"
+      },
+      "magnitude-1": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.803921568627451, 0.8862745098039215, 0.984313725490196
+          ]
+        }
+      },
+      "magnitude-2": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5254901960784314, 0.7137254901960784, 0.9372549019607843
+          ]
+        }
+      },
+      "magnitude-3": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2235294117647059, 0.5294117647058824, 0.8980392156862745
+          ]
+        }
+      },
+      "magnitude-4": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1450980392156863, 0.41568627450980394, 0.7490196078431373
+          ]
+        }
+      },
+      "magnitude-5": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.06274509803921569, 0.25882352941176473, 0.5058823529411764
+          ]
+        },
+        "$description": "darkest"
       }
     }
   },

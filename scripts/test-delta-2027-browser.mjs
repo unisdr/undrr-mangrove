@@ -360,8 +360,19 @@ try {
   );
   await dialogPage.close();
 
+  const toastPage = await browser.newPage({ reducedMotion: 'reduce' });
+  const toastUrl = new URL(url);
+  toastUrl.searchParams.set('id', 'components-notice-snackbar--success');
+  toastUrl.searchParams.set('globals', 'theme:Delta 2027 Theme');
+  await toastPage.goto(toastUrl.href);
+  await toastPage.getByRole('button', { name: 'Show/hide' }).click();
+  const icon = toastPage.locator('.mg-snackbar .mg-notice__icon');
+  await icon.waitFor();
+  assert.equal((await css(icon, ['color'])).color, 'rgb(143, 211, 174)');
+  await toastPage.close();
+
   console.log(
-    'Delta 2027 passed: local fonts, 32px controls, field padding, hover/pressed/disabled states, keyboard focus, editing, tabs, card ink, token propagation, motion mapping, 16px/32px Tree geometry, Arabic/Latin routing, forced colours with reduced motion, mobile RTL and full-screen mobile Dialog.'
+    'Delta 2027 passed: local fonts, 32px controls, field padding, hover/pressed/disabled states, keyboard focus, editing, tabs, card ink, token propagation, motion mapping, 16px/32px Tree geometry, Arabic/Latin routing, forced colours with reduced motion, mobile RTL, full-screen mobile Dialog and success toast icon.'
   );
 } finally {
   clearTimeout(deadline);

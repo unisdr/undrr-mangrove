@@ -1,6 +1,6 @@
-# Delta v0.7.2 → Shared Contract Mapping
+# Delta 2027 token mapping
 
-Mapping between Anders's Delta v0.7.2 design handoff (received 17 November 2026), Mangrove's existing CSS custom-property adapters, and the shared DTCG 2025.10 semantic contract tracked by [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
+Mapping between the [DELTA design reference](DELTA-2027.md#which-version-is-this-based-on), Mangrove's existing CSS custom-property adapters, and the shared DTCG 2025.10 semantic contract tracked by [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
 
 For the full side-by-side Mangrove vs. Delta DTCG specification and Anders's v0.7.2 migration table, see the [shared token reference](proposals/shared-token-specification.md) and [v0.7.2 migration guide](proposals/delta-poc-migration-guide.md).
 
@@ -15,6 +15,22 @@ Both [`tokens/mangrove.tokens.json`](../tokens/mangrove.tokens.json) (+ [`tokens
 - `radius.{sm,md,lg,xl,full}`, `shadow.{sm,md,lg}`, `motion.{duration,easing}`, `layout.maxWidth`, `accessibility.targetMin`
 
 In `mangrove.tokens.json` and `undrr.tokens.json`, these shared groups are marked `private: true` for CSS emission so the five existing brand CSS bundles remain 100% byte-identical while [`scripts/build-tokens.cjs`](../scripts/build-tokens.cjs) exports the full shared contract to `dist/tokens/*.tokens.json`. In `delta-2027.tokens.json`, they emit directly as `--mg-semantic-*`, `--mg-typography-*`, `--mg-spacing-*`, `--mg-radius-*`, `--mg-shadow-*`, `--mg-motion-*`, `--mg-layout-max-width`, and `--mg-accessibility-target-min`.
+
+## DELTA additions and upstream checks
+
+The [v0.7.5 application sync](https://github.com/PreventionWeb/delta/pull/908) adds `primitive.green.300`, `semantic.status.positive.onDark`, three `semantic.chart.category-*` roles and five `semantic.chart.magnitude-*` roles relative to v0.7.2. The [v0.7.6 proposal](https://github.com/unisdr/delta-design/pull/6) reuses the scale for maps. Only the nine semantic additions emit CSS. See [usage and accessibility guidance](DELTA-2027.md#use-the-delta-colours).
+
+To compare a candidate with the pinned handoff, run the following from the repository root with GitHub CLI access to DELTA design. Set `ref=main` to check the merged source. While the proposal is open, a difference from main is expected.
+
+```sh
+ref=b385b5901c322e295a8ccc1d88eeb214680b6831
+mkdir -p .cache
+gh api -H 'Accept: application/vnd.github.raw+json' \
+  "repos/unisdr/delta-design/contents/docs/tokens.json?ref=$ref" > .cache/delta-candidate.json &&
+node scripts/check-delta-handoff.mjs .cache/delta-candidate.json
+```
+
+A mismatch signals a review, including when only metadata changes. Compare the candidate with the pinned revision in `handoff.source`. Check the accompanying DESIGN.md and the application’s [read-only copy](https://github.com/PreventionWeb/delta/tree/dev/_docs/design) before updating the source, checksum and tests together. Run `yarn build:tokens` and `yarn jest dtcg-source --runInBand`. Track behaviour decisions in [#1590](https://github.com/unisdr/undrr-mangrove/issues/1590).
 
 ## Mapping to Legacy Mangrove CSS Roles
 

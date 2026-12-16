@@ -1,8 +1,14 @@
 # Delta 2027 theme
 
-Delta 2027 applies Anders's v0.7.2 design handoff to existing Mangrove components. It adds a separate theme alongside the existing Delta theme, which keeps its name, stylesheet and appearance.
+Delta 2027 applies the DELTA design system to existing Mangrove components. It adds a separate theme alongside the existing Delta theme, which keeps its name, stylesheet and appearance.
 
 The implementation is available for review in [draft PR #1523](https://github.com/unisdr/undrr-mangrove/pull/1523), for Mangrove 3. Design approval and validation in the Delta application are still pending.
+
+## Which version is this based on?
+
+[DELTA design v0.7.5](https://github.com/unisdr/delta-design/pull/4) is the merged reference. [DELTA application PR #908](https://github.com/PreventionWeb/delta/pull/908) synced it to the development branch. This preview also records [the proposed v0.7.6 map guidance](https://github.com/unisdr/delta-design/pull/6) at [commit b385b59](https://github.com/unisdr/delta-design/blob/b385b5901c322e295a8ccc1d88eeb214680b6831/docs/DESIGN.md). The proposal adds no colour values.
+
+Mangrove stores DELTA’s component specifications and writing rules as source metadata. Selecting this theme leaves dialog dismissal, notification timing, form labels and tree selection under the control of the existing components and application. [Design review #1590](https://github.com/unisdr/undrr-mangrove/issues/1590) tracks which conventions to share.
 
 ## Try the theme
 
@@ -28,7 +34,21 @@ The source and exported files have similar names but different purposes:
 | Build output: `dist/tokens/delta-2027.tokens.json` | Complete exchange file, including the values and references other tools need. |
 | Built npm package: `tokens/delta-2027.tokens.json` | The same complete exchange file, ready for a consuming application or design tool. |
 
-The original v0.7.2 handoff contained 112 `$value` entries. Of these, 111 describe typed values. The remaining entry, “WCAG 2.2 AA”, is an accessibility target, so it stays in metadata. Additional semantic roles (`semantic.action.selected`, `semantic.action.secondary`, `semantic.action.secondaryHover`, `semantic.background.disabled`, `semantic.background.toast`, `semantic.focus.ringInverse`) align with shared Mangrove multi-brand requirements. The source also records the original file's SHA-256 and retains component descriptions as metadata.
+The original v0.7.2 handoff contains 111 typed values and one accessibility target (WCAG 2.2 AA), stored as metadata. The current reference preserves them and adds ten typed colours, including the green primitive and its success icon alias. The [mapping guide](DELTA-TOKEN-MAPPING.md) explains how to check for upstream changes.
+
+The shared contract also supplies `semantic.action.selected`, `semantic.action.secondary`, `semantic.action.secondaryHover`, `semantic.background.disabled`, `semantic.background.toast` and `semantic.focus.ringInverse` across brands. The source records the upstream file’s SHA-256 separately from the generated values.
+
+## Use the DELTA colours
+
+The following properties are complete CSS colours in the Delta 2027 theme. They extend the shared contract for this brand.
+
+| Role | CSS properties | When to use them |
+| --- | --- | --- |
+| Success on dark | `--mg-semantic-status-positive-on-dark` | Success icon on a dark Snackbar. Keep the existing positive text colour on light surfaces. |
+| Categories | `--mg-semantic-chart-category-1` through `-3` | Distinct series in a fixed order. The third colour falls below 3:1 on white. Provide labels or an equivalent table. |
+| Magnitude | `--mg-semantic-chart-magnitude-1` through `-5` | Ordered values, from light to dark. Show the ranges in a legend. |
+
+For a map of figures by area, use the magnitude scale and show missing data separately with `--mg-semantic-background-inset` and a “No data” label. Keep zero in the measured scale. Give the map a place-specific name and offer a keyboard alternative to drawing or selecting areas. For both charts and maps, provide a summary, expose values on focus as well as hover and offer the same data in a table. Mangrove supplies colours and guidance. The application supplies the chart or map implementation.
 
 ## Edit values and override colours
 
