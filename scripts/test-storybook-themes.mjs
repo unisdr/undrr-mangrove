@@ -128,6 +128,21 @@ try {
     .getByRole('option', { name: 'MCR2030 Theme', exact: true })
     .click();
   await expectTheme(frame, themes[3][0]);
+  await docs
+    .getByRole('button', { name: /Global theme for components/ })
+    .click();
+  await docs.getByRole('option', { name: 'ARISE Theme', exact: true }).click();
+  await expectTheme(frame, 'ARISE Theme');
+  await frame.getByRole('heading', { name: 'ARISE', exact: true }).waitFor();
+  await frame.getByAltText('ARISE logo in white').evaluate(img => img.decode());
+  // The hero and tag use burgundy while primary actions stay blue.
+  await frame.waitForFunction(() => {
+    const text = document.body.innerText;
+    return (
+      /#921d2c\s+Hero \/ primary/.test(text) &&
+      /#004f91\s+Button primary/.test(text)
+    );
+  });
   await docs.close();
 
   // A failed chunk must surface an error while retaining the last usable CSS.

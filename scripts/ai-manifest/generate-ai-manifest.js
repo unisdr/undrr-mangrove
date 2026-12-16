@@ -101,6 +101,7 @@ const THEME_CSS = {
   mcr2030: `${CDN_BASE}/css/style-mcr.css`,
   irp: `${CDN_BASE}/css/style-irp.css`,
   delta: `${CDN_BASE}/css/style-delta.css`,
+  arise: `${CDN_BASE}/css/style-arise.css`,
   all: `${CDN_BASE}/css/style-all.css`,
 };
 
@@ -818,6 +819,10 @@ const replaceVersion = obj =>
 
 const curatedData = replaceVersion(htmlExamples);
 const themeCss = replaceVersion(THEME_CSS);
+// ARISE is available in this preview before its first CDN release.
+const previewArise =
+  pkg.version.startsWith('2.7.') || pkg.version.includes('-');
+if (previewArise) themeCss.arise = './css/style-arise.css';
 const requiredScripts = replaceVersion(REQUIRED_SCRIPTS);
 const requiredStylesheets = replaceVersion(REQUIRED_STYLESHEETS);
 const logos = replaceVersion(LOGOS);
@@ -2357,7 +2362,7 @@ async function main() {
       cssPrefix: 'mg-',
       namingConvention:
         'BEM (e.g., mg-card__title, mg-card__icon--bordered). Buttons are the exception: mg-button-primary, mg-button-secondary and mg-button-outline are single-dash, not BEM modifiers.',
-      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
       locales: ['en', 'ar', 'my', 'ja'],
       rtlSupport: true,
       semanticHtml: true,
@@ -2384,7 +2389,9 @@ async function main() {
       changelogUrl: `${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md`,
       quickstart: {
         css: `<link rel="stylesheet" href="${themeCss.undrr}" />`,
-        cssThemes: themeCss,
+        cssThemes: previewArise
+          ? { ...themeCss, arise: '../css/style-arise.css' }
+          : themeCss,
       },
       requiredAssets: {
         _note:
@@ -2554,6 +2561,7 @@ ${vanillaCount} of the ${indexEntries.length} components work as plain HTML with
    - MCR2030: ${themeCss.mcr2030}
    - IRP: ${themeCss.irp}
    - DELTA: ${themeCss.delta}
+   - ARISE: ${themeCss.arise}
    - All themes in one bundle: ${themeCss.all}
 
    Each single-theme bundle carries only its own tokens. style.css contains no
@@ -2627,7 +2635,7 @@ Where they come from:
 
 - Compiled theme token dictionary: ${DOCS_BASE}tokens.json — theme tokens only; see its \`scope\` field
 - \`tokens/mangrove.yaml\` — the brand-neutral base: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.yaml
-- \`tokens/undrr.yaml\`, \`preventionweb.yaml\`, \`irp.yaml\`, \`mcr.yaml\`, \`delta.yaml\` — brand layers merged over the base, same directory.
+- \`tokens/undrr.yaml\`, \`preventionweb.yaml\`, \`irp.yaml\`, \`mcr.yaml\`, \`delta.yaml\`, \`arise.yaml\` — brand layers merged over the base, same directory.
 - \`stories/assets/scss/_tokens-data-viz.scss\` — the chart and map palette: ${PUBLIC_REPO_RAW_MAIN}stories/assets/scss/_tokens-data-viz.scss
 
 Those YAML files carry a \`$description\` on the tokens that need one, which is the reasoning behind the value. For automated and tooling integrations, fetch the machine-readable \`${DOCS_BASE}tokens.json\` dictionary which includes token types, formats, descriptions, and rgb() wrapping requirements.
@@ -2663,7 +2671,7 @@ Breakpoints (\`$mg-breakpoint-*\`) and \`$mg-tabs-border-bottom\` remain SCSS-on
 
 - CSS prefix: mg-
 - Naming: BEM (e.g., mg-card__title, mg-button--primary)
-- Themes: undrr, preventionweb, irp, mcr2030, delta
+- Themes: undrr, preventionweb, irp, mcr2030, delta, arise
 - Locales: en, ar, my, ja (RTL supported)
 - Semantic HTML, WCAG accessible
 
@@ -2855,7 +2863,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
       conventions: {
         cssPrefix: 'mg-',
         naming: 'BEM',
-        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
         locales: ['en', 'ar', 'my', 'ja'],
         breakpoints: {
           mobile: '480px',

@@ -5,6 +5,7 @@
  * probes in ColorSwatch — no hardcoded hex values to maintain.
  */
 
+import ariseLogo from '../../../assets/images/arise-logo-white.svg';
 import deltaLogo from '../../../assets/images/delta-logo-placeholder.svg';
 
 const CDN = 'https://assets.undrr.org/logos';
@@ -17,7 +18,7 @@ const CDN = 'https://assets.undrr.org/logos';
 export const colorProbes = {
   brand: [
     {
-      probe: 'mg-hero__overlay',
+      probe: 'mg-hero--split',
       property: 'background-color',
       name: 'Hero / primary',
       usage: 'Hero banners, branded sections',
@@ -133,6 +134,22 @@ export const themes = {
   },
   'ARISE Theme': {
     id: 'arise',
+    banner: 'rgb(var(--mg-color-hero))',
+    colorGuidance:
+      'Use burgundy for the ARISE banner, tags and secondary buttons. Use UNDRR blue for links and primary actions.',
+    fontGuidance:
+      'The ARISE website uses Teko for headings and Roboto for body text. The Mangrove theme keeps its bundled fonts.',
+    logo: {
+      src: ariseLogo,
+      alt: 'ARISE logo in white',
+      background: 'rgb(var(--mg-color-hero))',
+      variants: [
+        {
+          label: 'White logo (SVG)',
+          url: 'https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg',
+        },
+      ],
+    },
     name: 'ARISE',
     url: 'ariseglobalnetwork.org',
     tagline: 'Private Sector Alliance for Disaster Resilient Societies',

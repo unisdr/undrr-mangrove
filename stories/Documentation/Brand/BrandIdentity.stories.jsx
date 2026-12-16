@@ -71,7 +71,7 @@ function BrandIdentityPage({ themeName }) {
       {/* Hero */}
       <div
         style={{
-          background: primaryColor,
+          background: theme.banner || primaryColor,
           color: 'white',
           padding: '3rem 2.5rem',
           borderRadius: '4px',
@@ -122,7 +122,7 @@ function BrandIdentityPage({ themeName }) {
           >
             <div
               style={{
-                background: '#f5f5f5',
+                background: theme.logo.background || '#f5f5f5',
                 padding: '2rem 3rem',
                 borderRadius: '4px',
                 border: '1px solid #e0e0e0',
@@ -151,7 +151,7 @@ function BrandIdentityPage({ themeName }) {
             )}
           </div>
           <p style={{ fontSize: '0.875rem', marginBottom: '0.5rem' }}>
-            Download a copy or hotlink directly to the CDN:
+            Download the logo from its original source.
           </p>
           <table
             style={{
@@ -178,7 +178,7 @@ function BrandIdentityPage({ themeName }) {
                     fontWeight: 600,
                   }}
                 >
-                  CDN URL (copy to hotlink)
+                  Source URL
                 </th>
                 <th
                   style={{
@@ -441,8 +441,9 @@ function BrandIdentityPage({ themeName }) {
       <h2>Usage guidelines</h2>
       <div style={grid2}>
         <HighlightBox>
-          <strong>Do:</strong> Use the primary brand color ({primaryColor}) for
-          navigation headers and brand elements on {theme.url}.
+          <strong>Do:</strong>{' '}
+          {theme.colorGuidance ||
+            `Use the primary brand color (${primaryColor}) for navigation headers and brand elements on ${theme.url}.`}
         </HighlightBox>
         <HighlightBox variant="secondary">
           <span style={{ color: 'white' }}>
@@ -453,8 +454,9 @@ function BrandIdentityPage({ themeName }) {
       </div>
       <div style={{ ...grid2, marginTop: '1rem' }}>
         <HighlightBox>
-          <strong>Do:</strong> Use Roboto Condensed for headings and Roboto
-          Regular for body text.
+          <strong>Do:</strong>{' '}
+          {theme.fontGuidance ||
+            'Use Roboto Condensed for headings and Roboto Regular for body text.'}
         </HighlightBox>
         <HighlightBox variant="secondary">
           <span style={{ color: 'white' }}>

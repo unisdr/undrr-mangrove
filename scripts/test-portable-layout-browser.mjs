@@ -10,6 +10,7 @@ try {
     'style-irp',
     'style-mcr',
     'style-delta',
+    'style-arise',
     'style-all',
   ]) {
     const brand = theme === 'style-all' ? 'preventionweb' : theme.slice(6);
