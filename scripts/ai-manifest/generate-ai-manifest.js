@@ -818,7 +818,12 @@ const replaceVersion = obj =>
   JSON.parse(JSON.stringify(obj).replaceAll('{{version}}', pkg.version));
 
 const curatedData = replaceVersion(htmlExamples);
+// The v3 branch still builds with the last v2 package version. Resolve
+// preview CSS beside the manifest until the stable v3 CDN path exists.
+const previewTokens =
+  Number.parseInt(pkg.version, 10) < 3 || pkg.version.includes('-');
 const themeCss = replaceVersion(THEME_CSS);
+if (previewTokens) themeCss['delta-2027'] = './css/style-delta-2027.css';
 const requiredScripts = replaceVersion(REQUIRED_SCRIPTS);
 const requiredStylesheets = replaceVersion(REQUIRED_STYLESHEETS);
 const logos = replaceVersion(LOGOS);
@@ -2391,7 +2396,9 @@ async function main() {
       changelogUrl: `${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md`,
       quickstart: {
         css: `<link rel="stylesheet" href="${themeCss.undrr}" />`,
-        cssThemes: themeCss,
+        cssThemes: previewTokens
+          ? { ...themeCss, 'delta-2027': '../css/style-delta-2027.css' }
+          : themeCss,
       },
       requiredAssets: {
         _note:
@@ -2561,6 +2568,7 @@ ${vanillaCount} of the ${indexEntries.length} components work as plain HTML with
    - MCR2030: ${themeCss.mcr2030}
    - IRP: ${themeCss.irp}
    - DELTA: ${themeCss.delta}
+   - Delta 2027: ${themeCss['delta-2027']}${previewTokens ? ' (preview, relative to this file)' : ''}
    - All themes in one bundle: ${themeCss.all}
 
    Each single-theme bundle carries only its own tokens. style.css contains no
@@ -2633,7 +2641,7 @@ Colour, spacing, radii and component tokens are CSS custom properties, so they a
 Where they come from:
 
 - Compiled theme token dictionary: ${DOCS_BASE}tokens.json — theme tokens only; see its \`scope\` field
-- \`tokens/mangrove.tokens.json\` — the brand-neutral base: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.tokens.json
+- \`tokens/mangrove.tokens.json\` — the brand-neutral base${previewTokens ? ' in the matching source checkout' : `: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.tokens.json`}
 - \`tokens/undrr.tokens.json\`, \`preventionweb.tokens.json\`, \`irp.tokens.json\`, \`mcr.tokens.json\`, \`delta.tokens.json\`, \`delta-2027.tokens.json\` — brand layers merged over the base, same directory.
 - \`stories/assets/scss/_tokens-data-viz.scss\` — the chart and map palette: ${PUBLIC_REPO_RAW_MAIN}stories/assets/scss/_tokens-data-viz.scss
 
