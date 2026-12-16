@@ -1574,7 +1574,8 @@
       "Layout utilities",
       "Combined utilities example",
       "Flex utilities",
-      "Push alignment utilities"
+      "Push alignment utilities",
+      "Spacing and reading width"
     ]
   },
   "design-decisions-container": {
