@@ -10,6 +10,7 @@ yarn-error.log
 /_site
 /stories/assets/css/style*.css
 /stories/assets/css/style*.css.map
+/stories/assets/css/tokens/
 /stories/assets/scss/generated/_tokens-*.scss
 .DS_Store
 .scannerwork

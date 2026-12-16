@@ -11,6 +11,8 @@ This file collects only cross-cutting library-wide notes that don't fit either l
 
 ## Unreleased
 
+- **Standalone brand tokens.** Applications can load one of five [token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens-unreleased) without component styles or JavaScript. Ten control colour roles are also available in full themes.
+
 ## 2.6.1, 2026-12-08
 
 See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.6.1) for full details.

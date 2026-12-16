@@ -36,6 +36,27 @@ The DELTA Resilience theme never had a legacy variant. See the [v1.4 release not
 <link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
 ```
 
+### Standalone brand tokens (unreleased)
+
+For an application with its own styles, load one file from the package or the versioned CDN directory. Choose `css/tokens/mangrove.css` (UNDRR), `css/tokens/preventionweb.css`, `css/tokens/mcr.css`, `css/tokens/irp.css` or `css/tokens/delta.css`. Each file sets custom properties on the document root at zero specificity. It includes the brand palette, sizing, tab and control tokens, and text and UI font stacks. The host supplies fonts and component styles. Pages using a full theme already have these roles.
+
+```css
+@import "@undrr/undrr-mangrove/css/tokens/preventionweb.css";
+
+.search-field {
+  color: var(--mg-control-text);
+  background: var(--mg-control-surface);
+  border: 1px solid var(--mg-control-border);
+}
+
+.search-field::placeholder {
+  color: var(--mg-control-secondary-text);
+  opacity: 1;
+}
+```
+
+All ten `--mg-control-*` properties are complete colours. Use `text` for values and `secondary-text` for readable hints and placeholders. Use `accent` for interactive details, `surface` and `border` for resting fields, `surface-focus` and `border-focus` for focused fields, `option-hover` and `option-selected` for option backgrounds, and `error` for errors. Keep a visible focus indicator and an error message. Override a role directly on a local wrapper, for example `.search { --mg-control-border: currentColor; }`. Full themes recalculate the roles at each theme boundary.
+
 ### JavaScript modules
 
 | Module | Path | Purpose |

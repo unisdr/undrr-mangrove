@@ -84,6 +84,12 @@ describe('the published-path model', () => {
     expect(paths.has('scss/style.scss')).toBe(false);
   });
 
+  test('publishes the standalone brand token stylesheets', () => {
+    for (const brand of ['mangrove', 'preventionweb', 'irp', 'mcr', 'delta']) {
+      expect(paths.has(`css/tokens/${brand}.css`)).toBe(true);
+    }
+  });
+
   test('names the editorial manual and its sub-manifest under docs/', () => {
     // undrr/web-backlog#3109: public copies on the asset library, which
     // mirrors dist/ as mangrove/latest/ and the package as mangrove/{version}/.
