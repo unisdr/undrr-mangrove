@@ -1222,13 +1222,11 @@ npm run build</code></pre>
     summary:
       'Editorial spotlight with an image and overlapping colour panel, stacking vertically on small screens.',
     description:
-      'Full-width editorial spotlight with a large image and an overlapping coloured content panel. Use on article/publication pages to anchor a key campaign, report, or initiative. CSS Grid handles the overlap — the panel covers ~50% of the image width on desktop and stacks below on mobile.',
+      'Full-width editorial spotlight with a large image and an overlapping coloured content panel. Use on article/publication pages to anchor a key campaign, report, or initiative. CSS Grid handles the overlap — the panel covers 25% of the image width on desktop and stacks below on mobile.',
     cssClasses: [
       'mg-feature-promo',
       'mg-feature-promo--primary',
       'mg-feature-promo--secondary',
-      'mg-feature-promo--tertiary',
-      'mg-feature-promo--quaternary',
       'mg-feature-promo--reverse',
       'mg-feature-promo__media',
       'mg-feature-promo__image',

@@ -341,13 +341,11 @@
       "imageAlt": "string | required | no default | described",
       "reverse": "bool | optional | default=false | described",
       "summary": "string | optional | no default | described",
-      "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
+      "variant": "'primary' | 'secondary' | optional | default='primary' | described"
     },
     "examples": [
       "Primary",
       "Secondary",
-      "Tertiary",
-      "Quaternary",
       "Image right (reverse)",
       "Without summary",
       "Without CTA",

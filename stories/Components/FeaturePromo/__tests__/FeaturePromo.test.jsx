@@ -123,7 +123,7 @@ describe('FeaturePromo', () => {
         imageAlt={defaultProps.imageAlt}
         heading={defaultProps.heading}
         reverse
-        variant="tertiary"
+        variant="secondary"
       />
     );
     expect(await axe(container)).toHaveNoViolations();

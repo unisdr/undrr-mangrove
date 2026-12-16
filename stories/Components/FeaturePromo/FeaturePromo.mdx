@@ -13,11 +13,11 @@ A full-width editorial spotlight placing a large image beside a coloured content
 
 - **CSS Grid overlap layout**: Image and panel share grid rows for a precise, overlap effect
 - **Reverse variant**: Flip image to the right with `reverse`
-- **Four colour variants**: `primary`, `secondary`, `tertiary`, `quaternary` — driven by theme tokens
+- **Two colour variants**: `primary`, `secondary` — driven by theme tokens
 - **Configurable heading level**: `headlineLevel` (2–6) for correct document outline
 - **Optional CTA**: Link is rendered only when both `ctaLabel` and `ctaUrl` are supplied
 - **External link support**: Adds `target="_blank"` and `rel="noopener noreferrer"` when `ctaExternal` is set
-- **Image alternatives**: Image alt text controls assistive-technology visibility. The existing turquoise and orange panel variants still require contrast review before production use.
+- **Image alternatives**: Image alt text controls assistive-technology visibility.
 
 ## Examples
 
@@ -28,14 +28,6 @@ A full-width editorial spotlight placing a large image beside a coloured content
 ### Secondary
 
 <Canvas of={FeaturePromoStories.Secondary} />
-
-### Tertiary
-
-<Canvas of={FeaturePromoStories.Tertiary} />
-
-### Quaternary
-
-<Canvas of={FeaturePromoStories.Quaternary} />
 
 ### Image right (reverse)
 
@@ -86,34 +78,54 @@ A full-width editorial spotlight placing a large image beside a coloured content
 
 ### Props
 
-| Prop            | Type                                                     | Default     | Description                                             |
-| --------------- | -------------------------------------------------------- | ----------- | ------------------------------------------------------- |
-| `image`         | `string`                                                 | —           | Image URL (**required**)                                |
-| `imageAlt`      | `string`                                                 | —           | Alt text; use `""` for decorative images (**required**) |
-| `heading`       | `string`                                                 | —           | Panel heading text (**required**)                       |
-| `summary`       | `string`                                                 | —           | Body text beneath the heading                           |
-| `ctaLabel`      | `string`                                                 | —           | CTA link label; omit to hide CTA                        |
-| `ctaUrl`        | `string`                                                 | —           | CTA link href; omit to hide CTA                         |
-| `ctaExternal`   | `boolean`                                                | `false`     | Opens CTA in a new tab with `noopener`                  |
-| `reverse`       | `boolean`                                                | `false`     | Flips layout so image is on the right                   |
-| `variant`       | `'primary' \| 'secondary' \| 'tertiary' \| 'quaternary'` | `'primary'` | Panel colour variant                                    |
-| `headlineLevel` | `2 \| 3 \| 4 \| 5 \| 6`                                  | `2`         | Semantic heading level                                  |
-| `className`     | `string`                                                 | `''`        | Additional CSS classes on the root element              |
+| Prop            | Type                       | Default     | Description                                             |
+| --------------- | -------------------------- | ----------- | ------------------------------------------------------- |
+| `image`         | `string`                   | —           | Image URL (**required**)                                |
+| `imageAlt`      | `string`                   | —           | Alt text; use `""` for decorative images (**required**) |
+| `heading`       | `string`                   | —           | Panel heading text (**required**)                       |
+| `summary`       | `string`                   | —           | Body text beneath the heading                           |
+| `ctaLabel`      | `string`                   | —           | CTA link label; omit to hide CTA                        |
+| `ctaUrl`        | `string`                   | —           | CTA link href; omit to hide CTA                         |
+| `ctaExternal`   | `boolean`                  | `false`     | Opens CTA in a new tab with `noopener`                  |
+| `reverse`       | `boolean`                  | `false`     | Flips layout so image is on the right                   |
+| `variant`       | `'primary' \| 'secondary'` | `'primary'` | Panel colour variant                                    |
+| `headlineLevel` | `2 \| 3 \| 4 \| 5 \| 6`    | `2`         | Semantic heading level                                  |
+| `className`     | `string`                   | `''`        | Additional CSS classes on the root element              |
 
 ### Colour variants
 
-| Variant    | CSS modifier                    | Panel colour                                |
-| ---------- | ------------------------------- | ------------------------------------------- |
-| Primary    | `.mg-feature-promo--primary`    | Interactive blue (`--mg-color-interactive`) |
-| Secondary  | `.mg-feature-promo--secondary`  | Sendai purple                               |
-| Tertiary   | `.mg-feature-promo--tertiary`   | Sendai turquoise                            |
-| Quaternary | `.mg-feature-promo--quaternary` | Sendai orange                               |
+| Variant     | Panel background         | White text across five themes |
+| ----------- | ------------------------ | ----------------------------- |
+| `primary`   | Theme interactive colour | 4.71:1 to 12.03:1             |
+| `secondary` | Sendai purple            | 7.09:1                        |
 
-Panel background is driven by `--mg-feature-promo-panel-bg`, which can be overridden per-theme.
+Both presets meet the WCAG AA and Mangrove perceptual thresholds for body text.
+White text on bright Sendai turquoise (2.71:1) or orange (2.95:1) fails even
+for large headings. Black passes WCAG AAA on both, but falls below Mangrove’s
+perceptual threshold for paragraphs. Use these colours for decorative accents.
+[Compare the pairings and scores](/?path=/docs/design-decisions-colour-contrast-methodology--docs).
+
+### Custom colours
+
+Add `campaign-promo` to the root element or pass it as `className`. This example
+keeps the orange in a decorative rule and puts the copy on a light surface.
+
+```css
+.mg-feature-promo.campaign-promo {
+  --mg-feature-promo-panel-bg: rgb(var(--mg-color-orange-50));
+  --mg-feature-promo-panel-color: rgb(var(--mg-color-text));
+}
+
+.campaign-promo .mg-feature-promo__panel {
+  border-block-start: 4px solid var(--sendai-orange);
+}
+```
+
+Check the rendered text and background in each theme you support. For example,
+the default theme uses `#1a1a1a` on `#fdf1ea` here. This pair scores 15.70:1
+against the WCAG AA minimum of 4.5:1 and 88.8 against Mangrove’s perceptual
+minimum of 63. Check the button label, hover state and keyboard focus separately.
 
 ## Changelog
 
-### v1.0
-
-- Initial release with CSS Grid overlap layout, four colour variants, and reverse option
-  - 2026-10-27: synchronize with main, adopt explicit Sass modules and runtime colour/spacing tokens, and use the current primary-button class. Existing colour variants and layout are preserved; contrast review remains required.
+- **1.0**, 2026-12-16 ([#1017](https://github.com/unisdr/undrr-mangrove/pull/1017)): Initial proposal with two panel presets, custom colours and reversible image placement.

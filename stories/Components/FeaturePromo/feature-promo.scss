@@ -18,18 +18,14 @@
 .mg-feature-promo--secondary {
   --mg-feature-promo-panel-bg: var(--sendai-purple);
 }
-.mg-feature-promo--tertiary {
-  --mg-feature-promo-panel-bg: var(--sendai-turquoise);
-}
-.mg-feature-promo--quaternary {
-  --mg-feature-promo-panel-bg: var(--sendai-orange);
-}
 
 // ------------------------------------------------------------------
 // Base — mobile-first stacked layout
 // ------------------------------------------------------------------
 
 .mg-feature-promo {
+  --mg-feature-promo-panel-color: rgb(var(--mg-color-neutral-0));
+
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -52,15 +48,15 @@
       --mg-feature-promo-panel-bg,
       rgb(var(--mg-color-interactive))
     );
-    color: rgb(var(--mg-color-neutral-0));
+    color: var(--mg-feature-promo-panel-color);
     padding: var(--mg-spacing-400);
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: var(--mg-spacing-200);
 
-    // Ensure all text descendants use the white override regardless of host styles
-    * {
+    .mg-feature-promo__heading,
+    .mg-feature-promo__summary {
       color: inherit;
     }
   }
@@ -79,6 +75,9 @@
   }
 
   &__cta {
+    // Primary panels and buttons share a fill. Keep the action distinct.
+    --mg-border-color-button-primary: var(--mg-feature-promo-panel-color);
+
     align-self: flex-start;
     margin-top: var(--mg-spacing-50);
   }
@@ -111,7 +110,9 @@
 
       // Local overlap within this component, below global overlays.
       z-index: 1;
-      padding: var(--mg-spacing-50) 0 var(--mg-spacing-400);
+
+      // Keep the focus ring inside the panel in both reading directions.
+      padding-inline: var(--mg-spacing-200);
     }
   }
 

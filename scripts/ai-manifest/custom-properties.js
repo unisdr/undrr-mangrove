@@ -184,7 +184,9 @@ export const OWNERS = {
 // and a repeated value is a value that goes stale.
 export const PROPERTY_DOCS = {
   '--mg-feature-promo-panel-bg':
-    'Panel background colour, selected by the existing primary, secondary, tertiary or quaternary variant; may be overridden by a theme.',
+    'Panel background colour. Defaults to the theme interactive colour or Sendai purple.',
+  '--mg-feature-promo-panel-color':
+    'Heading and summary colour. Check contrast against the panel background when overriding the default white.',
   // AuthorImage
   '--mg-author-image-accent': 'Colour of the ring drawn around the avatar.',
   '--mg-author-image-avatar-size': 'Width and height of the circular avatar.',
