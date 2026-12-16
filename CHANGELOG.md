@@ -4,8 +4,9 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
-- **Brand documentation expansion** ([#983](https://github.com/unisdr/undrr-mangrove/pull/983)) — added nine new Storybook MDX pages under `Brand/`: Where to start (canonical reading order), Layered identity (core UNDRR → sub-brand → campaign), Visual voice, Written voice and tone, Audience mapping, Sub-brand rationale (working hypothesis pending UNDRR Communications review), Anti-patterns, AI imagery policy, and AI imagery prompts. Reconciled the Arabic typography note in `BrandGuidelines.mdx` with the live Mangrove guidance (Noto Kufi Arabic + Noto Sans Arabic). The AI imagery page is explicit that it is derivative of UNDRR's in-development institutional AI guidance, not a one-to-one match. Also updated the `llms.txt` template in `scripts/ai-manifest/generate-ai-manifest.js` to surface the new pages to external AI agents.
-- **AI imagery hard-bans** ([#983](https://github.com/unisdr/undrr-mangrove/pull/983)) — explicit standing rules: no photorealistic AI of human beings (stylised illustration only); no AI imagery for named people or specific real events; no AI-generated images of children; no rendered text or standalone icons in AI outputs (text comes out as gibberish; icons drift from OCHA + Mangrove); named country required (no regional pastiche); within-country diversity must be named explicitly when single-country contexts would otherwise collapse into a single ethnic phenotype; disability inclusion required in every people-inclusive prompt; decolonial framing required; specific hex codes required when prompts mention colour.
+- **Brand guide.** A new reading guide links to proposed guidance on visual identity, writing and audiences. Communications and the relevant brand teams are reviewing the draft. ([#983](https://github.com/unisdr/undrr-mangrove/pull/983))
+
+- **Stacked tabs and FAQs.** Browser search and text fragment links can now reveal collapsed answers in supporting browsers. If your site uses `[hidden] { display: none !important }`, scope the rule to `[hidden]:not([hidden="until-found" i])` so the browser can search these panels. ([#1509](https://github.com/unisdr/undrr-mangrove/issues/1509))
 
 ## 2.7.0, 2026-12-16
 
