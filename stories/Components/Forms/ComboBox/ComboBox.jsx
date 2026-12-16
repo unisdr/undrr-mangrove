@@ -120,7 +120,7 @@ export function ComboBox({
         className={[
           'mg-combobox__label',
           hideLabel && 'mg-u-sr-only',
-          required && 'mg-form-label--required',
+          required && 'mg-combobox__label--required',
         ]
           .filter(Boolean)
           .join(' ')}
