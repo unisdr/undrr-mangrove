@@ -19,12 +19,12 @@ import { getTheme, colorProbes } from './data/themes';
 
 const grid4 = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, 1fr)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))',
   gap: '1rem',
 };
 const grid2 = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(2, 1fr)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
   gap: '1rem',
 };
 
@@ -67,13 +67,19 @@ function BrandIdentityPage({ themeName }) {
   const primaryColor = rgbToHex(probeColor('mg-button-primary')) || '#004f91';
 
   return (
-    <div style={{ fontFamily: "'Roboto', sans-serif", maxWidth: 900 }}>
+    <div
+      style={{
+        fontFamily: "'Roboto', sans-serif",
+        maxWidth: 900,
+        overflowWrap: 'anywhere',
+      }}
+    >
       {/* Hero */}
       <div
         style={{
           background: theme.banner || primaryColor,
           color: 'white',
-          padding: '3rem 2.5rem',
+          padding: '3rem min(2.5rem, 8%)',
           borderRadius: '4px',
           marginBottom: '2rem',
         }}
@@ -123,7 +129,8 @@ function BrandIdentityPage({ themeName }) {
             <div
               style={{
                 background: theme.logo.background || '#f5f5f5',
-                padding: '2rem 3rem',
+                padding: '2rem min(3rem, 8%)',
+                maxWidth: '100%',
                 borderRadius: '4px',
                 border: '1px solid #e0e0e0',
               }}
@@ -131,21 +138,32 @@ function BrandIdentityPage({ themeName }) {
               <img
                 src={theme.logo.src}
                 alt={theme.logo.alt}
-                style={{ height: '45px', width: 'auto' }}
+                style={{
+                  height: '45px',
+                  maxWidth: '100%',
+                  width: 'auto',
+                  objectFit: 'contain',
+                }}
               />
             </div>
             {theme.logo.srcWhite && (
               <div
                 style={{
                   background: primaryColor,
-                  padding: '2rem 3rem',
+                  padding: '2rem min(3rem, 8%)',
+                  maxWidth: '100%',
                   borderRadius: '4px',
                 }}
               >
                 <img
                   src={theme.logo.srcWhite}
                   alt={`${theme.logo.alt} (white variant)`}
-                  style={{ height: '45px', width: 'auto' }}
+                  style={{
+                    height: '45px',
+                    maxWidth: '100%',
+                    width: 'auto',
+                    objectFit: 'contain',
+                  }}
                 />
               </div>
             )}
@@ -262,7 +280,10 @@ function BrandIdentityPage({ themeName }) {
         <code>orange-50</code>, both under the 3:1 of SC 1.4.11, so a fill, a
         label or a position always carries the meaning alongside it. The values
         themselves are unchanged. See{' '}
-        <a href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text">
+        <a
+          style={{ textDecoration: 'underline' }}
+          href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text"
+        >
           the colour contrast methodology
         </a>{' '}
         for the measurements.
@@ -295,8 +316,8 @@ function BrandIdentityPage({ themeName }) {
       {/* Typography */}
       <h2>Typography</h2>
       <p>
-        {theme.name} uses Roboto for body text and Roboto Condensed for
-        headings.
+        {theme.fontGuidance ||
+          `${theme.name} uses Roboto for body text and Roboto Condensed for headings.`}
       </p>
 
       <TypographySample
@@ -381,7 +402,7 @@ function BrandIdentityPage({ themeName }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(6, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8rem), 1fr))',
           gap: '1rem',
           marginBottom: '1rem',
         }}
@@ -429,7 +450,11 @@ function BrandIdentityPage({ themeName }) {
       <p style={{ fontSize: '0.875rem', color: '#666' }}>
         Showing 21 of 90+ icons, including OCHA humanitarian icons. See the full
         set in the{' '}
-        <LinkTo kind="components-icons" story="docs">
+        <LinkTo
+          kind="components-icons"
+          story="docs"
+          style={{ textDecoration: 'underline' }}
+        >
           Icons documentation
         </LinkTo>
         .

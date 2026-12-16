@@ -134,7 +134,9 @@ try {
   await docs.getByRole('option', { name: 'ARISE Theme', exact: true }).click();
   await expectTheme(frame, 'ARISE Theme');
   await frame.getByRole('heading', { name: 'ARISE', exact: true }).waitFor();
-  await frame.getByAltText('ARISE logo in white').evaluate(img => img.decode());
+  const logo = frame.getByAltText('ARISE logo in white');
+  await logo.evaluate(img => img.decode());
+  await logo.waitFor({ state: 'visible' });
   // The hero and tag use burgundy while primary actions stay blue.
   await frame.waitForFunction(() => {
     const text = document.body.innerText;
