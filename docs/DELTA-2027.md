@@ -51,7 +51,11 @@ Existing Mangrove components receive the warm page surface, new accent, Inter ty
 
 The handoff also describes components and variants Mangrove does not currently expose. A native Select keeps its native popup, so it does not demonstrate the handoff's checkmark-only custom menu. New text-button ghost and destructive variants need a separate component API decision. Existing toast placement at the top of the viewport and its lifecycle remain unchanged. The handoff's bottom-positioned toast still needs a separate placement decision.
 
-A separate [ComboBox proof branch](https://github.com/unisdr/undrr-mangrove/blob/khawkins98/delta-2027-combobox-proof/docs/DELTA-2027-COMBOBOX-PROOF.md) connects Delta 2027 to the [React Aria pilot, #1088](https://github.com/unisdr/undrr-mangrove/pull/1088). It checks checkmark-only selection, popup theme inheritance, inset focus and disabled colours. Those changes remain outside the main theme branch; production integration and application validation are still pending.
+## Searchable choices
+
+Load `css/combo-box.css` alongside the theme for the optional [ComboBox](../stories/Components/Forms/ComboBox/ComboBox.mdx). The ten `--mg-control-*` colours resolve inside `.mg-theme-delta-2027` from the [shared semantic roles](DELTA-TOKEN-MAPPING.md). Override a semantic colour on that theme boundary or a control role on a closer wrapper. A popup needs the same inheritance path. When the theme is on a wrapper, pass an element inside it as `popoverContainer`, as in the [package example](../examples/react-aria-consumer/README.md).
+
+ComboBox keeps its shared focus treatment, selected fill and disabled state. The earlier checkmark-only experiment remains separate. Native Select keeps its platform popup.
 
 ## Accessibility and fonts
 

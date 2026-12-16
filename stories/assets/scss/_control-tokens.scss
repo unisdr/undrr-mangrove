@@ -15,3 +15,18 @@
   --mg-control-option-selected: rgb(var(--mg-color-interactive) / 0.12);
   --mg-control-error: rgb(var(--mg-color-red-900));
 }
+
+// Resolve on the theme wrapper so nested fields and their scoped portals
+// inherit the same full colours. The other five brands retain their 2.x roles.
+@mixin mg-delta-2027-control-tokens {
+  --mg-control-text: var(--mg-semantic-text-primary);
+  --mg-control-secondary-text: var(--mg-semantic-text-secondary);
+  --mg-control-accent: var(--mg-semantic-action-default);
+  --mg-control-surface: var(--mg-semantic-background-surface);
+  --mg-control-surface-focus: var(--mg-semantic-background-surface);
+  --mg-control-border: var(--mg-semantic-border-control);
+  --mg-control-border-focus: var(--mg-semantic-focus-ring);
+  --mg-control-option-hover: var(--mg-semantic-background-inset);
+  --mg-control-option-selected: var(--mg-semantic-action-selected);
+  --mg-control-error: var(--mg-semantic-status-critical-text);
+}

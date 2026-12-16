@@ -90,9 +90,7 @@ Edit the event name and save in either pane. Expand **Values used by this consum
 
 ## Check the React Aria ComboBox separately
 
-The native Select in the gallery does not demonstrate the React Aria popup. Use the separate [ComboBox proof guide](https://github.com/unisdr/undrr-mangrove/blob/khawkins98/delta-2027-combobox-proof/docs/DELTA-2027-COMBOBOX-PROOF.md), on `khawkins98/delta-2027-combobox-proof`, for its setup and review steps.
-
-That proof checks a theme on the body with the normal body portal, and a theme on a wrapper with an explicit popup container inside it. It also covers checkmark-only selection, inset focus, disabled colours and keyboard operation. The main Delta 2027 branch does not contain those ComboBox changes; moving them into the production integration remains a separate decision.
+Run `yarn example:aria:build` and `yarn example:aria:serve`. In the [assembled-package example](http://127.0.0.1:6101/), select `delta-2027`, open the form and submit without a selection. Check the critical error colour and keyboard focus. Open suggestions with ArrowDown, select a hazard and reopen the popup. The selected option uses the selected fill and the popup stays inside the themed Drawer. Escape closes suggestions first, then Drawer. Repeat with `delta` to compare the existing theme.
 
 ## Run the browser checks against a production build
 

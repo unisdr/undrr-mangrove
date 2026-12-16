@@ -5,6 +5,7 @@
  */
 @use "generated/tokens-delta-2027" as *;
 @use "tokens-tabs" as *;
+@use "control-tokens" as *;
 @use "delta-2027-components" as *;
 @use "fonts" as *;
 @use "../fonts/delta-2027/delta-2027";
@@ -12,6 +13,7 @@
 .mg-theme-delta-2027 {
   @include mg-tokens-tabs;
   @include mg-tokens-delta-2027;
+  @include mg-delta-2027-control-tokens;
   @include mg-delta-2027-components;
   @include mg-theme-font-routing(
     var(--mg-typography-font-sans),

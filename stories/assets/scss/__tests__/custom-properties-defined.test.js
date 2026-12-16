@@ -144,6 +144,33 @@ describe('custom properties read by Mangrove are defined', () => {
     expect(field).not.toMatch(/\.react-aria-|--mg-aria-/);
   });
 
+  test.each(['style-all', 'style-delta-2027'])(
+    '%s resolves each Delta 2027 control colour at its own theme boundary',
+    entry => {
+      const block = compiled[entry].match(
+        /\.mg-theme-delta-2027\s*\{([^}]*)\}/
+      )[1];
+      const semanticRoles = {
+        text: 'text-primary',
+        'secondary-text': 'text-secondary',
+        accent: 'action-default',
+        surface: 'background-surface',
+        'surface-focus': 'background-surface',
+        border: 'border-control',
+        'border-focus': 'focus-ring',
+        'option-hover': 'background-inset',
+        'option-selected': 'action-selected',
+        error: 'status-critical-text',
+      };
+      for (const [control, role] of Object.entries(semanticRoles)) {
+        expect(block).toContain(
+          `--mg-control-${control}: var(--mg-semantic-${role})`
+        );
+        expect(block).toContain(`--mg-semantic-${role}:`);
+      }
+    }
+  );
+
   test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
     '%s standalone tokens resolve their own and ComboBox references',
     brand => {

@@ -22,19 +22,20 @@ Existing Mangrove components still read legacy `--mg-color-*`, `--mg-surface-*`,
 
 | Shared semantic token | Delta 2027 CSS property | Legacy Mangrove adapter target(s) |
 | --- | --- | --- |
-| `semantic.background.surface` | `--mg-semantic-background-surface` | `--mg-surface-raised`, `--mg-card-background`, `--mg-form-input-background` |
+| `semantic.background.surface` | `--mg-semantic-background-surface` | `--mg-surface-raised`, `--mg-card-background`, `--mg-form-input-background`, `--mg-control-surface`, `--mg-control-surface-focus` |
 | `semantic.background.overlay` | `--mg-semantic-background-overlay` | `--mg-color-modal-scrim` |
-| `semantic.background.inset` | `--mg-semantic-background-inset` | `--mg-color-button-secondary-background--hover`, `--mg-color-tag-accent` |
+| `semantic.background.inset` | `--mg-semantic-background-inset` | `--mg-color-button-secondary-background--hover`, `--mg-color-tag-accent`, `--mg-control-option-hover` |
 | `semantic.background.disabled` | `--mg-semantic-background-disabled` | Disabled inputs and checkboxes in `_delta-2027-components.scss` |
-| `semantic.border.control` | `--mg-semantic-border-control` | `--mg-form-input-border-color`; pilot `--mg-control-border` |
-| `semantic.text.primary` | `--mg-semantic-text-primary` | `--mg-color-text`, `--mg-color-button-outline-secondary`; pilot `--mg-control-text` |
-| `semantic.text.secondary` | `--mg-semantic-text-secondary` | `--mg-color-secondary`, `--mg-empty-state-text-color`, readable `<input>` placeholders |
+| `semantic.border.control` | `--mg-semantic-border-control` | `--mg-form-input-border-color`, `--mg-control-border` |
+| `semantic.text.primary` | `--mg-semantic-text-primary` | `--mg-color-text`, `--mg-color-button-outline-secondary`, `--mg-control-text` |
+| `semantic.text.secondary` | `--mg-semantic-text-secondary` | `--mg-color-secondary`, `--mg-empty-state-text-color`, `--mg-control-secondary-text` for readable `<input>` placeholders |
 | `semantic.text.disabled` | `--mg-semantic-text-disabled` | Disabled/decorative ink only (renamed from v0.7.2 `semantic.text.placeholder`) |
 | `semantic.text.inverse` | `--mg-semantic-text-inverse` | `--mg-color-button`, `--mg-color-text-button`, `--mg-color-hero-title` |
-| `semantic.action.default` | `--mg-semantic-action-default` | `--mg-color-interactive`, `--mg-border-color-button`, `--mg-notice-action-secondary`; pilot `--mg-control-accent` |
+| `semantic.action.default` | `--mg-semantic-action-default` | `--mg-color-interactive`, `--mg-border-color-button`, `--mg-notice-action-secondary`, `--mg-control-accent` |
+| `semantic.action.selected` | `--mg-semantic-action-selected` | `--mg-control-option-selected` |
 | `semantic.action.hover` | `--mg-semantic-action-hover` | `--mg-color-interactive-active`, `--mg-color-button-background--hover` |
-| `semantic.status.critical.text` | `--mg-semantic-status-critical-text` | Notice negative tone; pilot `--mg-control-error` |
-| `semantic.focus.ring` | `--mg-semantic-focus-ring` | `--mg-color-focus-ring`, `--mg-color-form-focus` |
+| `semantic.status.critical.text` | `--mg-semantic-status-critical-text` | Notice negative tone, `--mg-control-error` |
+| `semantic.focus.ring` | `--mg-semantic-focus-ring` | `--mg-color-focus-ring`, `--mg-color-form-focus`, `--mg-control-border-focus` |
 | `typography.size.{caption..display}` | `--mg-typography-size-*` | `--mg-font-size-button`, `--mg-font-size-form-input`, `--mg-font-size-tab` |
 | `spacing.{2xs..3xl}` | `--mg-spacing-*` | `--mg-card-padding`, `--mg-padding-button`, `--mg-form-input-padding` |
 
@@ -42,6 +43,6 @@ Existing Mangrove components still read legacy `--mg-color-*`, `--mg-surface-*`,
 
 The Delta 2027 theme rules in [`stories/assets/scss/_delta-2027-components.scss`](../stories/assets/scss/_delta-2027-components.scss) also handle behaviour and geometry differences that token values alone cannot express:
 
-- Selected options use a checkmark rather than a tinted selected fill in React Aria custom selects (verified in the separate [#1088](https://github.com/unisdr/undrr-mangrove/pull/1088) ComboBox proof).
-- Fields use Delta's 1px inset focus treatment rather than an offset ring, and explicit disabled surface/text tokens rather than whole-control opacity.
+- The optional ComboBox keeps its shared selected fill. The separate [checkmark experiment](https://github.com/unisdr/undrr-mangrove/blob/khawkins98/delta-2027-combobox-proof/docs/DELTA-2027-COMBOBOX-PROOF.md) remains outside this theme.
+- Native fields use Delta's 1px inset focus treatment rather than an offset ring, and explicit disabled surface/text tokens rather than whole-control opacity.
 - Legacy `--mg-color-*` three-channel adapters (`45 111 163`) are computed from `{semantic.*}` at build time so components using `rgb(var(--mg-color-interactive) / <alpha>)` continue working seamlessly alongside direct `--mg-semantic-*` consumers.
