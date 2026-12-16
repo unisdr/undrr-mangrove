@@ -101,8 +101,8 @@ function MyComponent() {
 - Announces severity for screen readers
 - While closed there is no off-screen close button in the tab order
 - Dismissible with Escape key
-- An auto-dismissing toast leaves focus where it is so it cannot vanish from under the reader
-- On close, focus returns to the element that had it before the toast opened
+- A persistent toast moves focus to Close. A timed toast leaves focus in place.
+- Dismissing a toast returns focus to the previous element if focus is still inside the toast. If you have moved elsewhere, focus stays there.
 - While sliding out, the toast is `aria-hidden` and inert, then unmounted
 
 ## Mobile considerations
@@ -127,6 +127,7 @@ markup keeps its documented authored labels and data attributes.
 
 ## Changelog
 
+- **2.1.2**, 2026-12-16 ([#1588](https://github.com/unisdr/undrr-mangrove/pull/1588)): Opening a persistent notification now moves keyboard focus to Close. Timed notifications leave focus in place.
 - **2.1.1**, 2026-12-16 ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511)): The props table and catalogue now describe Snackbar. The Show/hide demo runs in an isolated frame.
 
 - **2.1**, 2026-10-26 ([unisdr/undrr-mangrove#1428](https://github.com/unisdr/undrr-mangrove/issues/1428)): Adopts the shared runtime UI translation contract, preserving explicit label overrides and language metadata. Storybook uses the production language selection; contributor guidance describes catalogue maintenance.

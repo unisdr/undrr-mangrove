@@ -120,17 +120,8 @@ const Snackbar = ({
 
     document.addEventListener('keydown', handleKeyDown);
 
-    if (opened && !prevOpenedRef.current) {
-      returnFocusRef.current = document.activeElement;
-      // An auto-dismissing toast must not take focus: it would vanish from
-      // under the reader. Only a persistent toast moves focus to its action.
-      if (!openedMiliseconds && closeButtonRef.current) {
-        closeButtonRef.current.focus();
-      }
-    }
-
+    const wrapper = wrapperRef.current;
     if (!opened && prevOpenedRef.current) {
-      const wrapper = wrapperRef.current;
       const target = returnFocusRef.current;
       if (wrapper && wrapper.contains(document.activeElement)) {
         if (target && target.isConnected && target.focus) {
@@ -141,6 +132,20 @@ const Snackbar = ({
       }
       returnFocusRef.current = null;
     }
+
+    // Restore focus before making the closing toast inert. On open, clear
+    // inert before focusing Close, or the browser ignores the focus call.
+    if (wrapper) wrapper.inert = !opened;
+
+    if (opened && !prevOpenedRef.current) {
+      returnFocusRef.current = document.activeElement;
+      // An auto-dismissing toast must not take focus: it would vanish from
+      // under the reader. Only a persistent toast moves focus to its action.
+      if (!openedMiliseconds && closeButtonRef.current) {
+        closeButtonRef.current.focus();
+      }
+    }
+
     prevOpenedRef.current = opened;
 
     return () => {
@@ -153,12 +158,6 @@ const Snackbar = ({
     const timerId = setTimeout(() => setIsRendered(false), EXIT_FALLBACK_MS);
     return () => clearTimeout(timerId);
   }, [opened, isRendered]);
-
-  // A closing toast stays visible for its exit animation but must not be
-  // read or focused. React 18 has no inert prop, so set the DOM property.
-  useEffect(() => {
-    if (wrapperRef.current) wrapperRef.current.inert = !opened;
-  }, [opened, showBody]);
 
   return (
     <aside
