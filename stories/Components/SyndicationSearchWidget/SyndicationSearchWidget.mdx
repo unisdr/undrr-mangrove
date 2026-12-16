@@ -38,7 +38,7 @@ filtering, and list/card/book-card display modes across UNDRR domains.
 
 ## Default
 
-A basic search widget with default configuration.
+Open **Search tips** beside the search button to see examples for phrases, exclusions, alternatives and prefixes. Press Escape to close the panel and return focus to the help button. The panel follows the search box into an external container. Opening it leaves the query and filters unchanged.
 
 <Canvas
   of={SyndicationSearchWidgetStories.Default}
@@ -125,6 +125,31 @@ customFilters: [
 - `published_at:[2023-01-01 TO *]` - Date range
 - `field_domain_access:www_preventionweb_net` - Domain filter
 - `field_themes:123` - Taxonomy filter
+
+## Matching directly assigned terms
+
+Select a term in a configured taxonomy filter to reveal **Include child terms**. With Americas selected, leaving the box checked includes pages tagged only with Belize. Unchecking it keeps pages explicitly tagged Americas, including those also tagged Belize. Removing the last selection or clearing filters restores the inclusive default. The choice applies to every selected value in that filter. Fixed `customFilters` and `queryAppend` constraints still apply.
+
+<Canvas of={FiltersStories.DirectTermMatching} meta={FiltersStories} />
+
+Enable this control only after the backend has indexed both the expanded terms and the directly assigned terms for all records. Map each supported taxonomy filter to its direct field in the widget configuration. For grouped widgets, put the mapping on `sharedControls` so every member uses the same fields.
+
+```js
+const config = {
+  directMatchFields: { field_country_region: 'field_country_region_direct' },
+};
+```
+
+For a standalone Mangrove embed, use the equivalent JSON attribute.
+
+```html
+<div
+  data-mg-search-widget
+  data-direct-match-fields='{"field_country_region":"field_country_region_direct"}'
+></div>
+```
+
+Without a mapping the filter keeps its existing behaviour. Standalone embeds also accept `data-visible-filters` as a JSON visibility map. A filter set to `false` does not offer a checkbox. The Drupal block’s **Directly tagged only** setting fixes the listing for all visitors. It does not enable this visitor control. The Drupal wrapper must supply the mapping separately.
 
 ## Custom facets
 
@@ -451,7 +476,7 @@ For CSS testing without making API calls, here is the canonical HTML the widget 
 
 ```html
 <div class="mg-search-widget">
-  <form class="mg-search__form" role="search">
+  <form class="mg-search__form mg-form-action" role="search">
     <div class="mg-search__input-wrapper">
       <input
         type="search"
@@ -459,12 +484,26 @@ For CSS testing without making API calls, here is the canonical HTML the widget 
         placeholder="Search..."
       />
     </div>
-    <button type="submit" class="mg-button mg-button-primary mg-search__submit">
+    <button
+      type="submit"
+      class="mg-button mg-button-primary mg-search__submit mg-form-action__action"
+      aria-label="Submit search"
+    >
       <span class="mg-search__submit-icon" aria-hidden="true">
         <span class="mg-icon mg-icon-search"></span>
       </span>
       <span class="mg-search__submit-text">Search</span>
     </button>
+    <button
+      type="button"
+      class="mg-search__tips-toggle"
+      aria-label="Search tips"
+      aria-expanded="false"
+      aria-controls="sample-search-tips"
+    >
+      <span aria-hidden="true">?</span>
+    </button>
+    <dl id="sample-search-tips" class="mg-search__tips" hidden></dl>
   </form>
 
   <div class="mg-search__active-filters">
@@ -568,14 +607,15 @@ and the browser's back and forward buttons move between filter states.
 #query=flood&page=2&sort=newest&f.field_hazard=12&f.field_hazard=34&op.field_hazard=AND&f.type=field_news_type:751
 ```
 
-| Parameter  | Meaning                                                                                                        |
-| ---------- | -------------------------------------------------------------------------------------------------------------- |
-| `query`    | Search text                                                                                                    |
-| `page`     | Results page, written when above 1                                                                             |
-| `sort`     | `relevance`, `newest`, `oldest`, `eventDateAsc` or `eventDateDesc`, written when it differs from `defaultSort` |
-| `f.<key>`  | A selected value of the facet `<key>`; repeat the parameter for several values                                 |
-| `op.<key>` | `AND` or `OR` for a multi-value facet; written only for `AND`, since `OR` is the default                       |
-| `label`    | Replaces the page's `h1` text when the page loads. It is read once and not written back                        |
+| Parameter      | Meaning                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `query`        | Search text                                                                                                                                                  |
+| `page`         | Results page, written when above 1                                                                                                                           |
+| `sort`         | `relevance`, `newest`, `oldest`, `eventDateAsc` or `eventDateDesc`, written when it differs from `defaultSort`                                               |
+| `f.<key>`      | A selected value of the facet `<key>`; repeat the parameter for several values                                                                               |
+| `direct.<key>` | `1` requires direct matching for a selected taxonomy filter with an enabled mapping, for example `#f.field_country_region=70&direct.field_country_region=1`. |
+| `op.<key>`     | `AND` or `OR` for a multi-value facet; written only for `AND`, since `OR` is the default                                                                     |
+| `label`        | Replaces the page's `h1` text when the page loads. It is read once and not written back                                                                      |
 
 Rules:
 
@@ -588,12 +628,12 @@ Rules:
   parameter, its facets replace `defaultFilters` entirely, including filters a
   host page adds (such as the Drupal block's current language and domain
   detection). With no `f.*` parameters the defaults apply as usual.
-- **Defaults keep a clean URL.** Facets are written when their values or AND match mode differ from
+- **Defaults keep a clean URL.** Facets are written when selected values, AND mode or direct matching differ from
   `defaultFilters`; when they do, every selected facet is written, defaults
   included, so the link reproduces the view exactly. A consequence: if a reader
   removes every filter, including the defaults, the URL has no `f.*`
   parameters and reloading brings the defaults back.
-- **Clear all returns to the configured baseline.** The reader-facing button restores every `defaultFilters` value, including hidden language/site defaults, clears custom facet selections and match operators, and resets page 1. It preserves the query and sort. Unchanged default groups do not appear as removable chips; a different AND constraint remains visible. Defaults are not access control: explicit `f.*` links still replace them. Use `customFilters` for a scope readers must not remove. Programmatic `actions.clearFacets()` without arguments still empties selections; its optional `{ defaultFilters }` argument requests a baseline reset.
+- **Clear all returns to the configured baseline.** The reader-facing button restores every `defaultFilters` value, including hidden language/site defaults, clears custom facet selections, direct matching and match operators, and resets page 1. It preserves the query and sort. Unchanged default groups do not appear as removable chips; a different AND or direct matching constraint remains visible. Defaults are not access control: explicit `f.*` links still replace them. Use `customFilters` for a scope readers must not remove. Programmatic `actions.clearFacets()` without arguments still empties selections; its optional `{ defaultFilters }` argument requests a baseline reset.
 - **Other fragments preserve native navigation.** A skip link (`#main-content`) or table-of-contents anchor keeps its fragment and does not change the current search. Back/Forward restores that anchor entry's same-document search snapshot. The first search edit away from an anchor adds an entry, including typing; later typing replaces the search entry as usual. A same-document widget remount can recover the snapshot. Copying the anchor URL or loading a new document uses configured defaults, because filters are not encoded in an anchor URL. The snapshot is not a shareable search link.
 - **Host history state is preserved.** Private snapshots merge into null/plain-object `history.state` without removing unrelated keys. A host-owned primitive, array or other non-record value stays untouched; without a writable snapshot, returning to an anchor falls back to configured defaults. Browser back/forward cache retains same-document snapshots.
 - **Reserve search-like anchor names.** IDs exactly `query`, `page`, `sort` or `label`, or beginning with `f.` or `op.`, are interpreted as search parameters. Choose other IDs when hash sync is enabled.
@@ -757,6 +797,7 @@ The outline action, native controls and shared Dialog/button typography follow M
 | `showActiveFilters`     | boolean        | `true`                                  | Show active filter chips                                                                                                                                                                                 |
 | `showSearchMetrics`     | boolean        | `false`                                 | Show debug metrics (score, etc.)                                                                                                                                                                         |
 | `enableHashSync`        | string/boolean | `'auto'`                                | Sync search state to URL hash (see [URL hash](#url-hash))                                                                                                                                                |
+| `directMatchFields`     | object         | `null`                                  | Map visible taxonomy filters to direct index fields to offer [Include child terms](#matching-directly-assigned-terms).                                                                                   |
 | `visibleFilters`        | object         | `null`                                  | Control which filters are visible                                                                                                                                                                        |
 | `allowedTypes`          | object         | `null`                                  | Restrict content types shown                                                                                                                                                                             |
 | `customFilters`         | array          | `[]`                                    | Additional Elasticsearch filters                                                                                                                                                                         |
@@ -842,15 +883,16 @@ One action dispatches one event. Neither event fires when the widget loads, for 
 
 The `detail` of `mg-search:filter-change`:
 
-| Field      | Value                                                                                                                                                          |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `region`   | The widget's facets analytics region: `undrr-search-facets`, or `<analyticsRegionPrefix>-facets`. It names the widget whichever control was used.              |
-| `kind`     | `field` for a standard filter, `custom` for an editor-defined dropdown filter, `tab` for a result tab, `null` for Clear all.                                   |
-| `key`      | The field key (for example `field_hazard`, `type` or `year`) or the custom facet `id`; `null` for Clear all.                                                   |
-| `action`   | `select`, `clear`, `operator` (match mode changed) or `clear-all`. A choice that replaces another, in a single-choice filter or a result tab, is one `select`. |
-| `changed`  | The values this action selected or cleared; empty for `operator` and `clear-all`.                                                                              |
-| `values`   | The filter's selection after the action; empty for `clear-all`.                                                                                                |
-| `operator` | `or` or `and` for a standard filter after the action; `null` for custom filters, result tabs and Clear all.                                                    |
+| Field             | Value                                                                                                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `region`          | The widget's facets analytics region: `undrr-search-facets`, or `<analyticsRegionPrefix>-facets`. It names the widget whichever control was used.                                                 |
+| `kind`            | `field` for a standard filter, `custom` for an editor-defined dropdown filter, `tab` for a result tab, `null` for Clear all.                                                                      |
+| `key`             | The field key (for example `field_hazard`, `type` or `year`) or the custom facet `id`; `null` for Clear all.                                                                                      |
+| `action`          | `select`, `clear`, `operator` (match mode changed), `hierarchy` (child terms toggled) or `clear-all`. A choice that replaces another, in a single-choice filter or a result tab, is one `select`. |
+| `changed`         | The values this action selected or cleared; empty for `operator`, `hierarchy` and `clear-all`.                                                                                                    |
+| `values`          | The filter's selection after the action; empty for `clear-all`.                                                                                                                                   |
+| `includeChildren` | Boolean on a `hierarchy` action. True includes child terms.                                                                                                                                       |
+| `operator`        | `or` or `and` for a standard filter after the action; `null` for custom filters, result tabs and Clear all.                                                                                       |
 
 Values are the stable codes the search uses: term, node and domain IDs, language codes, content type machine names, subtype values such as `field_news_type:751`, and the year. A custom filter or result tab option reports its authored `value` when that is a unique URL-safe string, otherwise its position, as in the `Search tab` click label. Removing the chip of a custom filter clears that whole filter, so `changed` lists every value it held. After Clear all, configured `defaultFilters` apply again and the result tab is kept; the event does not list them.
 
@@ -1029,10 +1071,10 @@ SyndicationSearchWidget supports [layered hydration](https://github.com/Preventi
 All attributes are optional. Only attributes present on the container are included in the config; the component uses its own defaults for anything missing.
 
 ```js
-import createHydrator from 'https://assets.undrr.org/mangrove/2.5.0/components/hydrate.js';
+import createHydrator from 'https://assets.undrr.org/mangrove/2.7.0/components/hydrate.js';
 import SyndicationSearchWidget, {
   fromElement,
-} from 'https://assets.undrr.org/mangrove/2.5.0/components/SyndicationSearchWidget.js';
+} from 'https://assets.undrr.org/mangrove/2.7.0/components/SyndicationSearchWidget.js';
 createHydrator({
   selector: '[data-mg-search-widget]',
   component: SyndicationSearchWidget,
@@ -1182,6 +1224,10 @@ pass `dir` explicitly when external search or facet portals cross direction
 boundaries: a DOM portal cannot inherit direction from the widget's ancestors.
 
 ## Changelog
+
+- **1.11.0**, 2026-12-14 ([#1569](https://github.com/unisdr/undrr-mangrove/pull/1569)): Add translated search tips beside the search button and an optional Include child terms checkbox for taxonomy filters with a direct index field.
+
+- **1.10.1**, 2026-12-08 ([#1558](https://github.com/unisdr/undrr-mangrove/issues/1558)): ARISE search results resolve relative card links and images against the public website at `www.ariseglobalnetwork.org`.
 
 - **1.10.0**, 2026-11-13 ([mangrove#1477](https://github.com/unisdr/undrr-mangrove/issues/1477)): Add bubbling `mg-search:filter-change` and `mg-search:sort-change` events, dispatched once when a visitor selects or clears a filter value, switches a result tab, changes a match mode, removes a chip, clears all filters or changes the sort, by pointer or keyboard. They carry field keys and stable values, never the search text or translated labels, and do not fire for defaults, URL restoration or configuration changes. See [Filter and sort events](#filter-and-sort-events). Existing behaviour, markup and events are unchanged.
 

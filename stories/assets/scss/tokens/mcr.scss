@@ -1,0 +1,6 @@
+@use "standalone" as *;
+@use "../generated/tokens-mcr" as *;
+
+@include standalone {
+  @include mg-tokens-mcr;
+}

@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { axe } from 'jest-axe';
 import { SearchProvider } from '../context/SearchContext';
 import SearchForm from '../components/SearchForm';
 
@@ -77,6 +78,64 @@ describe('SearchForm', () => {
       renderWithProvider({}, { showSearchBox: false });
 
       expect(screen.queryByRole('search')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('search tips', () => {
+    it('discloses examples without changing or submitting the query', async () => {
+      const onSubmit = jest.fn();
+      const onChange = jest.fn();
+      const { container } = renderWithProvider({
+        value: 'water',
+        onChange,
+        onSubmit,
+      });
+      const toggle = screen.getByRole('button', { name: 'Search tips' });
+      const panel = document.getElementById(
+        toggle.getAttribute('aria-controls')
+      );
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      expect(panel).not.toBeVisible();
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(panel).toBeVisible();
+      for (const example of [
+        '"early warning"',
+        'flood -coastal',
+        'flood OR drought',
+        'resilien*',
+      ]) {
+        expect(screen.getByText(example)).toBeVisible();
+      }
+      expect(await axe(container)).toHaveNoViolations();
+      const input = screen.getByRole('searchbox');
+      input.focus();
+      fireEvent.keyDown(input, { key: 'Escape' });
+      expect(toggle).toHaveFocus();
+      expect(panel).not.toBeVisible();
+      expect(input).toHaveValue('water');
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('respects locale and custom labels', () => {
+      render(
+        <SearchProvider
+          config={{}}
+          lang="fr-CA"
+          labels={{ searchPrefixExample: 'inond*' }}
+        >
+          <SearchForm value="" onChange={jest.fn()} />
+        </SearchProvider>
+      );
+      const toggle = screen.getByRole('button', {
+        name: 'Conseils de recherche',
+      });
+      fireEvent.click(toggle);
+      expect(screen.getByText('inondation OR sécheresse')).toBeVisible();
+      expect(screen.getByText('inond*')).toBeVisible();
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute('aria-expanded', 'false');
     });
   });
 

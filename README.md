@@ -32,7 +32,7 @@ You should see an “Organization” tag styled with the default UNDRR theme.
     <title>Mangrove example</title>
     <link
       rel="stylesheet"
-      href="https://assets.undrr.org/mangrove/2.5.0/css/style.css"
+      href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
     />
   </head>
   <body>
@@ -73,9 +73,9 @@ for Node.js and Yarn prerequisites, installation and running Storybook. See
 
 ## Releases
 
-- Release process: [`docs/RELEASES.md`](docs/RELEASES.md)
-- Upgrading from 1.x: [v2.0 release notes](https://mangrove.undrr.org/?path=/docs/getting-started-release-notes-v2-0--docs) (source: [`docs/RELEASE-2.0.md`](docs/RELEASE-2.0.md))
-- Changelog: [`CHANGELOG.md`](CHANGELOG.md). GitHub Releases are published on `unisdr/undrr-mangrove`, which is readable only when signed in as a member while the `unisdr` organization is flagged; the public fork has no releases
+- [What’s new in Mangrove](https://mangrove.undrr.org/?path=/docs/getting-started-release-notes-what-s-new--docs) and the [full changelog](https://mangrove.undrr.org/?path=/docs/contributing-changelog--docs)
+- [Upgrading from 1.x to 2.x](https://mangrove.undrr.org/?path=/docs/getting-started-release-notes-v2-0--docs)
+- [Release process for maintainers](https://mangrove.undrr.org/?path=/docs/contributing-release-process--docs)
 
 ## AI and MCP integration
 

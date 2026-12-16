@@ -73,6 +73,70 @@ describe('Drawer', () => {
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
 
+  it('lets a popup consume Escape before closing and restoring focus', () => {
+    function Filters() {
+      const [open, setOpen] = React.useState(false);
+      const [expanded, setExpanded] = React.useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Filters
+          </button>
+          <Drawer isOpen={open} onClose={() => setOpen(false)} title="Filters">
+            <input
+              role="combobox"
+              aria-label="Hazard"
+              aria-expanded={expanded}
+              aria-controls="hazards"
+              onKeyDown={event => {
+                if (event.key === 'Escape' && expanded) {
+                  event.preventDefault();
+                  setExpanded(false);
+                }
+              }}
+            />
+            <ul id="hazards" role="listbox" hidden={!expanded}>
+              <li role="option" aria-selected="false">
+                Flood
+              </li>
+            </ul>
+          </Drawer>
+        </>
+      );
+    }
+
+    render(<Filters />);
+    const trigger = screen.getByRole('button', { name: 'Filters' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const input = screen.getByRole('combobox');
+    input.focus();
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).toHaveFocus();
+    expect(screen.getByRole('dialog')).toBeVisible();
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('dismisses on unhandled Escape even with an unrelated expanded control', () => {
+    const onClose = jest.fn();
+    render(
+      <Drawer isOpen title="Filters" onClose={onClose}>
+        <button type="button" aria-haspopup="menu" aria-expanded="true">
+          Actions
+        </button>
+      </Drawer>
+    );
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    fireEvent.keyDown(close, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('renders floating panel variant with dialog role', () => {
     const { container } = render(
       <Drawer

@@ -79,7 +79,7 @@ export const DOMAINS = [
   {
     id: 'ariseglobalnetwork_org',
     name: 'ARISE',
-    url: 'https://arise.undrr.org',
+    url: 'https://www.ariseglobalnetwork.org',
   },
 ];
 
@@ -639,6 +639,7 @@ export const DEFAULT_CONFIG = {
   // Default filter state
   defaultFilters: [{ key: '_language', value: 'en' }],
   visibleFilters: null,
+  directMatchFields: null,
 
   // Type restrictions
   allowedTypes: null,
@@ -819,6 +820,24 @@ export function isTaxonomyTermResult(source) {
 export function isFilterVisible(key, visibleFilters) {
   if (!visibleFilters) return true;
   return visibleFilters[key] !== false;
+}
+
+/** Only configured, visible taxonomy facets may switch to a direct index field. */
+export function directMatchField(config, key) {
+  const name = config.directMatchFields?.[key];
+  if (
+    typeof name !== 'string' ||
+    !/^[a-z][a-z0-9_]*$/.test(name) ||
+    (!config.sharedControls?.id && resolveFacetsLayout(config) === false) ||
+    !isFilterVisible(key, config.visibleFilters)
+  )
+    return null;
+  const fields = config.facetFields || FACET_FIELDS;
+  return fields.some(
+    field => field.key === key && field.labelSource === 'taxonomy'
+  ) && !fields.some(field => field.key === name)
+    ? name
+    : null;
 }
 
 /**
