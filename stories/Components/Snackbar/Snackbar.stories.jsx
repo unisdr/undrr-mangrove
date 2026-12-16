@@ -1,3 +1,4 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withLanguage } from '../../../.storybook/withLanguage';
 import { ShowOffSnackbar, SnackbarPreview } from './Snackbar.jsx';
 
@@ -5,6 +6,30 @@ export default {
   title: 'Components/Notice/Snackbar',
   component: ShowOffSnackbar,
   decorators: [withLanguage],
+  play: async ({ canvasElement, args }) => {
+    // Exercise native inert and focus in Chromium without opening live demos.
+    if (import.meta.env.MODE !== 'test') return;
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Show/hide' });
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    const close = await canvas.findByRole('button', {
+      name: 'Close notification',
+    });
+    await expect(args.openedMiliseconds ? trigger : close).toHaveFocus();
+    // Let one timed example expire naturally. Exercise Escape on the others.
+    if (args.openedMiliseconds && args.severity === 'info') {
+      await waitFor(() => expect(close).not.toBeInTheDocument(), {
+        timeout: args.openedMiliseconds + 2000,
+      });
+    } else {
+      await userEvent.keyboard('{Escape}');
+      await expect(
+        canvas.queryByRole('button', { name: 'Close notification' })
+      ).toBeNull();
+    }
+    await expect(trigger).toHaveFocus();
+  },
   parameters: {
     docs: {
       description: {
