@@ -7,6 +7,8 @@ import * as QuoteHighlightStories from './QuoteHighlight.stories';
 
 # Quote highlight
 
+> **Draft contract:** examples on this branch use the unmerged [schema phase-two proposal](?path=/docs/design-decisions-schema-phase-2-proposal--docs). Published 2.3.0 bundles retain their released prop names.
+
 The `QuoteHighlight` component is used to display important quotes with attribution and optional images.
 
 ## Features
@@ -29,8 +31,7 @@ import QuoteHighlight from '@undrr/undrr-mangrove/components/QuoteHighlight.js';
   quote="One doesn't have to look hard to find examples of how disasters are becoming worse."
   attribution="Mami Mizutori"
   attributionTitle="Special Representative of the UN Secretary-General for Disaster Risk Reduction"
-  imageSrc="/assets/author.png"
-  imageAlt="Mami Mizutori portrait"
+  image={{ src: '/assets/author.png', alt: 'Mami Mizutori portrait' }}
   variant="line"
   backgroundColor="light"
   alignment="full"
@@ -213,9 +214,9 @@ The component supports RTL layouts automatically: left/right alignments mirror, 
 
 ### Image alt text
 
-- The `imageAlt` prop controls the `alt` attribute on both the portrait image (line variant) and the side image (image variant)
-- When `imageAlt` is not provided, the component generates a fallback: `"{attribution} image"`, or `"Quote image"` if no attribution is set
-- Always provide a meaningful `imageAlt` value rather than relying on the fallback, especially when the image conveys information beyond decoration
+- The `image.alt` prop controls the `alt` attribute on both the portrait image (line variant) and the side image (image variant)
+- When `image.alt` is not provided, the component generates a fallback: `"{attribution} image"`, or `"Quote image"` if no attribution is set
+- Always provide a meaningful `image.alt` value rather than relying on the fallback, especially when the image conveys information beyond decoration
 
 ### Known limitations
 
@@ -269,6 +270,8 @@ createHydrator({
 See the [hydration guide](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/HYDRATION.md) for the full API and integration details.
 
 ## Changelog
+
+- **Unreleased, draft schema proposal:** Adopt the schema-aligned input documented in [the migration proposal](?path=/docs/design-decisions-schema-phase-2-proposal--docs), preserving current rendering, accessibility and language handling.
 
 - **1.4.2**, 2026-12-14 ([web-backlog#3379](https://gitlab.com/undrr/web-backlog/-/issues/3379)): Highlighted quotes remove host blockquote stripes.
 

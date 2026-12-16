@@ -26,8 +26,7 @@ const EMPTY_BUTTONS = [];
  * @param {'strong'|'soft'} [props.tone='strong']   Strong colour surface or pale accent surface with dark text
  * @param {string} [props.backgroundColor]          Custom CSS background colour (overrides variant)
  * @param {string} [props.padding]                  Custom CSS padding (overrides theme token)
- * @param {string} [props.image]                    Optional image URL displayed alongside the text content
- * @param {string} [props.imageAlt='']              Alt text for the image
+ * @param {{src: string, alt?: string}} [props.image] Optional image with alternative text.
  * @param {boolean} [props.centered=true]           Centre-align content (auto-disabled when image is set)
  * @param {'stacked'|'inline'} [props.layout='stacked'] Content and action arrangement
  * @param {string} [props.className]                Additional CSS classes
@@ -45,13 +44,12 @@ export function TextCta({
   backgroundColor,
   padding,
   image,
-  imageAlt = '',
   centered = true,
   layout = 'stacked',
   className,
   children,
 }) {
-  const hasImage = !!image;
+  const hasImage = !!image?.src;
   const inlineActions = layout === 'inline' && children == null;
   const headlineId = useId();
   const HeadingTag = `h${headlineLevel}`;
@@ -125,7 +123,7 @@ export function TextCta({
 
         {hasImage && (
           <div className="mg-cta__image">
-            <img src={image} alt={imageAlt} />
+            <img src={image?.src} alt={image?.alt ?? ''} />
           </div>
         )}
       </div>
@@ -173,10 +171,8 @@ TextCta.propTypes = {
   backgroundColor: PropTypes.string,
   /** Custom CSS padding (overrides theme token) */
   padding: PropTypes.string,
-  /** Image URL displayed alongside text (triggers side-by-side layout) */
-  image: PropTypes.string,
-  /** Alt text for the image */
-  imageAlt: PropTypes.string,
+  /** Schema-aligned image displayed alongside text (triggers side-by-side layout). */
+  image: PropTypes.shape({ src: PropTypes.string, alt: PropTypes.string }),
   /** Center-align content (auto-disabled when image is set) */
   centered: PropTypes.bool,
   /** Content and action arrangement */

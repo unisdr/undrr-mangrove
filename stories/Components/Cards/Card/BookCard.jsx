@@ -1,7 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { CardTitle, resolveCardLink } from './cardParts';
-
 const cls = (...classes) =>
   classes.filter(Boolean).length > 0 ? classes.filter(Boolean).join(' ') : null;
 
@@ -12,26 +11,24 @@ const cls = (...classes) =>
  * @property {string} [link] Publication link.
  * @property {string} [target] Target for the link.
  * @property {string} [rel] Relationship for the link.
- * @property {string} [imgback] Cover image URL.
- * @property {string} [imgalt] Alternative text for the cover.
+ * @property {{src: string, alt?: string}} [image] Image and alternative text.
  */
 
 /**
  * A cover and title for a publication.
  *
  * @param {Object} props
- * @param {BookCardItem[]} props.data Card data.
+ * @param {BookCardItem[]} props.items Card data.
  * @param {'primary'|'secondary'|'tertiary'|'quaternary'} [props.variant='primary'] Visual variant.
  * @param {string} [props.className] Additional CSS classes.
  */
-export function BookCard({ data, variant = 'primary', className }) {
+export function BookCard({ items, variant = 'primary', className }) {
   const variantClass =
     variant && variant !== 'primary' ? `mg-card--${variant}` : null;
   return (
     <>
-      {data.map((item, index) => {
+      {items.map((item, index) => {
         const link = resolveCardLink(item.link);
-
         return (
           <article
             key={index}
@@ -44,11 +41,11 @@ export function BookCard({ data, variant = 'primary', className }) {
               className
             )}
           >
-            {item.imgback && (
+            {item.image?.src && (
               <div className="mg-card__visual">
                 <img
-                  src={item.imgback}
-                  alt={item.imgalt}
+                  src={item.image?.src}
+                  alt={item.image?.alt}
                   className="mg-card__image"
                 />
               </div>
@@ -68,9 +65,8 @@ export function BookCard({ data, variant = 'primary', className }) {
     </>
   );
 }
-
 BookCard.propTypes = {
-  data: PropTypes.array.isRequired,
+  items: PropTypes.array.isRequired,
   variant: PropTypes.oneOf(['primary', 'secondary', 'tertiary', 'quaternary']),
   className: PropTypes.string,
 };
