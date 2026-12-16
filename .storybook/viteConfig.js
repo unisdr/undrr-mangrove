@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import publishedPaths from '../scripts/published-paths.cjs';
 import { latestRelease } from './latestRelease.js';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,9 @@ export async function configureVite(config) {
     }),
     // Keep the full changelog out of the landing page bundle.
     define: {
+      'globalThis.MANGROVE_COMPONENT_ENTRIES': JSON.stringify(
+        publishedPaths.componentEntryNames()
+      ),
       'import.meta.env.MANGROVE_RELEASE': JSON.stringify(
         latestRelease(
           readFileSync(path.join(directory, '../CHANGELOG.md'), 'utf8')

@@ -11,6 +11,8 @@
  * the first time an opted-in story's code is needed.
  */
 
+import { packageImports } from './docsImports';
+
 const loadRenderer = () =>
   import(/* webpackChunkName: "docs-source-render" */ './docsSourceRender');
 
@@ -70,7 +72,7 @@ export const createSourceTransform = ({
       !wantsHtml(storyContext) ||
       typeof storyContext.originalStoryFn !== 'function'
     ) {
-      return code;
+      return packageImports(code);
     }
 
     const render = () =>
@@ -92,7 +94,7 @@ export const createSourceTransform = ({
     // result for the same story, globals and args.
     const key = cacheKey(storyContext);
     if (key === undefined) {
-      return render().then(html => html || code);
+      return render().then(html => html || packageImports(code));
     }
 
     let result = cache.get(key);
@@ -105,7 +107,7 @@ export const createSourceTransform = ({
     while (cache.size > cacheSize) {
       cache.delete(cache.keys().next().value);
     }
-    return result.then(html => html || code);
+    return result.then(html => html || packageImports(code));
   };
 };
 
