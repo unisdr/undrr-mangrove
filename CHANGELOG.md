@@ -4,6 +4,8 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+- **Component catalogue.** ErrorPage, Image with credit and caption, Link and the TypeScript example now expose typed props, including props without defaults. The Snackbar entry keeps its existing URL and documents the component’s required `opened`, `message` and `onClose` props instead of the demo wrapper. ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511))
+
 - **Stacked tabs and FAQs.** Browser search and text fragment links can now reveal collapsed answers in supporting browsers. If your site uses `[hidden] { display: none !important }`, scope the rule to `[hidden]:not([hidden="until-found" i])` so the browser can search these panels. ([#1509](https://github.com/unisdr/undrr-mangrove/issues/1509))
 - **Snackbar.** Opening a persistent notification now moves keyboard focus to Close. Dismissing it restores focus to the trigger if focus is still inside the notification. Timed notifications leave focus in place. ([#1588](https://github.com/unisdr/undrr-mangrove/pull/1588))
 
