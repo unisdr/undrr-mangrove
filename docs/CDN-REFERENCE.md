@@ -33,10 +33,12 @@ Base URL: `https://assets.undrr.org/mangrove/{version}/`
 The DELTA Resilience theme never had a legacy variant. See the [v1.4 release notes](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/RELEASE-1.4.md#migration-root-font-size-change) for what they did and the [v2.0 release notes](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/RELEASE-2.0.md) for the migration off them.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.7.0/css/style.css" />
 ```
 
-### Standalone brand tokens (unreleased)
+### Standalone brand tokens
+
+Available from 2.7.0.
 
 For an application with its own styles, load one file from the package or the versioned CDN directory. Choose `css/tokens/mangrove.css` (UNDRR), `css/tokens/preventionweb.css`, `css/tokens/mcr.css`, `css/tokens/irp.css` or `css/tokens/delta.css`. Each file sets custom properties on the document root at zero specificity. It includes the brand palette, sizing, tab and control tokens, and text and UI font stacks. The host supplies fonts and component styles. Pages using a full theme already have these roles.
 
@@ -57,7 +59,9 @@ For an application with its own styles, load one file from the package or the ve
 
 All ten `--mg-control-*` properties are complete colours. Use `text` for values and `secondary-text` for readable hints and placeholders. Use `accent` for interactive details, `surface` and `border` for resting fields, `surface-focus` and `border-focus` for focused fields, `option-hover` and `option-selected` for option backgrounds, and `error` for errors. Keep a visible focus indicator and an error message. Override a role directly on a local wrapper, for example `.search { --mg-control-border: currentColor; }`. Full themes recalculate the roles at each theme boundary.
 
-### Optional ComboBox styles (unreleased)
+### Optional ComboBox styles
+
+Available from 2.7.0.
 
 `css/combo-box.css` styles the Mangrove `ComboBox` only. Load it with a normal
 Mangrove theme stylesheet, or with one `css/tokens/{brand}.css` file in a
@@ -90,7 +94,7 @@ That table is the complete list. **There is no `/js/main.js` and no combined bun
 
 ```html
 <script type="module">
-  import { mgTabs } from 'https://assets.undrr.org/mangrove/2.6.1/js/tabs.js';
+  import { mgTabs } from 'https://assets.undrr.org/mangrove/2.7.0/js/tabs.js';
   mgTabs();
 </script>
 ```
@@ -143,7 +147,7 @@ React 19 removed UMD builds. Use import maps with esm.sh:
   import { createRoot } from 'react-dom/client';
 
   const MegaMenuModule = await import(
-    'https://assets.undrr.org/mangrove/2.6.1/components/MegaMenu.js'
+    'https://assets.undrr.org/mangrove/2.7.0/components/MegaMenu.js'
   );
 
   let MegaMenu = MegaMenuModule?.default ?? MegaMenuModule;
@@ -153,7 +157,7 @@ React 19 removed UMD builds. Use import maps with esm.sh:
 </script>
 ```
 
-Bundled components export `fromElement`; pair with `/components/hydrate.js` to avoid manual `createRoot` lifecycle code. See [Hydration guide](https://mangrove.undrr.org/?path=/docs/getting-started-integration-hydration-guide--docs).
+For components that export `fromElement`, use `/components/hydrate.js` to manage the React root. ComboBox accepts React props directly and has no `fromElement` export. See [Hydration guide](https://mangrove.undrr.org/?path=/docs/getting-started-integration-hydration-guide--docs).
 
 ### Documentation
 
@@ -219,7 +223,7 @@ Base URL: `https://assets.undrr.org/logos/`
 Pin exact versions:
 
 ```
-https://assets.undrr.org/mangrove/2.6.1/css/style.css
+https://assets.undrr.org/mangrove/2.7.0/css/style.css
 ```
 
 ### Latest (testing only)

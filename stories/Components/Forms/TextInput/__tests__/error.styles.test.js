@@ -14,19 +14,23 @@ beforeAll(() => {
     silenceDeprecations: ['import'],
     logger: sass.Logger.silent,
   });
-  root = postcss.parse(css);
+  // The searchable field ships separately from the native controls.
+  const comboBox = sass.compile(path.join(SCSS_DIR, 'combo-box.scss')).css;
+  root = postcss.parse(css + comboBox);
 });
 
 const FORCED = /forced-colors:\s*active/;
 
 // Every Forms control whose error state is a red edge. The switch has its own
 // rules and its own guard in Checkbox/__tests__/switch.styles.test.js.
+const COMBOBOX = '.mg-combobox[data-invalid] .mg-combobox__input';
 const INVALID = [
   '.mg-form-input--error',
   '.mg-form-textarea--error',
   '.mg-form-select--error',
   '.mg-form-check__input--error',
   '.mg-form-group--error',
+  COMBOBOX,
 ];
 
 const CHECKBOX = '.mg-form-check__input--checkbox';
@@ -52,12 +56,22 @@ const declared = (selector, { forced }) => {
   return found;
 };
 
+test('the ComboBox required cue has an empty text alternative', () => {
+  const marker = declared('.mg-combobox__label--required::after', {
+    forced: false,
+  });
+  expect(marker.content).toMatch(/^" \*"\s*\/\s*""$/);
+});
+
 describe('error state in forced colours', () => {
   // Outside forced colours the error is a red edge and nothing else, which
   // forcing repaints as CanvasText, the colour of a valid edge.
   test.each(INVALID)('%s is a red edge outside forced colours', selector => {
     expect(declared(selector, { forced: false })).toEqual({
-      'border-color': 'rgb(var(--mg-color-red-900))',
+      'border-color':
+        selector === COMBOBOX
+          ? 'var(--mg-control-error)'
+          : 'rgb(var(--mg-color-red-900))',
     });
   });
 
