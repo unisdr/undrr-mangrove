@@ -130,6 +130,33 @@ describe('custom properties read by Mangrove are defined', () => {
     expect(undefinedRefs(readIn(css), definedIn(css))).toEqual([]);
   });
 
+  test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
+    '%s standalone tokens resolve without a full stylesheet',
+    brand => {
+      const css = withoutComments(
+        sass.compile(path.join(SCSS_DIR, `tokens/${brand}.scss`)).css
+      );
+      const root = css.match(/:where\(:root\)\s*\{([^}]*)\}/)[1];
+      const names = definedIn(root);
+      expect([...readIn(css)].filter(name => !names.has(name))).toEqual([]);
+      expect(css).not.toMatch(/@font-face|^\s*[a-z][a-z-]*:\s+/m);
+      expect(root).toContain(
+        '--mg-control-secondary-text: rgb(var(--mg-color-neutral-600))'
+      );
+      const theme = brand === 'mangrove' ? ':root' : `.mg-theme-${brand}`;
+      const block = compiled['style-all']
+        .split(`${theme} {`)
+        .slice(1)
+        .map(part => part.split('}')[0])
+        .join('\n');
+      const controls = [...names].filter(name =>
+        name.startsWith('--mg-control-')
+      );
+      expect(controls).toHaveLength(10);
+      for (const control of controls) expect(block).toContain(`${control}:`);
+    }
+  );
+
   test('stories JS, JSX and CSS read no undefined --mg-* property', () => {
     const allDefined = new Set(
       Object.values(compiled).flatMap(css => [...definedIn(css)])

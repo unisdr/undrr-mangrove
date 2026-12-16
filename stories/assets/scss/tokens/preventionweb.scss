@@ -1,0 +1,6 @@
+@use "standalone" as *;
+@use "../generated/tokens-preventionweb" as *;
+
+@include standalone {
+  @include mg-tokens-preventionweb;
+}
