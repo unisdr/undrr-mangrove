@@ -98,6 +98,8 @@
   }
 
   &__quote {
+    // Host typography may add a stripe to every blockquote.
+    border-inline: none;
     margin: 0;
     position: relative;
     padding: 0 0 0 var(--mg-spacing-400);

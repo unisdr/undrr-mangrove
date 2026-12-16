@@ -18,6 +18,35 @@
   color: rgb(var(--mg-color-hero-title));
 }
 
+.mg-intro__release {
+  border-block-end: 1px solid rgb(var(--mg-color-neutral-400));
+  padding-block: var(--mg-spacing-200);
+}
+
+.mg-intro__release h2 {
+  border: none;
+  font-size: 1.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.mg-intro__release p {
+  margin: var(--mg-spacing-75) 0;
+  max-width: 70ch;
+}
+
+.mg-intro__release-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mg-spacing-75) var(--mg-spacing-150);
+}
+
+.mg-intro .mg-intro__release a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .mg-intro__statement {
   padding-block: clamp(var(--mg-spacing-300), 8vw, var(--mg-spacing-600));
 }
