@@ -1,0 +1,36 @@
+// The host supplies fonts. Only set the text and UI roles needed for controls.
+// Keep the language boundaries at zero specificity like the root defaults.
+@use "sass:meta";
+@use "../config" as *;
+@use "../generated/tokens-mangrove" as *;
+@use "../tokens-tabs" as *;
+@use "../control-tokens" as *;
+
+@mixin latin {
+  --mg-font-family-text: #{mg-font-stack($mg-font-face-sans)};
+  --mg-font-family-ui: #{mg-font-stack($mg-font-face-sans-condensed)};
+}
+
+@mixin standalone {
+  :where(:root) {
+    @include mg-tokens-mangrove;
+
+    @if meta.content-exists() {
+      @content;
+    }
+
+    @include mg-tokens-tabs;
+    @include mg-control-tokens;
+    @include latin;
+  }
+
+  :where(:root:lang(ar)),
+  :where(:not(:lang(ar))) > :where([lang]:not([lang=""]):lang(ar)) {
+    --mg-font-family-text: #{mg-font-stack($mg-font-face-arabic-sans)};
+    --mg-font-family-ui: #{mg-font-stack($mg-font-face-arabic-sans)};
+  }
+
+  :where(:lang(ar)) > :where([lang]:not([lang=""], :lang(ar))) {
+    @include latin;
+  }
+}

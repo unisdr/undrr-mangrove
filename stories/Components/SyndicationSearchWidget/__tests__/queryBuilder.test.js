@@ -1139,3 +1139,49 @@ describe('buildTierFilter', () => {
     expect(buildTierFilter('score', ['foo', 'bar'], ranges)).toBeNull();
   });
 });
+
+describe('direct taxonomy fields', () => {
+  const state = {
+    query: '',
+    facets: { field_country_region: ['70', '94'] },
+    directFacets: { field_country_region: true },
+    facetOperators: {},
+    customFacets: {},
+  };
+  const direct = 'field_country_region_direct';
+  const config = { directMatchFields: { field_country_region: direct } };
+
+  it('keeps canonical aggregation keys and honours both multi-value operators', () => {
+    const any = buildQuery(state, config);
+    expect(any.post_filter).toEqual({ terms: { [direct]: ['70', '94'] } });
+    expect(any.aggs.field_country_region.terms.field).toBe(direct);
+    const all = buildQuery(
+      { ...state, facetOperators: { field_country_region: 'AND' } },
+      config
+    );
+    expect(all.post_filter).toEqual({
+      bool: {
+        must: [{ term: { [direct]: '70' } }, { term: { [direct]: '94' } }],
+      },
+    });
+  });
+
+  it.each([
+    null,
+    'field_hazard',
+    'field_country_region',
+    '*',
+    'invalid field',
+    ['name'],
+  ])('ignores invalid mappings (%j)', name => {
+    const query = buildQuery(state, {
+      directMatchFields: { field_country_region: name },
+    });
+    expect(query.post_filter).toEqual({
+      terms: { field_country_region: ['70', '94'] },
+    });
+    expect(query.aggs.field_country_region.terms.field).toBe(
+      'field_country_region'
+    );
+  });
+});

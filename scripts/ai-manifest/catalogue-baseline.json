@@ -12,6 +12,7 @@
     },
     "examples": [
       "Buttons",
+      "Group alignment",
       "Editorial CTA",
       "Long labels",
       "All variants",
@@ -171,6 +172,7 @@
       "Button only, no card link",
       "Mixed group (linked, button only, unlinked)",
       "Legacy Gutenberg markup (empty href)",
+      "Stacked in a column",
       "In separate columns (uneven content)",
       "Grid Of Cards",
       "Flex Row Of Cards",
@@ -382,6 +384,39 @@
       "Switch pending, interactive",
       "Row",
       "Row States"
+    ]
+  },
+  "components-forms-combobox": {
+    "props": {
+      "allowsCustomValue": "bool | optional | default=false | described",
+      "className": "string | optional | no default | described",
+      "defaultInputValue": "string | optional | no default | described",
+      "defaultSelectedKey": "string | number | optional | no default | described",
+      "disabled": "bool | optional | default=false | described",
+      "error": "bool | optional | no default | described",
+      "errorText": "string | optional | no default | described",
+      "helpText": "string | optional | no default | described",
+      "hideLabel": "bool | optional | default=false | described",
+      "id": "string | optional | no default | described",
+      "inputValue": "string | optional | no default | described",
+      "items": "{ id: string | number, label: string }[] | optional | default=[] | described",
+      "label": "string | required | no default | described",
+      "name": "string | optional | no default | described",
+      "onInputChange": "func | optional | no default | described",
+      "onSelectionChange": "func | optional | no default | described",
+      "openButtonLabel": "string | optional | no default | described",
+      "placeholder": "string | optional | no default | described",
+      "popoverContainer": "object | optional | no default | described",
+      "required": "bool | optional | default=false | described",
+      "selectedKey": "string | number | optional | no default | described"
+    },
+    "examples": [
+      "Default",
+      "Custom Value",
+      "Invalid",
+      "Disabled",
+      "In Drawer",
+      "Controlled"
     ]
   },
   "components-forms-form-action": {
@@ -1276,7 +1311,7 @@
   },
   "components-syndicated-search-display-modes": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1292,7 +1327,7 @@
   },
   "components-syndicated-search-downloads": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1312,7 +1347,7 @@
   },
   "components-syndicated-search-filters": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1325,12 +1360,13 @@
       "Upcoming Events",
       "Event Periods",
       "Event Periods Keyboard",
-      "Event Periods Keyboard Rtl"
+      "Event Periods Keyboard Rtl",
+      "Direct Term Matching"
     ]
   },
   "components-syndicated-search-integrations": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1344,7 +1380,7 @@
   },
   "components-syndicated-search-layouts": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1358,7 +1394,7 @@
   },
   "components-syndicated-search-toggles": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"
@@ -1370,7 +1406,7 @@
   },
   "components-syndicated-search": {
     "props": {
-      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: string[], allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
+      "config": "{ searchEndpoint: string, taxonomyEndpoint: string, resultsPerPage: number, debounceDelay: number, minSearchLength: number, enableHashSync: bool | 'auto', defaultQuery: string, defaultSort: 'relevance' | 'newest' | 'oldest' | 'eventDateAsc' | 'eventDateDesc', yearField: 'published_at' | 'event_start' | 'display_date', showSearchBox: bool, showResultsCount: bool, showSearchTimer: bool, facets: false | 'sidebar' | 'horizontal', showFacets: bool, showSort: bool, showExport: bool, exportDefaultCount: number, exportContactUrl: string, exportFields: string[], exportEndpoint: string, facetsTarget: string, searchTarget: string, showActiveFilters: bool, showSearchMetrics: bool, showPager: bool, defaultFilters: { key: string, value: string }[], visibleFilters: Record<string, bool>, directMatchFields: Record<string, string>, allowedTypes: string[], queryAppend: string, customFilters: array, customFacets: array, sharedControls: { id: string, visibleFilters: object, directMatchFields: Record<string, string>, allowedTypes: object, customFacets: array, defaultFilters: array, defaultQuery: string }, displayMode: 'list' | 'card' | 'card-book', gridColumns: number, visibleTeaserFields: object, sourceFields: string[], ssrResults: object, requireImage: bool, onResults: func, analyticsRegionPrefix: string } | required | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "object | optional | no default | described",
       "lang": "string | optional | no default | described"

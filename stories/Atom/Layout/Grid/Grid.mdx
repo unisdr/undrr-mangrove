@@ -38,13 +38,27 @@ Use the grid to create a layout of your choice based on the design you want to a
 <div class="mg-grid mg-grid__col-3"></div>
 ```
 
+#### Custom column widths
+
+Set `--mg-grid-template` in the inline style of a grid with `mg-grid--template` to specify the
+tracks from tablet width upwards. Add `mg-grid--unstacked` only if the
+tracks should stay side by side on small screens. If a host removes the inline style, the numbered grid class keeps its standard responsive layout.
+
+```html
+<div
+  class="mg-grid mg-grid__col-2 mg-grid--template"
+  style="--mg-grid-template: minmax(0, 2fr) minmax(0, 1fr)"
+>
+  <div>Main content</div>
+  <div>Related information</div>
+</div>
+```
+
 #### HTML for the asymmetric ARTICLE VARIANT:
 
-Every variant above splits its space into equal fractions. `mg-grid--article`
-is a different shape — a flexible column plus a fixed-width rail — for a page
-layout like a reading column with a sidebar, not a card grid. It is what
-powers `mg-reading--with-contents` (see the [Reading column](?path=/docs/components-reading-column--docs)
-doc); reach for it directly if you need the same shape outside that pattern.
+Use `mg-grid--article` for a flexible reading column with a fixed-width sidebar.
+The [Reading column](?path=/docs/components-reading-column--docs) component
+uses this layout for `mg-reading--with-contents`.
 
 ```html
 <div class="mg-grid mg-grid--article">
@@ -70,7 +84,7 @@ theme stylesheet, so a page that already loads one has them:
 ```html
 <link
   rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.1/css/style.css"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
 />
 ```
 
@@ -80,6 +94,8 @@ carries the same prerequisites as any other per-component partial — see
 [Sass integration](?path=/docs/getting-started-integration-sass-integration--docs).
 
 ## Changelog
+
+- **1.6**, 2026-12-14 ([web-backlog#3379](https://gitlab.com/undrr/web-backlog/-/issues/3379)): Custom column widths travel with the grid and stack on small screens by default.
 
 - **1.5**, 2026-11-20 ([#1510](https://github.com/unisdr/undrr-mangrove/issues/1510)): Documented that `.mg-grid--article` belongs at page width only, because its breakpoint follows the viewport rather than the grid's own width. Documentation only; the component is unchanged.
 - **1.4**, 2026-11-20 ([#1504](https://github.com/unisdr/undrr-mangrove/issues/1504)): Aligned `.mg-grid--article`'s two-column breakpoint (`$mg-grid-article-breakpoint`) with the container's tablet width (`$mg-breakpoint-tablet`, 900px) instead of 48rem (768px), preventing the main reading column from squeezing to ~160px between 768px and 899px. A grid outside `mg-container` now also stacks in that range; responding to the grid's own width would need a container query.

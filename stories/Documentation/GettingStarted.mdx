@@ -14,6 +14,8 @@ import TableOfContents from '../Components/TableOfContents/TableOfContents';
 
 # Getting started with Mangrove
 
+Already using Mangrove? [See what’s new in the latest release](?path=/docs/getting-started-release-notes-what-s-new--docs) or [compare versions in the changelog](?path=/docs/contributing-changelog--docs).
+
 <TableOfContents
   tocData={[
     { id: 'what-is-mangrove', text: 'What is Mangrove?' },
@@ -47,7 +49,7 @@ Load a theme stylesheet and copy the complete markup from the component docs. CS
 ```html
 <link
   rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.1/css/style.css"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
 />
 <span class="mg-tag">Organization</span>
 ```
@@ -59,6 +61,10 @@ For a complete page you can save and open, start with the
 - <LinkTo kind="getting-started-integration-vanilla-html-and-css" story="docs">
     Vanilla HTML/CSS guide
   </LinkTo>
+
+### Standalone brand tokens
+
+If your application supplies its own components and fonts, use one of the five [brand stylesheets](?path=/docs/getting-started-integration-cdn-reference--docs#standalone-brand-tokens). These provide CSS custom properties without component styles or JavaScript.
 
 ### Sass integration
 
@@ -108,6 +114,9 @@ For deeper context, see the <LinkTo kind="contributing-architecture" story="docs
 
 ## Further reading
 
+- [Choose a language for built-in interface labels](?path=/docs/contributing-ui-translations--docs)
+- [Configure syndicated search](?path=/docs/components-syndicated-search--docs) with [filters](?path=/docs/components-syndicated-search-filters--docs) and [downloads](?path=/docs/components-syndicated-search-downloads--docs)
+
 {/* prettier-ignore */}
 - <LinkTo kind="getting-started-best-practices" story="docs">Best practices</LinkTo>: accessibility, performance and architecture
 - <LinkTo kind="platform-services-analytics-enhancements" story="docs">Analytics enhancements</LinkTo>: shared GA4 configuration
@@ -120,8 +129,14 @@ For deeper context, see the <LinkTo kind="contributing-architecture" story="docs
 - Browse components in the sidebar for documentation
 - [Report bugs on GitHub](https://github.com/PreventionWeb/undrr-mangrove/issues)
 - Contact the UNDRR development team with questions
-- Read the <LinkTo kind="getting-started-release-notes-v2-0" story="docs">v2.0 release notes</LinkTo>, and the <LinkTo kind="contributing-changelog" story="docs">changelog</LinkTo> for updates
+- Moving from 1.x? Read the [2.0 migration guide](?path=/docs/getting-started-release-notes-v2-0--docs)
 
 ---
 
-Last updated: 10 November 2026 · <a href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/stories/Documentation/GettingStarted.mdx" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+<a
+  href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/stories/Documentation/GettingStarted.mdx"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  View source on GitHub
+</a>

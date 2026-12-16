@@ -302,6 +302,12 @@ padding: var(--mg-spacing-150);       // same thing, via the token
 padding: 1.5rem;
 ```
 
+## React Aria inside Mangrove
+
+Use native Select for fixed choices and ComboBox for searchable choices. Mangrove owns the props, classes and theme tokens. React Aria supplies the ComboBox interaction and is an optional peer for applications that import it. Server-rendered forms and vanilla JavaScript controls can continue to use their existing styles and scripts.
+
+The [assembled-package example](https://github.com/PreventionWeb/undrr-mangrove/tree/main/examples/react-aria-consumer) shows how a React island keeps suggestions inside a themed Drawer. Test the portal, focus restoration and CSS order in the consuming application.
+
 ## Related documentation
 
 - [Component guide](COMPONENT-GUIDE.md) — step-by-step tutorial for building a component
