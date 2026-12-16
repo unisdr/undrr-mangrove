@@ -157,6 +157,19 @@ describe('custom properties read by Mangrove are defined', () => {
     }
   );
 
+  test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
+    'scoped ComboBox CSS resolves with %s tokens alone',
+    brand => {
+      const field = sass.compile(path.join(SCSS_DIR, 'combo-box.scss')).css;
+      const tokens = sass.compile(
+        path.join(SCSS_DIR, `tokens/${brand}.scss`)
+      ).css;
+      expect(undefinedRefs(readIn(field), definedIn(tokens + field))).toEqual(
+        []
+      );
+    }
+  );
+
   test('stories JS, JSX and CSS read no undefined --mg-* property', () => {
     const allDefined = new Set(
       Object.values(compiled).flatMap(css => [...definedIn(css)])

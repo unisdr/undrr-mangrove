@@ -54,6 +54,8 @@
 // ---------------------------------------------------------------------------
 
 export const REQUIRES_REACT = {
+  'components-forms-combobox':
+    'React-only searchable ComboBox. Import components/ComboBox.js and css/combo-box.css; needs a Mangrove theme or standalone brand tokens, plus react-aria-components. No Drupal hydration.',
   'patterns-publication-record':
     'Story-only React composition, not a published renderer/import. Its included PageHeader/MegaMenu shell retains React/hydration requirements; the record content and native resource links can be emitted as static HTML without JavaScript. Consumers supply an approved host shell.',
   'design-decisions-language-boundaries':
@@ -1713,6 +1715,23 @@ npm run build</code></pre>
   'components-forms-select': {
     description:
       'Dropdown select field with label, placeholder, help text, and error state.',
+  },
+  'components-forms-combobox': {
+    summary:
+      'React-only searchable choice control using React Aria behaviour and Mangrove 2 tokens.',
+    description:
+      'React-only searchable choice control. Uses React Aria for interaction, Mangrove classes and framework-neutral --mg-control-* roles for styling. Import the optional JS and CSS; use Select for a simple fixed choice list.',
+    cssClasses: [
+      'mg-combobox',
+      'mg-combobox__label',
+      'mg-combobox__control',
+      'mg-combobox__input',
+      'mg-combobox__trigger',
+      'mg-combobox__popover',
+      'mg-combobox__listbox',
+      'mg-combobox__option',
+      'mg-combobox__error',
+    ],
   },
   'components-forms-checkbox': {
     summary:
