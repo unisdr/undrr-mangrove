@@ -9,6 +9,7 @@ const themes = [
   ['IRP Theme', 'rgb(15, 120, 191)'],
   ['MCR2030 Theme', 'rgb(89, 26, 97)'],
   ['DELTA Resilience Theme', 'rgb(0, 79, 145)'],
+  ['ARISE Theme', 'rgb(146, 29, 44)'],
 ];
 const browser = await chromium.launch({ headless: true });
 const deadline = setTimeout(() => {
@@ -72,7 +73,9 @@ try {
       .getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname)
       .filter(name =>
-        /\/style(?:-(?:preventionweb|irp|mcr|delta))?-[\w-]+\.js$/.test(name)
+        /\/style(?:-(?:preventionweb|irp|mcr|delta|arise))?-[\w-]+\.js$/.test(
+          name
+        )
       )
   );
   assert.equal(
@@ -154,7 +157,7 @@ try {
     await failing.close();
   }
   console.log(
-    'Theme gate passed: lazy first load, five themes, rapid selection, failed chunk recovery and docs-only toolbar updates.'
+    'Theme gate passed: lazy first load, six themes, rapid selection, failed chunk recovery and docs-only toolbar updates.'
   );
 } finally {
   clearTimeout(deadline);

@@ -131,6 +131,12 @@ export const themes = {
       variants: [{ label: 'Logo (SVG)', url: `${CDN}/irp/irp-logo.svg` }],
     },
   },
+  'ARISE Theme': {
+    id: 'arise',
+    name: 'ARISE',
+    url: 'ariseglobalnetwork.org',
+    tagline: 'Private Sector Alliance for Disaster Resilient Societies',
+  },
   'DELTA Resilience Theme': {
     id: 'delta',
     name: 'DELTA Resilience',
