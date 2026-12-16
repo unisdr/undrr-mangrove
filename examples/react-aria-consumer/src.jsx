@@ -107,7 +107,7 @@ function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <main
+      <div
         className={[
           'consumer-shell',
           theme !== 'mangrove' && `mg-theme-${theme}`,
@@ -192,7 +192,7 @@ function App() {
             </form>
           </div>
         </Drawer>
-      </main>
+      </div>
     </I18nProvider>
   );
 }

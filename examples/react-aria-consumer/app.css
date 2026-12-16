@@ -46,7 +46,7 @@
   }
 }
 
-/* The host page's unlayered layout wins over Mangrove's base main rule. */
+/* The unlayered host controls the layout inside its existing main landmark. */
 .consumer-shell {
   display: grid;
   text-wrap: pretty;
