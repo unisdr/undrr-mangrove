@@ -1,6 +1,7 @@
 /** Verify rendered docs, generated snippets and copied HTML in production. */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { assemble } from './assemble-npm-package.mjs';
 
 const base = process.env.HTML_STORYBOOK_URL || 'http://127.0.0.1:6099';
 const url = new URL(`${base.replace(/\/$/, '')}/`);
@@ -69,6 +70,46 @@ async function checkDocs(page) {
       copied.includes('variant="positive"')
     );
   });
+  await page.goto(docsUrl('components-forms-combobox--docs'));
+  // Wait for server docgen to replace the initial CSF source before copying.
+  await page.getByRole('switch', { name: 'Show code' }).last().click();
+  await page
+    .locator('pre')
+    .filter({ hasText: 'const InDrawer =' })
+    .last()
+    .waitFor();
+  await page
+    .getByRole('button', { name: 'Copy code', exact: true })
+    .last()
+    .click();
+  await page.waitForFunction(async () =>
+    (await navigator.clipboard.readText()).includes('<Drawer')
+  );
+  const drawer = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(drawer, /import \{ useState \} from 'react'/);
+  const quickStart = await page
+    .locator('pre')
+    .filter({ hasText: 'function HazardField' })
+    .last()
+    .innerText();
+
+  // Resolve the copied imports against the same package layout npm publishes.
+  const pkg = assemble({ outDir: '.cache/storybook-package' });
+  for (const [component, example] of [
+    ['ComboBox', quickStart],
+    ['ComboBox', drawer],
+    ['Drawer', drawer],
+  ]) {
+    assert.doesNotMatch(example, /from ['"]@undrr\/undrr-mangrove['"]/);
+    const file = `components/${component}.js`;
+    assert.ok(
+      example.includes(
+        `import { ${component} } from '@undrr/undrr-mangrove/${file}'`
+      )
+    );
+    const bundle = await import(`${pkg}/${file}`);
+    assert.ok(bundle[component], `Missing ${component} export in ${file}`);
+  }
   assert.deepEqual(errors, [], 'Rendered docs must not raise uncaught errors');
 }
 
