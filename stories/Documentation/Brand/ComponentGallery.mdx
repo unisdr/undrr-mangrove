@@ -85,7 +85,7 @@ Use <LinkTo kind="components-navigation-pager" story="docs">Pager</LinkTo> for r
 
 ## In-page navigation
 
-Mangrove has three components that help readers navigate within or across pages. Each has a distinct job.
+Mangrove has several components that help readers navigate within or across pages. Each has a distinct job.
 
 | Component | Use when |
 | --- | --- |
@@ -93,6 +93,8 @@ Mangrove has three components that help readers navigate within or across pages.
 | <LinkTo kind="components-navigation-breadcrumbs" story="docs">Breadcrumbs</LinkTo> | The reader is more than one level deep in a hierarchy and needs to climb back. |
 | <LinkTo kind="components-navigation-on-this-page-nav" story="docs">On-this-page nav</LinkTo> | The page is long enough that the reader will want to jump between sections (long articles, methodology pages, reference docs). Sticky sidebar pattern. |
 | <LinkTo kind="components-navigation-table-of-contents" story="docs">Table of contents</LinkTo> | A static index at the top of a long document – for printable or linear-reading contexts where the sticky sidebar is not appropriate. |
+
+Use <LinkTo kind="components-navigation-drawer" story="docs">Drawer</LinkTo> for a panel beside the page and <LinkTo kind="components-navigation-tree" story="docs">Tree</LinkTo> for nested links or items. Use <LinkTo kind="components-tabs" story="docs">Tabs</LinkTo> to switch between related panels.
 
 > **Anti-pattern:** Using On-this-page nav on a short page. The sticky chrome competes with content the reader doesn't need help finding.
 
@@ -106,7 +108,17 @@ The interactive components are mostly one-of-each – pick by name. The two that
 - **<LinkTo kind="components-buttons-buttons" story="docs">Buttons</LinkTo> vs <LinkTo kind="components-buttons-chips" story="docs">Chips</LinkTo>.** Buttons trigger an action ("Submit," "Download"). Chips toggle a state ("filter by region," "selected tag"). If clicking the control changes a filter or selection rather than performing an action, use a chip.
 - **<LinkTo kind="components-buttons-sharebuttons" story="docs">Share buttons</LinkTo>** belong on shareable artifacts – articles, reports, campaign pages – not on every page. The presence of the component on a page implies the reader is expected to share it.
 
-For text inputs, checkboxes, radios, and selects, see the <LinkTo kind="components-forms-checkbox" story="docs">Forms documentation</LinkTo>.
+Use <LinkTo kind="components-forms-select" story="docs">Select</LinkTo> for fixed choices and a React <LinkTo kind="components-forms-combobox" story="docs">ComboBox</LinkTo> for searchable choices.
+
+| Component     | Purpose                          | View                                                                      |
+| ------------- | -------------------------------- | ------------------------------------------------------------------------- |
+| Text input    | Enter a line of text             | <LinkTo kind="components-forms-text-input" story="docs">View</LinkTo> |
+| Checkbox      | Toggle an option                 | <LinkTo kind="components-forms-checkbox" story="docs">View</LinkTo> |
+| Radio         | Choose one visible option        | <LinkTo kind="components-forms-radio" story="docs">View</LinkTo> |
+| Select        | Choose from a fixed native list  | <LinkTo kind="components-forms-select" story="docs">View</LinkTo> |
+| ComboBox      | Search suggestions or enter custom text in React | <LinkTo kind="components-forms-combobox" story="docs">View</LinkTo> |
+| Quiz question | Present a question and answers   | <LinkTo kind="components-quiz-quiz-question" story="docs">View</LinkTo> |
+| Quiz score    | Show the result of a quiz        | <LinkTo kind="components-quiz-quiz-score" story="docs">View</LinkTo> |
 
 
 ---
@@ -143,6 +155,18 @@ Three shared script bundles ship outside the React component layer. They are req
 
 ---
 
+## Search and platform features
+
+| Component          | Purpose                    | View                                                                     |
+| ------------------ | -------------------------- | ------------------------------------------------------------------------ |
+| Snackbar           | Notifications and alerts   | <LinkTo kind="components-notice-snackbar" story="docs">View</LinkTo>            |
+| Syndicated search | Search across sites with search tips | <LinkTo kind="components-syndicated-search" story="docs">View</LinkTo> |
+| Search filters | Narrow results by date or topic  | <LinkTo kind="components-syndicated-search-filters" story="docs">View</LinkTo> |
+| Search downloads | Export results as CSV or JSON    | <LinkTo kind="components-syndicated-search-downloads" story="docs">View</LinkTo> |
+| Page template      | Complete page layout       | <LinkTo kind="example-page-template-example" story="docs">View</LinkTo>  |
+
+---
+
 ## Browse the full catalog
 
 For everything not covered above (layout utilities, snackbar notifications, the icon set, content syndication and the page template scaffold), open the **Components**, **Atom**, and **Molecules** sections in the left sidebar. Each component has live examples, props documentation, and code samples on its own page.
@@ -156,4 +180,3 @@ For everything not covered above (layout utilities, snackbar notifications, the 
 ---
 
 Last updated: 27 October 2026
-

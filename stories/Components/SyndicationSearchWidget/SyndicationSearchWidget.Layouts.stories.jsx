@@ -6,13 +6,14 @@
  */
 
 import React from 'react';
+import { expect, within } from 'storybook/test';
 import { SyndicationSearchWidget } from './SyndicationSearchWidget';
 import { defaultConfig, widgetMetaShared } from './_storyHelpers';
 
 export default {
+  ...widgetMetaShared,
   title: 'Components/Syndicated search/Layouts',
   component: SyndicationSearchWidget,
-  ...widgetMetaShared,
 };
 
 /**
@@ -94,6 +95,7 @@ export const ExternalSearchRegion = {
       <div
         id="mg-story-hero-search"
         style={{
+          display: 'flex',
           padding: '2rem',
           background: 'linear-gradient(135deg, #003366, #00558a)',
           borderRadius: '4px',
@@ -105,6 +107,12 @@ export const ExternalSearchRegion = {
       <SyndicationSearchWidget {...args} />
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const host = canvasElement.querySelector('#mg-story-hero-search');
+    const input = await within(host).findByRole('searchbox');
+    await expect(input.getBoundingClientRect().width).toBeGreaterThan(0);
+    await expect(host.scrollWidth).toBeLessThanOrEqual(host.clientWidth);
+  },
   parameters: {
     docs: {
       description: {
