@@ -11,9 +11,29 @@ import {
   ListBoxItem,
   Popover,
   Text,
+  useLocale,
 } from 'react-aria-components';
+import { createLabelResolver } from '../../../../src/i18n';
 
 const EMPTY_ITEMS = [];
+
+const resolveLabels = createLabelResolver(
+  { open: 'Show suggestions', choose: 'Select an item from the list.' },
+  {
+    ar: { open: 'عرض الاقتراحات', choose: 'اختر عنصراً من القائمة.' },
+    es: {
+      open: 'Mostrar sugerencias',
+      choose: 'Seleccione un elemento de la lista.',
+    },
+    fr: {
+      open: 'Afficher les suggestions',
+      choose: 'Sélectionnez un élément de la liste.',
+    },
+    ja: { open: '候補を表示', choose: 'リストから項目を選択してください。' },
+    ru: { open: 'Показать варианты', choose: 'Выберите элемент из списка.' },
+    zh: { open: '显示建议', choose: '请从列表中选择一项。' },
+  }
+);
 
 /** @typedef {{id: string | number, label: string}} ComboBoxItem */
 
@@ -61,11 +81,17 @@ export function ComboBox({
   error,
   helpText,
   errorText,
-  openButtonLabel = 'Show suggestions',
+  openButtonLabel,
   popoverContainer,
   name,
   className,
 }) {
+  const { locale } = useLocale();
+  const labels = resolveLabels(locale);
+  // Native required checks the visible text. The submitted key can still be
+  // empty when the form is submitted before the input loses focus.
+  const requiresKey = required && !allowsCustomValue;
+  // Omit name while disabled because React Aria also submits a hidden key.
   return (
     <AriaComboBox
       className={['mg-combobox', className].filter(Boolean).join(' ')}
@@ -79,8 +105,16 @@ export function ComboBox({
       allowsCustomValue={allowsCustomValue}
       isRequired={required}
       isDisabled={disabled}
-      isInvalid={error}
-      name={name}
+      isInvalid={
+        requiresKey && selectedKey == null && !error ? undefined : error
+      }
+      validate={
+        requiresKey
+          ? ({ value }) =>
+              value == null || value === '' ? errorText || labels.choose : null
+          : undefined
+      }
+      name={disabled ? undefined : name}
     >
       <Label
         className={[
@@ -99,7 +133,10 @@ export function ComboBox({
           className="mg-combobox__input"
           placeholder={placeholder}
         />
-        <Button className="mg-combobox__trigger" aria-label={openButtonLabel}>
+        <Button
+          className="mg-combobox__trigger"
+          aria-label={openButtonLabel || labels.open}
+        >
           <span aria-hidden="true">▾</span>
         </Button>
       </div>
@@ -124,9 +161,7 @@ export function ComboBox({
           {helpText}
         </Text>
       )}
-      {errorText && (
-        <FieldError className="mg-combobox__error">{errorText}</FieldError>
-      )}
+      <FieldError className="mg-combobox__error">{errorText}</FieldError>
     </AriaComboBox>
   );
 }

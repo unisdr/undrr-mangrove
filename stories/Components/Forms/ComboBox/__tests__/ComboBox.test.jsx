@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
 import { Drawer } from '../../../Navigation/Drawer/Drawer';
@@ -53,9 +54,80 @@ describe('ComboBox', () => {
     expect(screen.queryByRole('option', { name: 'Drought' })).toBeNull();
   });
 
-  test('renders disabled state', () => {
-    render(<ComboBox label="Hazard type" items={items} disabled />);
+  test('omits a disabled selection from the submitted form', () => {
+    const { container } = render(
+      <form>
+        <ComboBox
+          label="Hazard"
+          name="hazard"
+          items={items}
+          disabled
+          defaultSelectedKey="flood"
+        />
+      </form>
+    );
     expect(screen.getByRole('combobox')).toBeDisabled();
+    expect(new FormData(container.firstChild).has('hazard')).toBe(false);
+  });
+
+  test('requires a selected key even when search text is present at submission', async () => {
+    const onSubmit = jest.fn(event => event.preventDefault());
+    const { container } = render(
+      <I18nProvider locale="fr-CA">
+        <form onSubmit={onSubmit}>
+          <ComboBox
+            label="Aléa"
+            name="hazard"
+            items={items}
+            required
+            error={false}
+          />
+          <button type="submit">Enregistrer</button>
+        </form>
+      </I18nProvider>
+    );
+    const input = screen.getByRole('combobox');
+    expect(
+      screen.getByRole('button', { name: /Afficher les suggestions/ })
+    ).toBeVisible();
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'absent' } });
+    fireEvent.click(screen.getByText('Enregistrer'));
+    expect(onSubmit).not.toHaveBeenCalled();
+    const message = await screen.findByText(
+      'Sélectionnez un élément de la liste.'
+    );
+    expect(input).toHaveAttribute('aria-describedby', message.id);
+
+    fireEvent.change(input, { target: { value: 'flo' } });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    await screen.findByRole('option', { name: 'Flood' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.blur(input);
+    expect(input).not.toHaveAttribute('aria-invalid', 'true');
+    fireEvent.click(screen.getByText('Enregistrer'));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(new FormData(container.querySelector('form')).get('hazard')).toBe(
+      'flood'
+    );
+  });
+
+  test('submits free text when custom values are enabled', () => {
+    const { container } = render(
+      <form>
+        <ComboBox
+          label="Hazard"
+          name="hazard"
+          items={items}
+          allowsCustomValue
+          required
+        />
+      </form>
+    );
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'Earthquake' } });
+    expect(input).toBeValid();
+    expect(new FormData(container.firstChild).get('hazard')).toBe('Earthquake');
   });
 
   test('shows native required validation feedback after an empty submit', async () => {
@@ -107,6 +179,7 @@ describe('ComboBox', () => {
     );
     const input = screen.getByRole('combobox', { name: 'Hazard type' });
     expect(input).toHaveAttribute('id', 'hazard-type');
+    expect(screen.getByText('Hazard type')).toHaveAttribute('for', input.id);
     expect(input).toHaveValue('Flood');
     expect(input).toBeRequired();
     expect(input).toHaveAttribute('aria-describedby');
