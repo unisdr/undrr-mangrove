@@ -161,20 +161,21 @@ If none of the existing categories fit, discuss with the team before creating a 
 
 ### JSDoc documentation guidelines
 
-All components must include comprehensive JSDoc comments to document their purpose, props, and usage. This improves code maintainability and enables better IDE autocompletion and type checking.
+Storybook reads typed JSDoc for JavaScript components and the declared props type for TypeScript. Keep PropTypes for React 18 development warnings. Point the story's `component` at the component developers use. Put interactive demo wrappers in `render`.
 
-1. **Component Documentation**
+1. **Document the props**
 
-   - Add a JSDoc comment block at the top of each component file
-   - Include a description of the component's purpose and functionality
-   - Document all props with proper types and descriptions
+   - Place the JSDoc block immediately above the component definition.
+   - Use brackets for optional props and literal unions for `PropTypes.oneOf` choices.
+   - After `yarn build`, run `yarn check:prop-contracts` to compare Storybook with PropTypes. Add passing component IDs to `scripts/prop-contracts-migrated.json` so CI enforces them.
+   - Run `yarn check:catalogue-baseline` for all components, including those without PropTypes. Review changes to published types, defaults and descriptions before updating the baseline.
    - Example:
 
    ```jsx
    /**
     * Button component that follows Mangrove's component guidelines
     * @param {Object} props - Component props
-    * @param {string} props.variant - Button variant ('primary', 'secondary', 'tertiary', 'danger')
+    * @param {'primary'|'secondary'|'tertiary'|'danger'} props.variant - Button variant
     * @param {string} [props.size='md'] - Button size ('sm', 'md', 'lg')
     * @param {boolean} [props.isFullWidth=false] - Whether the button should take full width
     * @param {boolean} [props.isDisabled=false] - Whether the button is disabled

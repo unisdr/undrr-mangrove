@@ -919,16 +919,10 @@ const storybookIdToWebpackName = Object.fromEntries(
   Object.entries(COMPONENT_IDS).map(([name, id]) => [id, name])
 );
 
-// Manual overrides for components whose Storybook function name differs from
-// the name of the bundle they ship in.
-const NPM_NAME_OVERRIDES = {
-  ShowOffSnackbar: 'Snackbar', // Storybook demo wrapper name vs component name
-};
-
 /**
  * Build an import statement that resolves from the published package, or an
  * empty string when the component ships in no bundle. Tries the Storybook
- * name first, then the COMPONENT_IDS reverse lookup, then NPM_NAME_OVERRIDES.
+ * name first, then the COMPONENT_IDS reverse lookup.
  *
  * The specifier is the subpath, `@undrr/undrr-mangrove/components/Name.js`,
  * because the package root does not resolve (unisdr/undrr-mangrove#1252). The
@@ -939,7 +933,6 @@ function buildImportStatement(componentName, componentId) {
   const candidates = [
     componentName,
     storybookIdToWebpackName[componentId],
-    NPM_NAME_OVERRIDES[componentName],
   ].filter(Boolean);
   const bundle = candidates.find(n => bundleExports.has(n));
   if (!bundle) return '';
