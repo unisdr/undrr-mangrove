@@ -34,10 +34,7 @@ export default {
   },
   plugins: [
     new CopyPlugin({
-      patterns: [
-        { from: path.join(here, 'index.html'), to: 'index.html' },
-        { from: path.join(here, 'api'), to: 'api' },
-      ],
+      patterns: [{ from: path.join(here, 'index.html'), to: 'index.html' }],
     }),
   ],
 };

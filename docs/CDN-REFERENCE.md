@@ -66,7 +66,7 @@ entry is `components/ComboBox.js` and requires React Aria Components in the
 consuming application, including a Drupal page that mounts a React island.
 CSS-only and server-rendered controls do not load that runtime.
 
-See [React Aria inside Mangrove](REACT-ARIA-BOUNDARY.md) for the component
+See [React Aria inside Mangrove](ARCHITECTURE.md#react-aria-inside-mangrove) for the component
 ownership rule.
 
 ### JavaScript modules

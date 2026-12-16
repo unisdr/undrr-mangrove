@@ -130,12 +130,28 @@ describe('custom properties read by Mangrove are defined', () => {
     expect(undefinedRefs(readIn(css), definedIn(css))).toEqual([]);
   });
 
+  const field = withoutComments(
+    sass.compile(path.join(SCSS_DIR, 'combo-box.scss')).css
+  );
+
+  test('ComboBox styles are opt-in and use Mangrove control roles', () => {
+    for (const css of Object.values(compiled)) {
+      expect(css).not.toMatch(/\.react-aria-|--mg-aria-|\.mg-combobox/);
+    }
+    expect(field).toMatch(/\.mg-combobox__option\b/);
+    expect(field).toContain('var(--mg-control-option-selected)');
+    expect(field).not.toMatch(/\.react-aria-|--mg-aria-/);
+  });
+
   test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
-    '%s standalone tokens resolve without a full stylesheet',
+    '%s standalone tokens resolve their own and ComboBox references',
     brand => {
       const css = withoutComments(
         sass.compile(path.join(SCSS_DIR, `tokens/${brand}.scss`)).css
       );
+      expect(css).not.toContain('--mg-aria-');
+      expect(css).toContain('--mg-control-option-selected:');
+      expect(undefinedRefs(readIn(field), definedIn(css + field))).toEqual([]);
       const root = css.match(/:where\(:root\)\s*\{([^}]*)\}/)[1];
       const names = definedIn(root);
       expect([...readIn(css)].filter(name => !names.has(name))).toEqual([]);
@@ -173,19 +189,6 @@ describe('custom properties read by Mangrove are defined', () => {
       }
       expect(standalone.get('--mg-theme-loaded')).toBe(
         brand === 'mangrove' ? undefined : brand
-      );
-    }
-  );
-
-  test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
-    'scoped ComboBox CSS resolves with %s tokens alone',
-    brand => {
-      const field = sass.compile(path.join(SCSS_DIR, 'combo-box.scss')).css;
-      const tokens = sass.compile(
-        path.join(SCSS_DIR, `tokens/${brand}.scss`)
-      ).css;
-      expect(undefinedRefs(readIn(field), definedIn(tokens + field))).toEqual(
-        []
       );
     }
   );

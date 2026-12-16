@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nProvider } from 'react-aria-components';
 import ComboBox from '@undrr/undrr-mangrove/components/ComboBox.js';
 import { Drawer } from '@undrr/undrr-mangrove/components/Drawer.js';
 import Select from '@undrr/undrr-mangrove/components/Select.js';
+import hazards from './api/hazards.json';
 import './app.css';
 
 const themeOptions = ['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'].map(
@@ -18,13 +19,6 @@ const languageOptions = [
 
 const copy = {
   en: {
-    kicker: 'Integration example',
-    heading: 'Mangrove and React Aria, together',
-    intro:
-      'This demo models a small React island on a server-rendered Drupal page. It uses Mangrove’s assembled package and a local API fixture shaped like taxonomy data.',
-    tryTitle: 'Try the integration',
-    tryBody:
-      'Open the form, choose a language and select a hazard. Save shows the submitted taxonomy ID here; this demo does not write to Drupal.',
     savedLabel: 'Submitted taxonomy ID',
     open: 'Open hazard form',
     close: 'Close',
@@ -38,13 +32,6 @@ const copy = {
     language: 'Language',
   },
   ar: {
-    kicker: 'مثال على التكامل',
-    heading: 'Mangrove وReact Aria معًا',
-    intro:
-      'يحاكي هذا العرض مكوّن React صغيرًا داخل صفحة Drupal مقدّمة من الخادم. ويستخدم حزمة Mangrove المجمّعة وبيانات محلية تشبه بيانات التصنيف من واجهة برمجة التطبيقات.',
-    tryTitle: 'جرّب التكامل',
-    tryBody:
-      'افتح النموذج واختر اللغة ونوع الخطر. يعرض الحفظ معرّف التصنيف المقدَّم هنا؛ هذا العرض لا يكتب إلى Drupal.',
     savedLabel: 'معرّف التصنيف المقدَّم',
     open: 'افتح نموذج المخاطر',
     close: 'أغلق',
@@ -58,13 +45,6 @@ const copy = {
     language: 'اللغة',
   },
   fr: {
-    kicker: 'Exemple d’intégration',
-    heading: 'Mangrove et React Aria, ensemble',
-    intro:
-      'Cette démonstration simule un petit module React dans une page Drupal rendue par le serveur. Elle utilise le paquet Mangrove assemblé et des données locales imitant une API de taxonomie.',
-    tryTitle: 'Essayer l’intégration',
-    tryBody:
-      'Ouvrez le formulaire, choisissez une langue et un aléa. Enregistrer affiche ici son identifiant de taxonomie ; cette démonstration n’écrit rien dans Drupal.',
     savedLabel: 'Identifiant de taxonomie envoyé',
     open: 'Ouvrir le formulaire',
     close: 'Fermer',
@@ -80,7 +60,6 @@ const copy = {
 };
 
 function App() {
-  const [terms, setTerms] = useState([]);
   const [theme, setTheme] = useState('mangrove');
   const [locale, setLocale] = useState('en');
   const [open, setOpen] = useState(false);
@@ -88,13 +67,8 @@ function App() {
   const [selectedKey, setSelectedKey] = useState(null);
   const [saved, setSaved] = useState('');
   const t = copy[locale];
-  useEffect(() => {
-    fetch('./api/hazards.json')
-      .then(response => response.json())
-      .then(payload => setTerms(payload.data));
-  }, []);
-
-  const items = terms.map(term => ({
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const items = hazards.data.map(term => ({
     id: term.id,
     label: term.attributes.name[locale],
   }));
@@ -108,55 +82,38 @@ function App() {
   return (
     <I18nProvider locale={locale}>
       <div
-        className={[
-          'consumer-shell',
-          theme !== 'mangrove' && `mg-theme-${theme}`,
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={theme === 'mangrove' ? undefined : `mg-theme-${theme}`}
         lang={locale}
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        dir={dir}
       >
-        <header className="consumer-hero">
-          <p className="consumer-kicker">{t.kicker}</p>
-          <h1>{t.heading}</h1>
-          <p className="consumer-lede">{t.intro}</p>
-        </header>
+        <div className="consumer-fields consumer-shell">
+          <h1>{t.title}</h1>
+          <Select
+            id="consumer-theme"
+            label={t.theme}
+            options={themeOptions}
+            value={theme}
+            onChange={event => setTheme(event.target.value)}
+          />
 
-        <section className="consumer-try" aria-labelledby="consumer-try-title">
-          <h2 id="consumer-try-title">{t.tryTitle}</h2>
-          <p>{t.tryBody}</p>
           <button
             type="button"
-            className="mg-button mg-button-secondary mg-button-outline"
+            className="mg-button mg-button-primary"
             onClick={() => setOpen(true)}
           >
             {t.open}
           </button>
-          <p
-            role="status"
-            className="consumer-result"
-            data-testid="saved-value"
-          >
+          <p role="status" data-testid="saved-value">
             {saved && (
               <>
                 {t.savedLabel}: <code>{saved}</code>
               </>
             )}
           </p>
-        </section>
-
-        <Select
-          id="consumer-theme"
-          label={t.theme}
-          options={themeOptions}
-          value={theme}
-          onChange={event => setTheme(event.target.value)}
-        />
-
+        </div>
         <Drawer
           lang={locale}
-          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          dir={dir}
           isOpen={open}
           onClose={() => setOpen(false)}
           title={t.title}
@@ -170,7 +127,7 @@ function App() {
               value={locale}
               onChange={event => setLocale(event.target.value)}
             />
-            <form className="consumer-form" onSubmit={save}>
+            <form className="consumer-fields" onSubmit={save}>
               <ComboBox
                 key={locale}
                 id="hazard-type"
