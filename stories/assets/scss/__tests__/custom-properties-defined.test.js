@@ -153,7 +153,27 @@ describe('custom properties read by Mangrove are defined', () => {
         name.startsWith('--mg-control-')
       );
       expect(controls).toHaveLength(10);
-      for (const control of controls) expect(block).toContain(`${control}:`);
+      // The standalone root declares base values before brand overrides.
+      // Compare the winning declarations so a missing or swapped brand fails.
+      const values = declarations =>
+        new Map(
+          [...declarations.matchAll(/(--mg-[\w-]+):\s*([^;]+);/g)].map(
+            ([, name, value]) => [name, value]
+          )
+        );
+      const standalone = values(root);
+      const runtime = values(block);
+      for (const name of [
+        ...controls,
+        '--mg-color-interactive',
+        '--mg-color-form-focus',
+      ]) {
+        expect(standalone.has(name)).toBe(true);
+        expect(standalone.get(name)).toBe(runtime.get(name));
+      }
+      expect(standalone.get('--mg-theme-loaded')).toBe(
+        brand === 'mangrove' ? undefined : brand
+      );
     }
   );
 
