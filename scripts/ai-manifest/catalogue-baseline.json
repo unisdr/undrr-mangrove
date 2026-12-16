@@ -329,6 +329,31 @@
       "Managed Challenge"
     ]
   },
+  "components-featurepromo": {
+    "props": {
+      "className": "string | optional | default='' | described",
+      "ctaExternal": "bool | optional | default=false | described",
+      "ctaLabel": "string | optional | no default | described",
+      "ctaUrl": "string | optional | no default | described",
+      "heading": "string | required | no default | described",
+      "headlineLevel": "2 | 3 | 4 | 5 | 6 | optional | default=2 | described",
+      "image": "string | required | no default | described",
+      "imageAlt": "string | required | no default | described",
+      "reverse": "bool | optional | default=false | described",
+      "summary": "string | optional | no default | described",
+      "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
+    },
+    "examples": [
+      "Primary",
+      "Secondary",
+      "Tertiary",
+      "Quaternary",
+      "Image right (reverse)",
+      "Without summary",
+      "Without CTA",
+      "External CTA link"
+    ]
+  },
   "components-font-size-utilities": {
     "props": {},
     "examples": [

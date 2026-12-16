@@ -27,8 +27,8 @@ import PropTypes from 'prop-types';
  * @param {string} [props.ctaUrl]                       CTA link href; omit to hide CTA
  * @param {boolean} [props.ctaExternal=false]           When true, opens CTA in a new tab with noopener
  * @param {boolean} [props.reverse=false]               When true, panel is on the left, image on the right
- * @param {string} [props.variant='primary']            Panel colour variant: 'primary', 'secondary', 'tertiary', or 'quaternary'
- * @param {number} [props.headlineLevel=2]              Semantic heading level (2–6)
+ * @param {'primary'|'secondary'|'tertiary'|'quaternary'} [props.variant='primary']            Panel colour variant: 'primary', 'secondary', 'tertiary', or 'quaternary'
+ * @param {2|3|4|5|6} [props.headlineLevel=2]              Semantic heading level (2–6)
  * @param {string} [props.className='']                 Additional CSS classes on the root element
  */
 export function FeaturePromo({
