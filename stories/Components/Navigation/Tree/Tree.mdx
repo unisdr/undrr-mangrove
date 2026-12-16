@@ -255,6 +255,8 @@ This component is a prototype and subject to change. The API and behavior may be
 
 ## Changelog
 
+- **1.1.5**, 2026-12-05 ([#1523](https://github.com/unisdr/undrr-mangrove/pull/1523)): Adds opt-in Delta 2027 tree styling with 32px rows and a quiet selected tint. Existing tree keyboard and expansion behaviour are preserved.
+
 - **1.1.4**, 2026-11-27 ([#1536](https://github.com/unisdr/undrr-mangrove/issues/1536)): A linked row navigates from anywhere in its highlighted area. Clicking the blank padding of a linked row used to select the item without leaving the page. The link now fills the row, and on a linked parent the chevron stays a separate expand and collapse control. Rows without a link are unchanged.
   - A linked leaf calls `onSelect` once per click, Enter or Space, instead of two or three times.
   - Clicks on a parent row, including its chevron and link, now bubble past the tree, so page-level click listeners, such as analytics or a router, see them. Before, the tree stopped them.
