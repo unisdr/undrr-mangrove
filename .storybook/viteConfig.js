@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import publishedPaths from '../scripts/published-paths.cjs';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
@@ -26,6 +27,11 @@ export async function configureVite(config) {
         },
       },
     }),
+    define: {
+      'globalThis.MANGROVE_COMPONENT_ENTRIES': JSON.stringify(
+        publishedPaths.componentEntryNames()
+      ),
+    },
     esbuild: { jsx: 'automatic' },
     optimizeDeps: {
       esbuildOptions: { jsx: 'automatic', loader: { '.js': 'jsx' } },
