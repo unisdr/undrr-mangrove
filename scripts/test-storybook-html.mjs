@@ -225,8 +225,10 @@ async function checkStoryControls(page) {
   await selectFloat('end');
   await preview.locator('.mg-highlight-box--float-end').waitFor();
   await selectFloat('None');
+  const box = preview.locator('.mg-highlight-box');
   const floating = preview.locator('[class*="mg-highlight-box--float-"]');
   await floating.waitFor({ state: 'detached' });
+  await box.waitFor();
 
   story.searchParams.set('path', '/story/components-highlightbox--float-start');
   await page.goto(story.href);
@@ -237,7 +239,7 @@ async function checkStoryControls(page) {
   );
   await page.reload();
   await float.getByRole('radio', { name: 'None', checked: true }).waitFor();
-  await preview.locator('.mg-highlight-box').waitFor();
+  await box.waitFor();
   await floating.waitFor({ state: 'detached' });
 
   story.searchParams.set('args', 'float:null');
