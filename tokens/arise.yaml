@@ -26,6 +26,8 @@ color:
   tag: { $value: '{=brand.burgundy}' }
   tag--hover: { $value: '{=brand.burgundy-dark}' }
   hero: { $value: '{=brand.burgundy}' }
+  # Resolve the hero ink in the theme scope, before inheriting UNDRR blue.
+  hero-button-secondary-color: { $value: '{color.hero}' }
   button-secondary-background: { $value: '{=brand.burgundy}' }
   button-secondary-background--hover: { $value: '{=brand.burgundy-dark}' }
   button-outline-secondary: { $value: '{color.button-secondary-background}', $format: literal }

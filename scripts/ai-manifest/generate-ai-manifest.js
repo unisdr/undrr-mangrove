@@ -2616,7 +2616,7 @@ For trusted rendered editorial HTML, use \`mg-content\` on the actual body field
 
 ### Visual decisions and card composition
 
-Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all five themes, optional content and supported CMS markup. Design review is not user research.
+Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all themes, optional content and supported CMS markup. Design review is not user research.
 
 - Photo cards have edge images and inset content; text-only cards retain their enclosure. Without labels, the title uses one content inset rather than stacked metadata spacing.
 - Publication teasers preserve complete natural-ratio covers with a square hairline and default to an unboxed caption/listing. Theme their surface with the five \`--mg-card-publication-*\` tokens in \`tokens.json\`; do not assume general card surface overrides also style publications. Gutenberg's book shape is \`mg-card mg-card__book\`, without \`mg-card__vc\`.
@@ -2712,7 +2712,7 @@ The Storybook includes a Brand section for non-technical users (content editors,
 - **Component gallery** (${DOCS_BASE}?path=/docs/brand-component-gallery--docs): Curated catalog of ~40 components in 9 categories (page structure, hero, content cards, interactive, data viz, typography, layout helpers, loading and progress, platform features). Each row links to the full component docs. Useful first stop when navigating what exists.
 
 Theme key facts:
-- Five themed properties with resolved primary colors: UNDRR (blue #004f91), PreventionWeb (teal #0a6969), MCR2030 (purple #591a61), IRP (bright blue #0f78bf), DELTA Resilience (navy #132e48).
+- UNDRR, DELTA Resilience and ARISE use blue #004f91 for primary actions. ARISE uses burgundy #921d2c for its hero, tags and secondary buttons. PreventionWeb uses teal #0a6969, MCR2030 purple #591a61 and IRP bright blue #0f78bf for primary actions.
 - Neutrals are shared across all themes — only brand/accent colors change per property.
 
 Brand characteristics (UNDRR voice): Knowledgeable, Approachable, Collaborative.
@@ -2732,10 +2732,11 @@ Typography:
 Photo sizes (credit/source required on every image):
 - Hero 1440x540 (16:6), News 1164x665 (16:9), Publication 176x235 (3:4), Thumbnail 176x176 (1:1).
 
-Logos (hosted on CDN for hotlinking or download):
+Logo sources:
 - UNDRR: https://assets.undrr.org/logos/undrr/undrr-logo-blue.svg (blue, white, square variants)
 - PreventionWeb: https://assets.undrr.org/logos/pw/pw-logo.svg
 - IRP: https://assets.undrr.org/logos/irp/irp-logo.svg
+- ARISE (white on a dark background): https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg
 - MCR2030 and DELTA: not yet on CDN
 - Safety zone equals the width of the "U" in UNDRR. Do not place on busy backgrounds. Use inverse (white) variant on dark backgrounds.
 
