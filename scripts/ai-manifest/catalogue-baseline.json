@@ -305,16 +305,21 @@
   },
   "components-error-pages": {
     "props": {
-      "challengeType": "unknown | optional | default='challenge' | undescribed",
-      "code": "unknown | optional | default=404 | undescribed",
-      "contactUrl": "unknown | optional | default='https://www.undrr.org/contact-us' | undescribed",
-      "requestDetails": "unknown | optional | default={\n  rayId: '8a1b2c3d4e5f6789-IAD',\n  clientIp: '203.0.113.42',\n  geo: 'United States',\n} | undescribed",
-      "searchAction": "unknown | optional | default='/search' | undescribed",
-      "showBrandHeader": "unknown | optional | default=true | undescribed",
-      "showButtons": "unknown | optional | default=false | undescribed",
-      "showRequestDetails": "unknown | optional | default=false | undescribed",
-      "showSearch": "unknown | optional | default=false | undescribed",
-      "variant": "unknown | optional | default='error' | undescribed"
+      "actionsContent": "ReactNode | optional | no default | described",
+      "challengeType": "\"challenge\" | \"managed-challenge\" | optional | default='challenge' | described",
+      "code": "number | optional | default=404 | described",
+      "contactUrl": "string | optional | default='https://www.undrr.org/contact-us' | described",
+      "description": "ReactNode | optional | no default | described",
+      "primaryAction": "{ label: string; href?: string | undefined; action?: (() => void) | undefined; } | optional | no default | described",
+      "requestDetails": "{ rayId: string; clientIp: string; geo: string; } | optional | default={\n  rayId: '8a1b2c3d4e5f6789-IAD',\n  clientIp: '203.0.113.42',\n  geo: 'United States',\n} | described",
+      "searchAction": "string | optional | default='/search' | described",
+      "secondaryAction": "{ label: string; href: string; } | optional | no default | described",
+      "showBrandHeader": "boolean | optional | default=true | described",
+      "showButtons": "boolean | optional | default=false | described",
+      "showRequestDetails": "boolean | optional | default=false | described",
+      "showSearch": "boolean | optional | default=false | described",
+      "title": "string | optional | no default | described",
+      "variant": "\"challenge\" | \"error\" | optional | default='error' | described"
     },
     "examples": [
       "Not Found 404",
@@ -768,9 +773,15 @@
   },
   "components-images-image-with-credit-caption": {
     "props": {
-      "caption": "unknown | optional | default=true | undescribed",
-      "credit": "unknown | optional | default=true | undescribed",
-      "size": "unknown | optional | default='wide' | undescribed"
+      "alt": "string | required | no default | described",
+      "caption": "boolean | optional | default=true | described",
+      "credit": "boolean | optional | default=true | described",
+      "imagelg": "string | optional | no default | described",
+      "imagemd": "string | optional | no default | described",
+      "imagesm": "string | optional | no default | described",
+      "label": "ReactNode | optional | no default | described",
+      "paragraph": "ReactNode | optional | no default | described",
+      "size": "\"medium\" | \"portrait\" | \"wide\" | optional | default='wide' | described"
     },
     "examples": [
       "Image with credit + caption",
@@ -1066,8 +1077,14 @@
   },
   "components-notice-snackbar": {
     "props": {
-      "message": "unknown | optional | default='Showing off an example of the snackbar' | undescribed",
-      "severity": "unknown | optional | default='info' | undescribed"
+      "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
+      "labels": "{ closeLabel: string, closeAriaLabel: string } | optional | no default | described",
+      "lang": "string | optional | no default | described",
+      "message": "string | required | no default | described",
+      "onClose": "func | required | no default | described",
+      "opened": "bool | required | no default | described",
+      "openedMiliseconds": "number | optional | no default | described",
+      "severity": "'error' | 'warning' | 'info' | 'success' | optional | default='info' | described"
     },
     "examples": [
       "Snackbar",
@@ -1494,7 +1511,8 @@
   },
   "components-typography-links": {
     "props": {
-      "variant": "unknown | optional | default='default' | undescribed"
+      "label": "string | required | no default | described",
+      "variant": "string | optional | default='default' | described"
     },
     "examples": [
       "Links"
@@ -1622,10 +1640,10 @@
   },
   "example-typescript-component": {
     "props": {
-      "label": "unknown | required | no default | described",
-      "onClick": "unknown | optional | no default | described",
-      "type": "unknown | required | no default | described",
-      "width": "unknown | required | no default | described"
+      "label": "string | required | no default | described",
+      "onClick": "() => void | optional | no default | described",
+      "type": "\"Primary\" | \"Secondary\" | required | no default | described",
+      "width": "number | required | no default | described"
     },
     "examples": [
       "Submit",

@@ -375,6 +375,15 @@ export function dereferenceComponentMetadata(
           }
         : docgenPayload.error && resolveComponent(docgenPayload.path);
       propTypesDocgen = target && readDocgen(target.filePath, target.names);
+      // Without PropTypes, react-docgen can report only destructured defaults
+      // or TS syntax. Use the server's full typed signature in that case.
+      if (
+        propTypesDocgen &&
+        Object.keys(meta?.props ?? {}).length &&
+        !Object.values(propTypesDocgen.props ?? {}).some(prop => prop?.type)
+      ) {
+        propTypesDocgen = undefined;
+      }
       if (propTypesDocgen) {
         reactDocgen = {
           ...propTypesDocgen,

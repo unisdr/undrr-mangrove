@@ -1,9 +1,10 @@
 import { withLanguage } from '../../../.storybook/withLanguage';
-import { ShowOffSnackbar, SnackbarPreview } from './Snackbar.jsx';
+import SnackbarComponent, { ShowOffSnackbar } from './Snackbar.jsx';
 
 export default {
   title: 'Components/Notice/Snackbar',
-  component: ShowOffSnackbar,
+  component: SnackbarComponent,
+  render: args => <ShowOffSnackbar {...args} />,
   decorators: [withLanguage],
   parameters: {
     docs: {
@@ -14,38 +15,14 @@ export default {
     },
   },
   argTypes: {
-    message: {
-      control: {
-        type: 'text',
-      },
-      description: 'The text content to display in the snackbar',
-      table: { defaultValue: { summary: 'This is a notification message' } },
-    },
-    severity: {
-      options: ['error', 'warning', 'info', 'success'],
-      control: {
-        type: 'select',
-      },
-      description: 'Determines the appearance and icon of the snackbar',
-      table: { defaultValue: { summary: 'info' } },
-    },
-    openedMiliseconds: {
-      control: {
-        type: 'number',
-      },
-      description:
-        'Duration in milliseconds before the snackbar automatically closes',
-      table: { defaultValue: { summary: '5000' } },
-    },
+    // The demo manages visibility and dismissal through its Show/hide button.
+    opened: { control: false },
+    onClose: { control: false },
   },
 };
 
 // Primary example
-export const Snackbar = {
-  render: args => {
-    return <ShowOffSnackbar {...args} />;
-  },
-};
+export const Snackbar = {};
 
 // Additional examples for the documentation
 export const Error = {
