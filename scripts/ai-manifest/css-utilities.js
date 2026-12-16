@@ -139,7 +139,7 @@ export default {
         {
           class: 'mg-reading',
           description:
-            'Reading column. Add mg-reading--with-contents to place a table of contents in a sticky right sidebar above 48rem.',
+            'Reading column. Add mg-reading--with-contents to place a table of contents in a sticky right sidebar from the 900px tablet breakpoint up.',
           usage:
             '<div class="mg-reading mg-reading--with-contents">\n  <div class="mg-table-of-contents">…</div>\n  <div class="mg-reading__article">…</div>\n</div>',
         },
@@ -242,6 +242,13 @@ export default {
         'Accessible binary toggles and compact icon action buttons for toolbars, map layers, and settings.',
       classes: [
         {
+          class: 'mg-buttons',
+          description:
+            'Wrap actions with a consistent gap. Add --center, --end or --between for alignment, --vertical to stack or --nowrap to keep a single row.',
+          usage:
+            '<div class="mg-buttons mg-buttons--end"><button type="button" class="mg-button mg-button-primary">Save</button></div>',
+        },
+        {
           class: 'mg-switch',
           description:
             'Accessible binary switch toggle with animated sliding thumb and focus ring integration.',
@@ -295,6 +302,13 @@ export default {
             'Base grid container. Auto-layout: children share equal width. On mobile, wraps to 2-column layout.',
           usage:
             '<div class="mg-grid">\n  <div>Auto column 1</div>\n  <div>Auto column 2</div>\n  <div>Auto column 3</div>\n</div>',
+        },
+        {
+          class: 'mg-grid--template',
+          description:
+            'Set --mg-grid-template to define tracks from tablet width upwards. Add mg-grid--unstacked to retain them on small screens.',
+          usage:
+            '<div class="mg-grid mg-grid__col-2 mg-grid--template" style="--mg-grid-template: 2fr 1fr"><div>Article</div><div>Rail</div></div>',
         },
         {
           class: 'mg-grid__col-1',

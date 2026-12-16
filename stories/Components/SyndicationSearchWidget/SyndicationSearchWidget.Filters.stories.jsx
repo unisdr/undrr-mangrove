@@ -11,9 +11,9 @@ import { SyndicationSearchWidget } from './SyndicationSearchWidget';
 import { defaultConfig, widgetMetaShared } from './_storyHelpers';
 
 export default {
+  ...widgetMetaShared,
   title: 'Components/Syndicated search/Filters',
   component: SyndicationSearchWidget,
-  ...widgetMetaShared,
 };
 
 /**
@@ -413,4 +413,62 @@ export const EventPeriodsKeyboard = {
 export const EventPeriodsKeyboardRtl = {
   ...EventPeriodsKeyboard,
   args: { ...EventPeriodsKeyboard.args, lang: 'ar', dir: 'rtl' },
+};
+
+const geography = 'field_country_region';
+const directGeography = 'field_country_region_direct';
+
+function mockGeographySearch() {
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    if (url === '/__mg-geography-terms') {
+      return Response.json({ results: [{ id: 70, name: 'Americas' }] });
+    }
+    if (url !== '/__mg-geography-search') return original(url, options);
+    const body = JSON.parse(options.body);
+    const direct = body.post_filter?.term?.[directGeography] != null;
+    const titles = ['Regional preparedness in the Americas'];
+    if (!direct) titles.push('Community resilience in Belize');
+    const hits = titles.map((title, index) => ({
+      _id: String(index),
+      _source: {
+        title,
+        type: ['news'],
+        field_domain_access: ['www_preventionweb_net'],
+        url: index ? '/country/belize' : '/region/americas',
+      },
+    }));
+    return Response.json({
+      hits: { total: { value: hits.length }, hits },
+      aggregations: {
+        [geography]: { buckets: [{ key: 70, doc_count: hits.length }] },
+      },
+      took: 1,
+    });
+  };
+  return () => {
+    globalThis.fetch = original;
+  };
+}
+
+export const DirectTermMatching = {
+  args: {
+    config: {
+      searchEndpoint: '/__mg-geography-search',
+      taxonomyEndpoint: '/__mg-geography-terms',
+      enableHashSync: false,
+      showSearchBox: false,
+      defaultFilters: [{ key: geography, value: '70' }],
+      directMatchFields: { [geography]: directGeography },
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'These sample results include one page tagged Americas and one tagged only with Belize. Uncheck Include child terms to see just the regional page. Check it again to restore both results.',
+      },
+    },
+  },
+  beforeEach: mockGeographySearch,
 };

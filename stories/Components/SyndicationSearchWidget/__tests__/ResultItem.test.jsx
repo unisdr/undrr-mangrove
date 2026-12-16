@@ -184,6 +184,25 @@ describe('ResultItem', () => {
     expect(inner.className).toContain('mg-card__hc');
   });
 
+  it('resolves ARISE teaser links and images against the public domain', () => {
+    const hit = createHit({
+      field_domain_access: ['ariseglobalnetwork_org'],
+      teaser:
+        '<a href="/node/106255?lang=en">Guidelines</a>' +
+        '<img src="/sites/default/files/cover.jpg?itok=abc" alt="Cover" />',
+    });
+    render(<ResultItem hit={hit} displayMode="card" />);
+
+    expect(screen.getByRole('link', { name: 'Guidelines' })).toHaveAttribute(
+      'href',
+      'https://www.ariseglobalnetwork.org/node/106255?lang=en'
+    );
+    expect(screen.getByRole('img', { name: 'Cover' })).toHaveAttribute(
+      'src',
+      'https://www.ariseglobalnetwork.org/sites/default/files/cover.jpg?itok=abc'
+    );
+  });
+
   it('injects domain label into teaser HTML', () => {
     render(<ResultItem hit={createHit()} />);
 
@@ -367,6 +386,35 @@ describe('ResultItem', () => {
       expect(time).toHaveTextContent(/^1960$/);
       expect(time).toHaveAttribute('dateTime', '1960');
     });
+  });
+
+  it('resolves ARISE teaser links and images on the canonical domain', () => {
+    const ariseTeaser = [
+      '<div class="mg-card mg-card__hc">',
+      '<div class="field field--name-node-title"><a href="/node/106255?source=arise">ARISE update</a></div>',
+      '<div class="mg-card__visual"><img src="/sites/default/files/styles/teaser/public/2026-10/arise.jpg?itok=abc123" alt="ARISE" /></div>',
+      '</div>',
+    ].join('');
+
+    render(
+      <ResultItem
+        hit={createHit({
+          type: 'news',
+          url: '/node/106255?source=arise',
+          field_domain_access: ['ariseglobalnetwork_org'],
+          teaser: ariseTeaser,
+        })}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: 'ARISE update' })).toHaveAttribute(
+      'href',
+      'https://www.ariseglobalnetwork.org/node/106255?source=arise'
+    );
+    expect(screen.getByRole('img', { name: 'ARISE' })).toHaveAttribute(
+      'src',
+      'https://www.ariseglobalnetwork.org/sites/default/files/styles/teaser/public/2026-10/arise.jpg?itok=abc123'
+    );
   });
 
   it('renders error state when domain is missing', () => {

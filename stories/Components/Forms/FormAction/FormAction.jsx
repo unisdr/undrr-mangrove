@@ -7,6 +7,17 @@ const appendClassName = (existing, added) =>
 /**
  * Joins one form control to its primary action while preserving two separate,
  * semantic and independently focusable elements.
+ *
+ * @param {Object} props
+ * @param {React.ReactElement} props.control       A single input, select, or equivalent form control
+ * @param {React.ReactElement} props.action        The button responsible for the control's primary action
+ * @param {string} [props.label]                   Label text for the control
+ * @param {boolean} [props.hideLabel=false]        Keep the label for screen readers only
+ * @param {string} [props.helpText]                Help text below the field, linked with `aria-describedby`
+ * @param {string} [props.errorText]               Error message below the field; also marks the control invalid
+ * @param {boolean} [props.stackOnMobile=false]    Stack the control and action on small screens
+ * @param {string} [props.className]               Additional CSS class for the field wrapper
+ * @param {string} [props.analyticsLabel]          Fixed `data-vf-analytics-label` for the label and the control, unless the control sets its own
  */
 export function FormAction({
   control,
@@ -17,6 +28,7 @@ export function FormAction({
   errorText,
   stackOnMobile = false,
   className,
+  analyticsLabel,
 }) {
   const generatedId = useId();
   const controlId = control.props.id || generatedId;
@@ -36,6 +48,10 @@ export function FormAction({
     ),
     'aria-describedby': describedBy,
     'aria-invalid': errorText ? 'true' : control.props['aria-invalid'],
+    ...(control.props['data-vf-analytics-label'] === undefined &&
+      analyticsLabel !== undefined && {
+        'data-vf-analytics-label': analyticsLabel,
+      }),
   });
   const actionElement = cloneElement(action, {
     key: action.key || 'action',
@@ -51,6 +67,7 @@ export function FormAction({
         <label
           className={hideLabel ? 'mg-u-sr-only' : 'mg-form-label'}
           htmlFor={controlId}
+          data-vf-analytics-label={analyticsLabel}
         >
           {label}
         </label>
@@ -91,6 +108,8 @@ FormAction.propTypes = {
   errorText: PropTypes.string,
   stackOnMobile: PropTypes.bool,
   className: PropTypes.string,
+  /** Fixed `data-vf-analytics-label` for the label and the control, unless the control sets its own. */
+  analyticsLabel: PropTypes.string,
 };
 
 export default FormAction;

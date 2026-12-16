@@ -182,8 +182,19 @@ g-grid {
     }
   }
 
+  // If a syndicator strips inline styles, retain the responsive column count.
+  .mg-grid.mg-grid--template:where([style*="--mg-grid-template"]) {
+    @media (min-width: $mg-breakpoint-tablet) {
+      grid-template-columns: var(--mg-grid-template);
+    }
+
+    &.mg-grid--unstacked {
+      grid-template-columns: var(--mg-grid-template);
+    }
+  }
+
   // Reading layout variant: flexible content column plus fixed rail.
-  $mg-grid-article-breakpoint: 48rem;
+  $mg-grid-article-breakpoint: $mg-breakpoint-tablet;
   $mg-grid-article-rail-width: 16rem;
 
   @media (min-width: $mg-grid-article-breakpoint) {

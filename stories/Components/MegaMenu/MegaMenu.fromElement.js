@@ -10,7 +10,6 @@ import { languageFromElement, labelsFromElement } from '../../../src/i18n';
  *
  * @example
  * <div data-mg-mega-menu
- *   data-delay="300"
  *   data-logo-src="https://assets.undrr.org/logos/pw/pw-logo.svg"
  *   data-logo-alt="PreventionWeb"
  *   data-logo-href="/ar/">
@@ -22,8 +21,6 @@ export default function megaMenuFromElement(container) {
   const props = {
     ...languageFromElement(container),
     ...(labels ? { labels } : {}),
-    delay: dataset.delay ? parseInt(dataset.delay, 10) : 300,
-    hoverDelay: dataset.hoverDelay ? parseInt(dataset.hoverDelay, 10) : 180,
   };
 
   if (dataset.enableFilter !== undefined) {
@@ -33,6 +30,12 @@ export default function megaMenuFromElement(container) {
     props.enableSiteSearch = dataset.enableSiteSearch !== 'false';
   }
   if (dataset.searchUrl) props.searchUrl = dataset.searchUrl;
+
+  // A region on the host wins over the component default, so the nav reports
+  // under the host's name rather than shadowing it with `mega-menu`.
+  if (dataset.vfGoogleAnalyticsRegion) {
+    props.analyticsRegion = dataset.vfGoogleAnalyticsRegion;
+  }
 
   // Logo props (optional — Drupal wrapper also resolves logos via SITE_LOGOS body class lookup)
   if (dataset.logoSrc) props.logoSrc = dataset.logoSrc;
