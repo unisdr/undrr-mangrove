@@ -39,6 +39,7 @@ export { DEFAULT_MEGAMENU_LABELS } from './_labels';
  * @param {string} [props.logoHref='/']                Where the logo links to. Defaults to `/`; on multilingual sites, pass the language-prefixed root from the CMS (e.g. `/ar/`)
  * @param {number} [props.logoWidth]                   Optional explicit width for CLS prevention
  * @param {number} [props.logoHeight]                  Optional explicit height for CLS prevention
+ * @param {string} [props.ariaLabel] Optional navigation landmark name overriding the translated label.
  * @param {boolean} [props.enableFilter=false]         Whether to show quick filter input in desktop and mobile navigation
  * @param {boolean} [props.enableSiteSearch=true]      Whether to offer full-site search option when filtering
  * @param {string} [props.searchUrl='/search']         Base URL for full-site search (defaults to syndicated search page /search)
