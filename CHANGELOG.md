@@ -1,17 +1,10 @@
 # Changelog
 
-Detailed change records live in two places:
-
-- **Project releases**: library-wide version history in the GitHub Releases of `unisdr/undrr-mangrove`, readable only when signed in as a member while the `unisdr` organization is flagged. The release sections below cover the same versions.
-- **Component changelogs**: Each component's MDX file has a `## Changelog` section with per-component version history. Browse them in [Storybook](https://mangrove.undrr.org/) or in the `stories/` directory.
-
-For the changelog format specification, see the [component contribution guide](https://mangrove.undrr.org/?path=/docs/contributing-component-standards--docs#changelog-format).
-
-This file collects only cross-cutting library-wide notes that don't fit either location above (e.g. repo-wide build / tooling / policy changes).
+Find new features, fixes and upgrade steps by version below. For changes to a single component, open its documentation in [Storybook](https://mangrove.undrr.org/) and look for **Changelog**.
 
 ## Unreleased
 
-- **Standalone brand tokens.** Applications can load one of five [token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens-unreleased) without component styles or JavaScript. Ten control colour roles are also available in full themes.
+- **Standalone brand tokens.** Applications can load one of five [token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens) without component styles or JavaScript. Ten control colour roles are also available in full themes.
 
 ## 2.6.1, 2026-12-08
 

@@ -36,7 +36,9 @@ The DELTA Resilience theme never had a legacy variant. See the [v1.4 release not
 <link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
 ```
 
-### Standalone brand tokens (unreleased)
+### Standalone brand tokens
+
+Unreleased.
 
 For an application with its own styles, load one file from the package or the versioned CDN directory. Choose `css/tokens/mangrove.css` (UNDRR), `css/tokens/preventionweb.css`, `css/tokens/mcr.css`, `css/tokens/irp.css` or `css/tokens/delta.css`. Each file sets custom properties on the document root at zero specificity. It includes the brand palette, sizing, tab and control tokens, and text and UI font stacks. The host supplies fonts and component styles. Pages using a full theme already have these roles.
 
