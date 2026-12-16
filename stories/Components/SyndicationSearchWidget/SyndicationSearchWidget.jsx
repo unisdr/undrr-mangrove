@@ -57,6 +57,7 @@ import {
 } from './context/WidgetRootContext';
 import SearchForm from './components/SearchForm';
 import SearchResults from './components/SearchResults';
+import SearchExport from './components/SearchExport';
 import SearchProgress from './components/SearchProgress';
 import ActiveFilters from './components/ActiveFilters';
 import FacetsSidebar from './components/FacetsSidebar';
@@ -85,9 +86,11 @@ export function buildInitialSearchQuery(userConfig = {}) {
  * SyndicationSearchWidget component.
  * Main entry point for the UNDRR Syndication Search Widget.
  *
- * @param {Object} props - Component props
- * @param {Object} props.config - Widget configuration
- * @param {Object} [props.labels] - UI label overrides; merged with DEFAULT_LABELS
+ * @param {Object} props                  Component props
+ * @param {Object} props.config           Widget configuration, merged with DEFAULT_CONFIG; see the PropTypes for its fields
+ * @param {Object} [props.labels]         UI label overrides; merged with DEFAULT_LABELS
+ * @param {string} [props.lang]           UI language tag; selects the built-in catalogue, with English fallback
+ * @param {'ltr'|'rtl'|'auto'} [props.dir] Explicit text direction; otherwise known catalogue languages select their direction
  */
 export function SyndicationSearchWidget({ config, labels, lang, dir }) {
   // The widget root, attached by the inner component. Target selectors and
@@ -168,6 +171,16 @@ SyndicationSearchWidget.propTypes = {
     showFacets: PropTypes.bool,
     /** Whether visitors can see the sort selector. The configured order is retained when hidden. */
     showSort: PropTypes.bool,
+    /** Opt in to browser-generated CSV and JSON metadata downloads. */
+    showExport: PropTypes.bool,
+    /** Initial download quantity: defaults to 100; visitors may choose 1–1,000. */
+    exportDefaultCount: PropTypes.number,
+    /** Contact route for larger data requests or ongoing API access discussions. */
+    exportContactUrl: PropTypes.string,
+    /** Available export columns; null inherits all supported fields. ID/URL and paired metadata remain required. */
+    exportFields: PropTypes.arrayOf(PropTypes.string),
+    /** Endpoint for download requests; defaults to searchEndpoint. Lets consumers distinguish downloads from browsing requests. */
+    exportEndpoint: PropTypes.string,
     /**
      * CSS selector for a DOM element outside the widget where the facets
      * UI should be rendered (via React portal). Useful when a consuming
@@ -212,8 +225,10 @@ SyndicationSearchWidget.propTypes = {
         value: PropTypes.string,
       })
     ),
-    /** Facet keys to show; null shows all available facets. */
-    visibleFilters: PropTypes.arrayOf(PropTypes.string),
+    /** Facet visibility by key. Only explicit false hides a facet. */
+    visibleFilters: PropTypes.objectOf(PropTypes.bool),
+    /** Taxonomy facet keys mapped to fields containing directly assigned term IDs. */
+    directMatchFields: PropTypes.objectOf(PropTypes.string),
     /** Content type restrictions; null allows all types. */
     allowedTypes: PropTypes.arrayOf(PropTypes.string),
     /** Additional query string appended to every search request. */
@@ -226,6 +241,7 @@ SyndicationSearchWidget.propTypes = {
     sharedControls: PropTypes.shape({
       id: PropTypes.string.isRequired,
       visibleFilters: PropTypes.object,
+      directMatchFields: PropTypes.objectOf(PropTypes.string),
       allowedTypes: PropTypes.object,
       customFacets: PropTypes.array,
       defaultFilters: PropTypes.array,
@@ -361,6 +377,7 @@ function SyndicationSearchWidgetInner({ lang, dir }) {
         preserveSort: !!config.sharedControls?.id,
         initialFacets: fromHash?.facets || null,
         initialFacetOperators: fromHash?.facetOperators || null,
+        directFacets: fromHash?.directFacets,
         initialSort: config.showSort === false ? null : fromHash?.sort || null,
       })
     );
@@ -542,6 +559,7 @@ function SyndicationSearchWidgetInner({ lang, dir }) {
             aria-busy={isLoading || isPending}
           >
             {(isLoading || isPending) && <SearchProgress />}
+
             <Suspense
               fallback={
                 <SearchResultsSkeleton
@@ -559,6 +577,9 @@ function SyndicationSearchWidgetInner({ lang, dir }) {
                 activeFilterCount={activeFilterCount}
               />
             </Suspense>
+            {config.showExport && (
+              <SearchExport isStale={isPending || inputValue !== state.query} />
+            )}
           </div>
         </div>
 

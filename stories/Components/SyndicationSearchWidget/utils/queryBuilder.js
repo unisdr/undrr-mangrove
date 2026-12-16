@@ -14,6 +14,7 @@ import {
   HIGHLIGHT_CONFIG,
   SOURCE_FIELDS,
   FACET_FIELDS,
+  directMatchField,
   parseTypeValue,
   TAXONOMY_VOCABULARY_MAP,
   buildTierRanges,
@@ -39,6 +40,7 @@ const BOOLEAN_OPERATORS = ['AND', 'OR', 'NOT'];
  * @param {string} params.query - Search query string
  * @param {Object} params.facets - Active facet filters { [key]: [values] }
  * @param {Object} params.facetOperators - Operator per facet { [key]: 'OR' | 'AND' }
+ * @param {Object} params.directFacets - Facet keys requiring directly assigned terms
  * @param {Object} params.customFacets - Custom facet selections { [facetId]: [indices] }
  * @param {string} params.sortBy - Sort order: 'relevance', 'newest', 'oldest',
  *   'eventDateAsc' or 'eventDateDesc'
@@ -51,7 +53,15 @@ const BOOLEAN_OPERATORS = ['AND', 'OR', 'NOT'];
  * @returns {Object} Elasticsearch query body
  */
 export function buildQuery(
-  { query, facets, facetOperators, customFacets, sortBy, page = 1 },
+  {
+    query,
+    facets,
+    facetOperators,
+    directFacets,
+    customFacets,
+    sortBy,
+    page = 1,
+  },
   config,
   { highlight: wantHighlight = true } = {}
 ) {
@@ -60,6 +70,12 @@ export function buildQuery(
   const resultsPerPage = config.resultsPerPage || 50;
   const facetCountToShow = config.facetCountToShow || 500;
   const facetFields = config.facetFields || FACET_FIELDS;
+
+  const indexField = key =>
+    (directFacets?.[key] &&
+      facets?.[key]?.length &&
+      directMatchField(config, key)) ||
+    key;
 
   // Calculate the 'from' offset for pagination (0-based)
   const from = (page - 1) * resultsPerPage;
@@ -88,7 +104,13 @@ export function buildQuery(
       Object.values(customFacets).some(v => Array.isArray(v) && v.length > 0));
   const postFilter =
     facetsActive || hasActiveFacets
-      ? buildPostFilter(facets, facetOperators, customFacets, config)
+      ? buildPostFilter(
+          facets,
+          facetOperators,
+          customFacets,
+          config,
+          indexField
+        )
       : null;
 
   const isCardMode =
@@ -114,7 +136,12 @@ export function buildQuery(
   // Skip aggregations when facets are hidden: avoids unnecessary server work
   // and response payload for syndication embeds that only show result cards.
   if (facetsActive || config.sharedControls?.id) {
-    result.aggs = buildAggregations(facetFields, facetCountToShow, config);
+    result.aggs = buildAggregations(
+      facetFields,
+      facetCountToShow,
+      config,
+      indexField
+    );
   }
 
   // Only add post_filter if there are active facet filters
@@ -296,7 +323,13 @@ function buildYearRange(year, yearField) {
  * Applied after aggregations for disjunctive faceting.
  * @private
  */
-function buildPostFilter(facets, facetOperators, customFacets, config) {
+function buildPostFilter(
+  facets,
+  facetOperators,
+  customFacets,
+  config,
+  indexField
+) {
   const filters = [];
 
   // Add custom facet filters (editor-defined dropdowns)
@@ -379,22 +412,23 @@ function buildPostFilter(facets, facetOperators, customFacets, config) {
     }
 
     // Standard facet filters
+    const field = indexField(key);
     if (values.length === 1) {
       // Single value - always use term query
       filters.push({
-        term: { [key]: values[0] },
+        term: { [field]: values[0] },
       });
     } else if (operator === 'AND') {
       // AND: must match ALL selected values
       filters.push({
         bool: {
-          must: values.map(v => ({ term: { [key]: v } })),
+          must: values.map(v => ({ term: { [field]: v } })),
         },
       });
     } else {
       // OR: match ANY selected value (default behavior)
       filters.push({
-        terms: { [key]: values },
+        terms: { [field]: values },
       });
     }
   }
@@ -925,7 +959,7 @@ function buildHighlight(highlight) {
  * Selected values are preserved in dropdowns via the UI component.
  * @private
  */
-function buildAggregations(facetFields, facetCount, config) {
+function buildAggregations(facetFields, facetCount, config, indexField) {
   const aggs = {};
 
   // Standard field aggregations
@@ -934,7 +968,7 @@ function buildAggregations(facetFields, facetCount, config) {
 
     aggs[field.key] = {
       terms: {
-        field: field.key,
+        field: indexField(field.key),
         size: facetCount,
       },
     };

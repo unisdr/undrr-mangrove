@@ -13,7 +13,7 @@ The `Drawer` component provides an accessible off-canvas drawer and floating pan
 
 - **Positions**: `start` and `end` follow text direction (they swap in RTL), plus `bottom` for a sheet.
 - **Variants**: a modal off-canvas drawer (with backdrop) or a non-modal floating panel (`isFloatingPanel`).
-- **Accessibility**: `role="dialog"` named by the title, `aria-modal` while a backdrop drawer is open, focus moves to the close button on open, Tab stays inside a modal drawer, focus returns to the trigger on close, and Escape closes it. A closed drawer is `inert` and hidden, so its controls cannot be reached.
+- **Accessibility**: `role="dialog"` named by the title, `aria-modal` while a backdrop drawer is open, focus moves to the close button on open, Tab stays inside a modal drawer, focus returns to the trigger on close, and Escape closes it. In React, a nested popup can call `event.preventDefault()` when it handles Escape. Focus then stays in the drawer until the next unhandled Escape. A closed drawer is `inert` and hidden, so its controls cannot be reached.
 - **Content safety**: string `children` and `footer` render as plain text. Server-rendered markup goes through `bodyHtml` / `footerHtml`, which are sanitised with DOMPurify.
 - **Translations**: the close button label comes from `labels.closeLabel`.
 
@@ -90,7 +90,7 @@ Use matching CSS and JavaScript versions.
 ```html
 <link
   rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.4.0/css/style.css"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
 />
 
 <button
@@ -125,7 +125,7 @@ Use matching CSS and JavaScript versions.
 
 <script
   type="module"
-  src="https://assets.undrr.org/mangrove/2.4.0/js/drawer.js"
+  src="https://assets.undrr.org/mangrove/2.7.0/js/drawer.js"
 ></script>
 ```
 
@@ -292,6 +292,8 @@ explains language matching, fallback, direction and hydration precedence.
 for consumers needing the same strings outside React.
 
 ## Changelog
+
+- **1.2.1**, 2026-12-16 ([#1088](https://github.com/unisdr/undrr-mangrove/pull/1088)) — React drawers and floating panels stay open when a nested control consumes Escape with `preventDefault()`.
 
 - **1.2**, 2026-10-26 ([unisdr/undrr-mangrove#1428](https://github.com/unisdr/undrr-mangrove/issues/1428)): Adopts the shared runtime UI translation contract, preserving explicit label overrides and language metadata. Storybook uses the production language selection; contributor guidance describes catalogue maintenance.
 

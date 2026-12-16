@@ -79,7 +79,7 @@ export const DOMAINS = [
   {
     id: 'ariseglobalnetwork_org',
     name: 'ARISE',
-    url: 'https://arise.undrr.org',
+    url: 'https://www.ariseglobalnetwork.org',
   },
 ];
 
@@ -104,6 +104,7 @@ export const CONTENT_TYPES = [
   { id: 'hazard_information_profile', name: 'Hazard information profile' },
   { id: 'conference', name: 'Conference' },
   { id: 'commitment', name: 'Commitment' },
+  { id: 'short_update', name: 'Short update' },
   { id: 'focal_point', name: 'Focal point' },
   { id: 'people', name: 'People' },
 ];
@@ -613,7 +614,7 @@ export const DEFAULT_CONFIG = {
   // URL Hash Sync
   enableHashSync: 'auto',
 
-  // Analytics: regions are `${analyticsRegionPrefix}-form|results|facets`
+  // Analytics: regions are `${analyticsRegionPrefix}-form|results|facets|download`
   analyticsRegionPrefix: 'undrr-search',
 
   // Default search query and sort
@@ -623,6 +624,10 @@ export const DEFAULT_CONFIG = {
 
   // UI element visibility
   showSort: true,
+  showExport: false,
+  exportFields: null,
+  exportDefaultCount: 100,
+  exportContactUrl: 'https://www.preventionweb.net/contact',
   showSearchBox: true,
   showResultsCount: true,
   showSearchTimer: false,
@@ -634,6 +639,7 @@ export const DEFAULT_CONFIG = {
   // Default filter state
   defaultFilters: [{ key: '_language', value: 'en' }],
   visibleFilters: null,
+  directMatchFields: null,
 
   // Type restrictions
   allowedTypes: null,
@@ -814,6 +820,24 @@ export function isTaxonomyTermResult(source) {
 export function isFilterVisible(key, visibleFilters) {
   if (!visibleFilters) return true;
   return visibleFilters[key] !== false;
+}
+
+/** Only configured, visible taxonomy facets may switch to a direct index field. */
+export function directMatchField(config, key) {
+  const name = config.directMatchFields?.[key];
+  if (
+    typeof name !== 'string' ||
+    !/^[a-z][a-z0-9_]*$/.test(name) ||
+    (!config.sharedControls?.id && resolveFacetsLayout(config) === false) ||
+    !isFilterVisible(key, config.visibleFilters)
+  )
+    return null;
+  const fields = config.facetFields || FACET_FIELDS;
+  return fields.some(
+    field => field.key === key && field.labelSource === 'taxonomy'
+  ) && !fields.some(field => field.key === name)
+    ? name
+    : null;
 }
 
 /**
@@ -1035,7 +1059,7 @@ export function buildTierFilter(field, tierNames, tierRanges) {
  * with two widgets gives each its own prefix to tell their clicks apart.
  *
  * @param {Object} config - Widget config
- * @param {'form'|'results'|'facets'} part - Part of the widget
+ * @param {'form'|'results'|'facets'|'download'} part - Part of the widget
  * @returns {string} For example `undrr-search-results`
  */
 export function analyticsRegion(config, part) {

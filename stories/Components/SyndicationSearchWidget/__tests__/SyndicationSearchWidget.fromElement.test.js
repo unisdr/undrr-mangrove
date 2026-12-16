@@ -1,3 +1,4 @@
+import { directMatchField } from '../utils/constants';
 import syndicationSearchWidgetFromElement from '../SyndicationSearchWidget.fromElement';
 
 function makeContainer(attrs = {}) {
@@ -305,4 +306,75 @@ test('reads only an explicit valid shared-controls group from JSON', () => {
   expect(syndicationSearchWidgetFromElement(element).config).not.toHaveProperty(
     'sharedControls'
   );
+});
+
+test('reads opt-in export settings without requiring a Drupal endpoint change', () => {
+  expect(
+    syndicationSearchWidgetFromElement(
+      makeContainer({
+        'show-export': 'true',
+        'export-default-count': '10',
+        'export-contact-url': '/contact',
+        'export-endpoint': '/search-endpoint',
+      })
+    ).config
+  ).toEqual({
+    showExport: true,
+    exportDefaultCount: 10,
+    exportContactUrl: '/contact',
+    exportEndpoint: '/search-endpoint',
+  });
+  expect(
+    syndicationSearchWidgetFromElement(
+      makeContainer({ 'show-export': 'false' })
+    ).config.showExport
+  ).toBe(false);
+});
+
+test.each(['[]', '["title","theme_names"]', '{bad', 'null', '{}'])(
+  'explicit export field attributes stay distinct from inheritance: %s',
+  value => {
+    const parsed = syndicationSearchWidgetFromElement(
+      makeContainer({ 'export-fields': value })
+    ).config;
+    expect(parsed.exportFields).toEqual(
+      value === '["title","theme_names"]' ? ['title', 'theme_names'] : []
+    );
+    expect(
+      syndicationSearchWidgetFromElement(makeContainer()).config
+    ).not.toHaveProperty('exportFields');
+  }
+);
+
+it('reads the direct field mapping and ignores malformed data', () => {
+  const mapping = { field_country_region: 'field_country_region_direct' };
+  const parse = value =>
+    syndicationSearchWidgetFromElement(
+      makeContainer({ 'direct-match-fields': value })
+    ).config;
+  expect(parse(JSON.stringify(mapping)).directMatchFields).toEqual(mapping);
+  for (const bad of ['{', '[]', 'null', '"field_country_region"']) {
+    expect(parse(bad).directMatchFields).toBeUndefined();
+  }
+});
+
+it('respects hidden taxonomy facets and isolates malformed visibility settings', () => {
+  const parse = visibility =>
+    syndicationSearchWidgetFromElement(
+      makeContainer({
+        'visible-filters': visibility,
+        'direct-match-fields':
+          '{"field_country_region":"field_country_region_direct"}',
+      })
+    ).config;
+  const hidden = parse('{"field_country_region":false}');
+  expect(hidden.visibleFilters).toEqual({ field_country_region: false });
+  expect(directMatchField(hidden, 'field_country_region')).toBeNull();
+  for (const bad of ['{', '[]', 'null', '"field_country_region"']) {
+    const config = parse(bad);
+    expect(config.visibleFilters).toBeUndefined();
+    expect(directMatchField(config, 'field_country_region')).toBe(
+      'field_country_region_direct'
+    );
+  }
 });

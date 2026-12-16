@@ -21,6 +21,7 @@ import { SORT_VALUES, SUBTYPE_FIELD_TO_PARENT } from './constants';
 
 const FACET_PREFIX = 'f.';
 const OPERATOR_PREFIX = 'op.';
+const DIRECT_PREFIX = 'direct.';
 const TAB_PREFIX = 't.';
 const OPERATORS = ['OR', 'AND'];
 const SEARCH_PARAMS = ['query', 'page', 'sort', 'label'];
@@ -78,7 +79,7 @@ function isValidFacetValue(key, value) {
  * @param {number} [options.maxPage] - Highest valid page; a larger `page`
  *   is ignored (treated as page 1)
  * @returns {{query: (string|null), page: (number|null), label: (string|null),
- *   sort: (string|null), facets: (Object|null), facetOperators: Object}}
+ *   sort: (string|null), facets: (Object|null), facetOperators: Object, directFacets?: Object}}
  *   `facets` is null when the hash has no valid `f.*` params, meaning
  *   "use the configured defaults".
  */
@@ -95,6 +96,7 @@ export function parseHashState(
 
   const facets = {};
   const facetOperators = {};
+  const directFacets = {};
   for (const name of new Set(params.keys())) {
     if (!name.startsWith(FACET_PREFIX)) continue;
     const key = name.slice(FACET_PREFIX.length);
@@ -109,6 +111,12 @@ export function parseHashState(
   for (const key of Object.keys(facets)) {
     const operator = params.get(`${OPERATOR_PREFIX}${key}`);
     if (OPERATORS.includes(operator)) facetOperators[key] = operator;
+    if (
+      params.get(`${DIRECT_PREFIX}${key}`) === '1' &&
+      facetFields.some(field => field.key === key && field.canMatchDirect)
+    ) {
+      directFacets[key] = true;
+    }
   }
 
   const selectedTabs = {};
@@ -134,6 +142,7 @@ export function parseHashState(
     sort: SORT_VALUES.includes(sortParam) ? sortParam : null,
     facets: Object.keys(facets).length > 0 ? facets : null,
     facetOperators,
+    ...(Object.keys(directFacets).length ? { directFacets } : {}),
   };
 }
 
@@ -177,7 +186,7 @@ export function facetsEqual(a, b) {
  * its default state keeps a clean URL. When written, all facets are written,
  * including default ones, so the link reproduces the state exactly.
  *
- * @param {Object} state - `{ query, page, sortBy, facets, facetOperators }`
+ * @param {Object} state - `{ query, page, sortBy, facets, facetOperators, directFacets }`
  * @param {Object} options
  * @param {Array<{key: string}>} options.facetFields - Active facet fields
  * @param {Object} options.defaultFacets - Facets from `defaultFilters`
@@ -185,7 +194,7 @@ export function facetsEqual(a, b) {
  * @returns {string} Hash string
  */
 export function buildHashString(
-  { query, page, sortBy, facets, facetOperators, customFacets },
+  { query, page, sortBy, facets, facetOperators, directFacets, customFacets },
   { facetFields, defaultFacets, defaultSort, tabFacets = [] }
 ) {
   const params = new URLSearchParams();
@@ -195,15 +204,18 @@ export function buildHashString(
     params.set('sort', sortBy);
   }
 
-  const hasAndConstraint = facetFields.some(
-    ({ key }) =>
-      facetOperators?.[key] === 'AND' && new Set(facets?.[key] || []).size > 1
+  const hasMatchConstraint = facetFields.some(
+    ({ key, canMatchDirect }) =>
+      (canMatchDirect && directFacets?.[key] && facets?.[key]?.length) ||
+      (facetOperators?.[key] === 'AND' && new Set(facets?.[key] || []).size > 1)
   );
-  if (!facetsEqual(facets, defaultFacets) || hasAndConstraint) {
-    for (const { key } of facetFields) {
+  if (!facetsEqual(facets, defaultFacets) || hasMatchConstraint) {
+    for (const { key, canMatchDirect } of facetFields) {
       const values = facets?.[key];
       if (!values || values.length === 0) continue;
       values.forEach(value => params.append(`${FACET_PREFIX}${key}`, value));
+      if (canMatchDirect && directFacets?.[key])
+        params.set(`${DIRECT_PREFIX}${key}`, '1');
       const operator = facetOperators?.[key];
       if (operator === 'AND' && values.length > 1) {
         params.set(`${OPERATOR_PREFIX}${key}`, operator);

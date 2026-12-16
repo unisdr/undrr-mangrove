@@ -202,3 +202,174 @@ describe('SyndicationSearchWidget URL hash state', () => {
     expect(window.location.hash).toContain('sort=eventDateDesc');
   });
 });
+
+it('groups a URL-restored subtype missing from the response beside its parent', async () => {
+  const baseFetch = mockFetch();
+  global.fetch = jest.fn(url =>
+    String(url).includes('/api/v1/taxonomy')
+      ? baseFetch(url)
+      : Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              hits: { hits: [], total: { value: 10 } },
+              aggregations: {
+                type: {
+                  buckets: [
+                    { key: 'news', doc_count: 10 },
+                    { key: 'publication', doc_count: 5 },
+                  ],
+                },
+                field_news_type: { buckets: [{ key: '751', doc_count: 8 }] },
+              },
+            }),
+        })
+  );
+  window.history.replaceState(
+    null,
+    '',
+    '/search#query=climate&f.type=field_news_type%3A754'
+  );
+  render(<SyndicationSearchWidget config={CONFIG} />);
+  await waitFor(() => expect(chipLabels()).toContain('News: Feature'));
+  const trigger = document.querySelector('[data-facet-key="type"] button');
+  fireEvent.click(trigger);
+  await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(4));
+  expect(
+    Array.from(
+      document.querySelectorAll('[role="option"] .mg-select__option-label')
+    ).map(el => el.textContent)
+  ).toEqual(['News', 'Update', 'News: Feature', 'Publication']);
+  const restored = screen.getByRole('option', { name: /News: Feature/ });
+  expect(restored).toHaveAttribute('aria-selected', 'true');
+  expect(restored).toHaveClass('mg-select__option--subtype');
+  fireEvent.click(restored);
+  expect(chipLabels()).not.toContain('News: Feature');
+});
+
+describe('optional direct taxonomy matching', () => {
+  const config = {
+    ...CONFIG,
+    directMatchFields: { field_hazard: 'field_hazard_direct' },
+    customFilters: ['field_country_region:70'],
+  };
+  const toggle = () =>
+    screen.getByRole('checkbox', { name: 'Include child terms' });
+
+  it('switches the index field and counts, keeps fixed filters and restores via browser history', async () => {
+    window.history.replaceState(null, '', '/search#page=2&f.field_hazard=12');
+    render(<SyndicationSearchWidget config={config} />);
+    await waitFor(() => expect(toggle()).toBeChecked());
+    await waitFor(() => expect(lastSearchBody()?.from).toBeGreaterThan(0));
+    fireEvent.click(toggle());
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        term: { field_hazard_direct: '12' },
+      })
+    );
+    const body = lastSearchBody();
+    expect(body.from).toBe(0);
+    expect(body.aggs.field_hazard.terms.field).toBe('field_hazard_direct');
+    expect(body.query.function_score.query.bool.filter).toContainEqual({
+      query_string: { query: 'field_country_region:70' },
+    });
+    expect(chipLabels()).toEqual(['Flood (Directly tagged only)']);
+    expect(window.location.hash).toBe(
+      '#f.field_hazard=12&direct.field_hazard=1'
+    );
+    await act(async () => window.history.back());
+    await waitFor(() => expect(toggle()).toBeChecked());
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        term: { field_hazard: '12' },
+      })
+    );
+    expect(lastSearchBody().aggs.field_hazard.terms.field).toBe('field_hazard');
+  });
+
+  it('reapplies the direct mode on manual hash edits and drops it on clear all', async () => {
+    render(<SyndicationSearchWidget config={config} />);
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        term: { _language: 'en' },
+      })
+    );
+    await act(async () => {
+      window.location.hash =
+        '#f.field_hazard=12&f.field_hazard=34&direct.field_hazard=1&op.field_hazard=AND';
+    });
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        bool: {
+          must: [
+            { term: { field_hazard_direct: '12' } },
+            { term: { field_hazard_direct: '34' } },
+          ],
+        },
+      })
+    );
+    expect(toggle()).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: /clear all/i }));
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        term: { _language: 'en' },
+      })
+    );
+    expect(window.location.hash).toBe('');
+    expect(chipLabels()).toEqual([]);
+  });
+
+  it('accepts a direct link to selected defaults and clears the mode with the last chip', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/search#f.field_hazard=12&direct.field_hazard=1'
+    );
+    render(
+      <SyndicationSearchWidget
+        config={{
+          ...config,
+          defaultFilters: [{ key: 'field_hazard', value: '12' }],
+        }}
+      />
+    );
+    const remove = await screen.findByRole('button', {
+      name: /Flood \(Directly tagged only\)/,
+    });
+    expect(toggle()).not.toBeChecked();
+    await waitFor(() =>
+      expect(lastSearchBody()?.post_filter).toEqual({
+        term: { field_hazard_direct: '12' },
+      })
+    );
+    fireEvent.click(remove);
+    await waitFor(() => expect(lastSearchBody()?.post_filter).toBeUndefined());
+    expect(window.location.hash).toBe('');
+    expect(chipLabels()).toEqual([]);
+  });
+
+  it.each([
+    CONFIG,
+    { ...config, visibleFilters: { field_hazard: false } },
+    { ...config, facets: false },
+  ])(
+    'ignores a direct mode in the URL unless the host offers it',
+    async settings => {
+      window.history.replaceState(
+        null,
+        '',
+        '/search#f.field_hazard=12&direct.field_hazard=1'
+      );
+      render(<SyndicationSearchWidget config={settings} />);
+      await waitFor(() =>
+        expect(lastSearchBody()?.post_filter).toEqual({
+          term: { field_hazard: '12' },
+        })
+      );
+      expect(
+        screen.queryByRole('checkbox', { name: 'Include child terms' })
+      ).toBeNull();
+      expect(window.location.hash).toBe('#f.field_hazard=12');
+    }
+  );
+});

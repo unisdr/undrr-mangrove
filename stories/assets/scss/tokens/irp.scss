@@ -1,0 +1,6 @@
+@use "standalone" as *;
+@use "../generated/tokens-irp" as *;
+
+@include standalone {
+  @include mg-tokens-irp;
+}
