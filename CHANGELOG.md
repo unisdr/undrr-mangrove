@@ -1,13 +1,6 @@
 # Changelog
 
-Detailed change records live in two places:
-
-- **Project releases**: library-wide version history in the GitHub Releases of `unisdr/undrr-mangrove`, readable only when signed in as a member while the `unisdr` organization is flagged. The release sections below cover the same versions.
-- **Component changelogs**: Each component's MDX file has a `## Changelog` section with per-component version history. Browse them in [Storybook](https://mangrove.undrr.org/) or in the `stories/` directory.
-
-For the changelog format specification, see the [component contribution guide](https://mangrove.undrr.org/?path=/docs/contributing-component-standards--docs#changelog-format).
-
-This file collects only cross-cutting library-wide notes that don't fit either location above (e.g. repo-wide build / tooling / policy changes).
+Find new features, fixes and upgrade steps by version below. For changes to a single component, open its documentation in [Storybook](https://mangrove.undrr.org/) and look for **Changelog**.
 
 ## Unreleased
 
@@ -16,7 +9,46 @@ This file collects only cross-cutting library-wide notes that don't fit either l
 
 - **Breaking, pending the Drupal migration:** Retired the FontAwesome icon-font fallback, `fa-*` aliases (including `.fa-before` and `.fa-2x`), React `fa-*` icon names, `$mgIconFontPath` and the published `fonts/mangrove-icon-set/` assets. SVG icons continue through `mg-icon-*`. This must ship in a release that explicitly announces the breaking change, after [undrr/web-backlog#3185](https://gitlab.com/undrr/web-backlog/-/issues/3185) is deployed and verified in production. See [migration and release gate](docs/ICON-FONT-RETIREMENT.md) and [unisdr/undrr-mangrove#906](https://github.com/unisdr/undrr-mangrove/issues/906).
 - Established `release/3.0` as an integration branch with build/test coverage, isolated Storybook artifacts and Chromatic previews. Stable Pages/dist publication remains on main and npm remains tag/manual. Scope and release gates: [unisdr/undrr-mangrove#1379](https://github.com/unisdr/undrr-mangrove/issues/1379).
-- **Standalone brand tokens.** Applications can load one of five [token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens-unreleased) without component styles or JavaScript. Ten control colour roles are also available in full themes.
+
+## 2.7.0, 2026-12-16
+
+See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.7.0) for full details.
+
+Mangrove 2.7.0 adds a searchable React ComboBox and standalone brand tokens. It also improves syndicated search, layouts and form accessibility.
+
+### Breaking and visible changes
+
+- **Search tips appear beside the search box.** Check the placement of the help button. Standalone embeds now honour explicit `false` values in `data-visible-filters`, so review which filters remain visible. ([#1569](https://github.com/unisdr/undrr-mangrove/pull/1569))
+- **Syndicated layouts use Mangrove classes.** Deploy the new CSS before switching Drupal to the new button and grid markup. Use `mg-grid--template` with an inline `--mg-grid-template` property on the grid for custom widths. Columns stack below 900 px unless you add `mg-grid--unstacked`. ([#1567](https://github.com/unisdr/undrr-mangrove/pull/1567))
+
+### New features
+
+- **ComboBox.** Use the [searchable field](https://mangrove.undrr.org/?path=/docs/components-forms-combobox--docs) for suggestions or free text. Install `react-aria-components@^1.23.0` alongside React and React DOM 18 or later, import `components/ComboBox.js`, and load `css/combo-box.css` with a theme or standalone token sheet. Keep native Select for fixed choices. ([#1572](https://github.com/unisdr/undrr-mangrove/pull/1572))
+- **Brand tokens.** Load one of the five [standalone token stylesheets](docs/CDN-REFERENCE.md#standalone-brand-tokens) to use Mangrove values without component styles or JavaScript. Ten control colour roles are also available in full themes. ([#1571](https://github.com/unisdr/undrr-mangrove/pull/1571))
+- **Syndicated search.** Visitors can see query examples in seven languages and, on configured sites, narrow results to explicitly tagged terms. Configure and reindex the Drupal direct term field before enabling the child-term checkbox with `directMatchFields`. ([#1569](https://github.com/unisdr/undrr-mangrove/pull/1569))
+
+### Bug fixes and hardening
+
+- **Drawer and forms.** Escape dismisses suggestions before closing the drawer. Required ComboBox labels keep a stable accessible name, and a dashed border identifies invalid fields in forced colours. ([#1570](https://github.com/unisdr/undrr-mangrove/pull/1570), [#1576](https://github.com/unisdr/undrr-mangrove/pull/1576))
+- **Cards and syndicated layouts.** Stacked vertical cards stay inside their columns. Button alignment and custom grid widths work without CMS styles. Secondary buttons keep their borders in primary highlights and highlighted quotes lose extra host stripes. ([#1564](https://github.com/unisdr/undrr-mangrove/pull/1564), [#1567](https://github.com/unisdr/undrr-mangrove/pull/1567))
+- **Regression coverage.** The default ARISE list view now has a test for the URL handling shipped in 2.6.1. CI also checks syndicated layouts without CMS styles. ([#1560](https://github.com/unisdr/undrr-mangrove/pull/1560), [#1577](https://github.com/unisdr/undrr-mangrove/pull/1577))
+
+### Documentation and discoverability
+
+- **Release notes and examples.** Find the latest changes on the introduction page or under Getting started. The component gallery now distinguishes native Select from searchable ComboBox. The ComboBox quick start includes the styles and imports you need in a React application. ([#1579](https://github.com/unisdr/undrr-mangrove/pull/1579), [#1580](https://github.com/unisdr/undrr-mangrove/pull/1580))
+- **React integration.** The guide covers the optional peer, stylesheet and component import. The assembled example demonstrates a multilingual field in a themed Drawer. ([#1576](https://github.com/unisdr/undrr-mangrove/pull/1576))
+
+### Dependencies
+
+- **Icons and consent.** Lucide 1.89.0 updates the SVG for `.mg-icon-link`. The build uses vanilla-cookieconsent 3.3.1 and Storybook 11.0.3 and includes security fixes in transitive dependencies. ([#1573](https://github.com/unisdr/undrr-mangrove/pull/1573))
+
+### CDN
+
+After the separate shared-web-assets production deployment, use the versioned stylesheet.
+
+```html
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.7.0/css/style.css" />
+```
 
 ## 2.6.1, 2026-12-08
 

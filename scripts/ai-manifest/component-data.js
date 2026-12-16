@@ -1724,6 +1724,7 @@ npm run build</code></pre>
     cssClasses: [
       'mg-combobox',
       'mg-combobox__label',
+      'mg-combobox__label--required',
       'mg-combobox__control',
       'mg-combobox__input',
       'mg-combobox__trigger',

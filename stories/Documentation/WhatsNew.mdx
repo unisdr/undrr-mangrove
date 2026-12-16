@@ -1,0 +1,12 @@
+import { Meta, Markdown } from '@storybook/addon-docs/blocks';
+import { linkDocsPages } from './docsPageLinks';
+
+<Meta title="Getting started/Release notes – What’s new" />
+
+# What’s new in Mangrove
+
+[Compare earlier versions in the changelog](?path=/docs/contributing-changelog--docs) or [upgrade from 1.x](?path=/docs/getting-started-release-notes-v2-0--docs).
+
+<Markdown>
+  {linkDocsPages(import.meta.env.MANGROVE_RELEASE.notes, 'CHANGELOG.md')}
+</Markdown>

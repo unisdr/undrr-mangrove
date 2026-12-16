@@ -13,6 +13,8 @@ import figcaptionImage from '../../assets/images/figcaption.jpg';
 import logo from '../../assets/images/undrr-logo-white.svg';
 import './intro-landing.css';
 
+const release = import.meta.env.MANGROVE_RELEASE;
+
 const destinations = [
   {
     icon: 'mg-icon mg-icon-graduation-cap',
@@ -162,6 +164,35 @@ export function IntroLanding() {
         contained
         size="immersive"
       />
+
+      <section className="mg-intro__release" aria-labelledby="mg-intro-release">
+        <h2 id="mg-intro-release">What’s new in {release.version}</h2>
+        {release.summary && <p>{release.summary}</p>}
+        <div className="mg-intro__release-links">
+          <a
+            href="./?path=/docs/getting-started-release-notes-what-s-new--docs"
+            target="_top"
+          >
+            Read the release notes
+          </a>
+          {release.summary?.includes('ComboBox') && (
+            <a
+              href="./?path=/docs/components-forms-combobox--docs"
+              target="_top"
+            >
+              Explore ComboBox
+            </a>
+          )}
+          {release.summary?.includes('brand tokens') && (
+            <a
+              href="./?path=/docs/getting-started-integration-cdn-reference--docs#standalone-brand-tokens"
+              target="_top"
+            >
+              Use brand tokens
+            </a>
+          )}
+        </div>
+      </section>
 
       <section
         className="mg-intro__statement mg-grid mg-grid__col-2"
