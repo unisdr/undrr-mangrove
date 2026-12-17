@@ -5,10 +5,10 @@
  * probes in ColorSwatch — no hardcoded hex values to maintain.
  */
 
-import ariseLogo from '../../../assets/images/arise-logo-white.svg';
 import deltaLogo from '../../../assets/images/delta-logo-placeholder.svg';
 
 const CDN = 'https://assets.undrr.org/logos';
+const ariseLogo = `${CDN}/arise/arise-logo-white.svg`;
 
 /**
  * CSS class → property mappings for probing theme colors from the DOM.
@@ -146,7 +146,7 @@ export const themes = {
       variants: [
         {
           label: 'White logo (SVG)',
-          url: 'https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg',
+          url: ariseLogo,
         },
       ],
     },

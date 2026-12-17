@@ -2736,7 +2736,7 @@ Logo sources:
 - UNDRR: https://assets.undrr.org/logos/undrr/undrr-logo-blue.svg (blue, white, square variants)
 - PreventionWeb: https://assets.undrr.org/logos/pw/pw-logo.svg
 - IRP: https://assets.undrr.org/logos/irp/irp-logo.svg
-- ARISE (white on a dark background): https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg
+- ARISE (white on a dark background): https://assets.undrr.org/logos/arise/arise-logo-white.svg
 - MCR2030 and DELTA: not yet on CDN
 - Safety zone equals the width of the "U" in UNDRR. Do not place on busy backgrounds. Use inverse (white) variant on dark backgrounds.
 
