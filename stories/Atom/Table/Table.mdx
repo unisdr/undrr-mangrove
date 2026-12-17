@@ -210,9 +210,12 @@ The table component handles all the responsive heavy lifting for you, so you can
 - RTL (right-to-left) language support is built-in
 - **Sortable tables require JavaScript.** The `aria-sort` attribute on `<th>` must be toggled between `ascending`, `descending`, and `none` when the user activates the sort button. Only one column should carry `aria-sort` at a time (remove it from others). A static `aria-sort` without JS updates is worse than omitting it, because it gives screen reader users stale information.
 - Sort buttons get their accessible name from their text content. For richer context, consider adding visually-hidden text (e.g. `<span class="mg-u-sr-only">Sort by </span>Filename`)
+- **Do not use hover-only ellipsis truncation:** Never hide cell content behind `text-overflow: ellipsis` with a `title` attribute or hover-only tooltip as the only way to read the full value (WCAG 2.2 SC 1.4.13 excludes touch, keyboard and screen-magnifier users). Keep `.mg-table`'s natural text wrapping or provide a keyboard-accessible disclosure.
+- **Keep visible filter text in `aria-label`:** When filter triggers sit above a data table, preserve the visible button text inside `aria-label` (or combine label and value via `aria-labelledby`) so voice-control activation works (WCAG 2.2 SC 2.5.3 Label in Name). See [Accessibility](?path=/docs/getting-started-accessibility--docs) and [Data visualization guidance](?path=/docs/design-decisions-data-visualization--docs).
 
 ## Changelog
 
+- **2.4.3**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Documentation only. Added accessibility guidance against hover-only ellipsis truncation (WCAG 2.2 SC 1.4.13) and dropping visible filter text from `aria-label` (WCAG 2.2 SC 2.5.3 Label in Name), cross-linking the accessibility and data visualization guides.
 - **2.4.2**, 2026-10-29 ([#1432](https://github.com/unisdr/undrr-mangrove/issues/1432)): Data-table headers preserve authored case instead of forcing uppercase; write headings in sentence case and retain legitimate acronyms.
 
 - **2.4.1**, 2026-09-20 ([#1215](https://github.com/unisdr/undrr-mangrove/issues/1215)): Fixed data-table body and code-cell font sizes losing to the base cell rule. Combined small/data tables retain compact headers and smaller code cells. Numeric cell alignment now also wins over the base start alignment.
