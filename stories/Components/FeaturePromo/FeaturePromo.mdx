@@ -1,0 +1,131 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FeaturePromoStories from './FeaturePromo.stories';
+
+<Meta of={FeaturePromoStories} />
+
+> If you are creating or modifying this component, see [docs/REVIEW-CHECKLIST.md](https://mangrove.undrr.org/?path=/docs/contributing-build-a-component-review-checklist--docs) for Mangrove's component standards.
+
+# Feature Promo
+
+A full-width editorial spotlight placing a large image beside a coloured content panel that partially overlaps the image. Use it to anchor a page section around a key publication, initiative, or campaign.
+
+## Features
+
+- **CSS Grid overlap layout**: Image and panel share grid rows for a precise, overlap effect
+- **Reverse variant**: Flip image to the right with `reverse`
+- **Two colour variants**: `primary`, `secondary` — driven by theme tokens
+- **Configurable heading level**: `headlineLevel` (2–6) for correct document outline
+- **Optional CTA**: Link is rendered only when both `ctaLabel` and `ctaUrl` are supplied
+- **External link support**: Adds `target="_blank"` and `rel="noopener noreferrer"` when `ctaExternal` is set
+- **Image alternatives**: Image alt text controls assistive-technology visibility.
+
+## Examples
+
+### Primary (default)
+
+<Canvas of={FeaturePromoStories.Primary} />
+
+### Secondary
+
+<Canvas of={FeaturePromoStories.Secondary} />
+
+### Image right (reverse)
+
+<Canvas of={FeaturePromoStories.ImageRight} />
+
+### Without summary
+
+<Canvas of={FeaturePromoStories.NoSummary} />
+
+### Without CTA
+
+<Canvas of={FeaturePromoStories.NoCta} />
+
+### External CTA link
+
+<Canvas of={FeaturePromoStories.ExternalLink} />
+
+## Usage
+
+### CSS classes
+
+```html
+<!-- Image left, primary panel -->
+<section class="mg-feature-promo mg-feature-promo--primary">
+  <div class="mg-feature-promo__media">
+    <img
+      src="photo.jpg"
+      alt="Descriptive alt text"
+      class="mg-feature-promo__image"
+    />
+  </div>
+  <div class="mg-feature-promo__panel">
+    <h2 class="mg-feature-promo__heading">Heading text</h2>
+    <p class="mg-feature-promo__summary">Optional summary.</p>
+    <a href="/path" class="mg-feature-promo__cta mg-button mg-button-primary">
+      CTA label
+    </a>
+  </div>
+</section>
+
+<!-- Image right (reverse) -->
+<section
+  class="mg-feature-promo mg-feature-promo--secondary mg-feature-promo--reverse"
+>
+  <!-- same interior structure -->
+</section>
+```
+
+### Props
+
+| Prop            | Type                       | Default     | Description                                             |
+| --------------- | -------------------------- | ----------- | ------------------------------------------------------- |
+| `image`         | `string`                   | —           | Image URL (**required**)                                |
+| `imageAlt`      | `string`                   | —           | Alt text; use `""` for decorative images (**required**) |
+| `heading`       | `string`                   | —           | Panel heading text (**required**)                       |
+| `summary`       | `string`                   | —           | Body text beneath the heading                           |
+| `ctaLabel`      | `string`                   | —           | CTA link label; omit to hide CTA                        |
+| `ctaUrl`        | `string`                   | —           | CTA link href; omit to hide CTA                         |
+| `ctaExternal`   | `boolean`                  | `false`     | Opens CTA in a new tab with `noopener`                  |
+| `reverse`       | `boolean`                  | `false`     | Flips layout so image is on the right                   |
+| `variant`       | `'primary' \| 'secondary'` | `'primary'` | Panel colour variant                                    |
+| `headlineLevel` | `2 \| 3 \| 4 \| 5 \| 6`    | `2`         | Semantic heading level                                  |
+| `className`     | `string`                   | `''`        | Additional CSS classes on the root element              |
+
+### Colour variants
+
+| Variant     | Panel background         | White text across five themes |
+| ----------- | ------------------------ | ----------------------------- |
+| `primary`   | Theme interactive colour | 4.71:1 to 12.03:1             |
+| `secondary` | Sendai purple            | 7.09:1                        |
+
+Both presets meet the WCAG AA and Mangrove perceptual thresholds for body text.
+White text on bright Sendai turquoise (2.71:1) or orange (2.95:1) fails even
+for large headings. Black passes WCAG AAA on both, but falls below Mangrove’s
+perceptual threshold for paragraphs. Use these colours for decorative accents.
+[Compare the pairings and scores](/?path=/docs/design-decisions-colour-contrast-methodology--docs).
+
+### Custom colours
+
+Add `campaign-promo` to the root element or pass it as `className`. This example
+keeps the orange in a decorative rule and puts the copy on a light surface.
+
+```css
+.mg-feature-promo.campaign-promo {
+  --mg-feature-promo-panel-bg: rgb(var(--mg-color-orange-50));
+  --mg-feature-promo-panel-color: rgb(var(--mg-color-text));
+}
+
+.campaign-promo .mg-feature-promo__panel {
+  border-block-start: 4px solid var(--sendai-orange);
+}
+```
+
+Check the rendered text and background in each theme you support. For example,
+the default theme uses `#1a1a1a` on `#fdf1ea` here. This pair scores 15.70:1
+against the WCAG AA minimum of 4.5:1 and 88.8 against Mangrove’s perceptual
+minimum of 63. Check the button label, hover state and keyboard focus separately.
+
+## Changelog
+
+- **1.0**, 2026-12-16 ([#1017](https://github.com/unisdr/undrr-mangrove/pull/1017)): Initial proposal with two panel presets, custom colours and reversible image placement.
