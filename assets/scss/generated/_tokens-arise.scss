@@ -1,0 +1,91 @@
+// GENERATED FILE — DO NOT EDIT.
+// Brand: ARISE
+// Selector: .mg-theme-arise
+// Source: tokens/mangrove.yaml + tokens/undrr.yaml + tokens/arise.yaml
+// Regenerate: yarn build:tokens
+// Edit the YAML source, never this file.
+// `npx jest tokens-source` fails if the two disagree.
+
+// The .mg-theme-arise token block.
+@mixin mg-tokens-arise {
+  // theme.loaded
+  --mg-theme-loaded: arise;
+
+  // color.interactive
+  --mg-color-interactive: var(--mg-color-blue-900);
+
+  // color.interactive-active
+  --mg-color-interactive-active: var(--mg-color-blue-700);
+
+  // color.form-focus
+  --mg-color-form-focus: var(--mg-color-interactive);
+
+  // color.tag
+  --mg-color-tag: 146 29 44;
+
+  // color.tag--hover
+  --mg-color-tag--hover: 110 22 33;
+
+  // color.hero
+  --mg-color-hero: 146 29 44;
+
+  // color.hero-button-secondary-color
+  --mg-color-hero-button-secondary-color: var(--mg-color-hero);
+
+  // color.button-secondary-background
+  --mg-color-button-secondary-background: 146 29 44;
+
+  // color.button-secondary-background--hover
+  --mg-color-button-secondary-background--hover: 110 22 33;
+
+  // color.button-outline-secondary
+  --mg-color-button-outline-secondary: var(--mg-color-button-secondary-background);
+
+  // color.button-outline-secondary--hover
+  --mg-color-button-outline-secondary--hover: var(--mg-color-button-secondary-background--hover);
+
+  // color.tabbar-background
+  --mg-color-tabbar-background: rgb(146 29 44 / 0.1);
+
+  // color.tab-background
+  --mg-color-tab-background: rgb(146 29 44);
+
+  // color.tab-background--inactive
+  --mg-color-tab-background--inactive: var(--mg-color-tabbar-background);
+
+  // color.tab-background--hover
+  --mg-color-tab-background--hover: rgb(110 22 33);
+
+  // color.tab-border
+  --mg-color-tab-border: rgb(146 29 44 / 0.3);
+
+  // color.tab-border--hover
+  --mg-color-tab-border--hover: rgb(110 22 33);
+
+  // color.tab-border--active
+  --mg-color-tab-border--active: rgb(146 29 44);
+
+  // color.text-tab
+  --mg-color-text-tab: rgb(var(--mg-color-neutral-700));
+
+  // color.text-tab--hover
+  --mg-color-text-tab--hover: rgb(var(--mg-color-neutral-0));
+
+  // color.text-tab-active
+  --mg-color-text-tab-active: rgb(var(--mg-color-neutral-0));
+
+  // notice.action-secondary
+  --mg-notice-action-secondary: rgb(var(--mg-color-button-outline-secondary));
+
+  // radius.tag
+  --mg-radius-tag: var(--mg-spacing-50);
+
+  // radius.button
+  --mg-radius-button: var(--mg-spacing-50);
+
+  // radius.form-input
+  --mg-radius-form-input: var(--mg-spacing-50);
+
+  // radius.tab
+  --mg-radius-tab: var(--mg-spacing-50) var(--mg-spacing-50) 0 0;
+}
