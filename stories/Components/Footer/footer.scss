@@ -61,20 +61,27 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--mg-spacing-50) var(--mg-spacing-200);
+    gap: var(--mg-spacing-100) var(--mg-spacing-200);
 
     a {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--mg-spacing-25);
+      display: inline-block;
       min-block-size: mg-rem(24);
       min-inline-size: mg-rem(24);
+      line-height: mg-rem(24);
       color: rgb(var(--mg-color-interactive));
 
+      &:hover {
+        color: rgb(var(--mg-color-interactive-active));
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+      }
+
       .mg-icon {
-        display: inline-flex;
-        align-items: center;
-        flex-shrink: 0;
+        margin-inline-start: var(--mg-spacing-25);
+        vertical-align: middle;
       }
     }
   }
@@ -125,10 +132,11 @@
   .mg-footer img {
     max-width: min(300px, 76vw);
   }
+}
 
-  // Give wrapped utility-footer links comfortable vertical separation on narrow viewports
-  .mg-footer-bar__links {
-    row-gap: var(--mg-spacing-100);
+@media (forced-colors: active) {
+  .mg-footer-bar__links a .mg-icon:not([class*="fa-"])::before {
+    background-color: LinkText;
   }
 }
 

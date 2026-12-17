@@ -221,7 +221,7 @@ does not automatically add a locale toolbar option.
 
 When a link must open in a new tab (`target="_blank"`), standardize on the
 concise `opens in new tab` phrase (for example, rendered in prose or paired
-with an `external-link` icon as `<span class="mg-u-sr-only">(opens in new tab)</span>`
+with an `external-link` icon as `<span class="mg-u-sr-only"> (opens in new tab)</span>`
 in compact utility footers and tables). Translate this phrase in the component's
 label catalogue across all supported languages (`ar`, `en`, `es`, `fr`, `ja`,
 `ru`, `zh`), as the Publication record pattern already does.

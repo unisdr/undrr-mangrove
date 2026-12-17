@@ -942,7 +942,7 @@ const DeltaLandingPage = () => (
       padding="10rem 0"
     />
 
-    <footer className="mg-footer-bar">
+    <div className="mg-footer-bar">
       <div className="mg-container">
         <div className="mg-footer-bar__row">
           <nav className="mg-footer-bar__links" aria-label="Application links">
@@ -966,7 +966,7 @@ const DeltaLandingPage = () => (
           </nav>
         </div>
       </div>
-    </footer>
+    </div>
 
     <Footer />
   </>

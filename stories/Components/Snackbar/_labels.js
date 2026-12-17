@@ -24,10 +24,10 @@ export const LABELS_FR = {
   closeLabel: 'Fermer',
   closeAriaLabel: 'Fermer la notification',
   // Draft translation pending native-speaker review
-  severityError: "Notification d'erreur :",
-  severityWarning: "Notification d'avertissement :",
-  severityInfo: "Notification d'information :",
-  severitySuccess: 'Notification de réussite :',
+  severityError: "Notification d'erreur\u00A0:",
+  severityWarning: "Notification d'avertissement\u00A0:",
+  severityInfo: "Notification d'information\u00A0:",
+  severitySuccess: 'Notification de réussite\u00A0:',
 };
 
 // ---------------------------------------------------------------------------

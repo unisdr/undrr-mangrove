@@ -1082,6 +1082,7 @@
       "labels": "{ closeLabel: string, closeAriaLabel: string, severityError: string, severityWarning: string, severityInfo: string, severitySuccess: string } | optional | no default | described",
       "lang": "string | optional | no default | described",
       "message": "string | required | no default | described",
+      "notificationKey": "string | number | optional | no default | described",
       "onClose": "func | required | no default | described",
       "opened": "bool | required | no default | described",
       "openedMiliseconds": "number | optional | no default | described",

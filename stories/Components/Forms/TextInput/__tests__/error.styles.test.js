@@ -1,12 +1,14 @@
 const sass = require('sass');
 const path = require('path');
 const postcss = require('postcss');
+const cssnano = require('cssnano');
 
 // The error state of a control is CSS only, and jsdom applies no stylesheet,
 // so a render test cannot see an invalid control that looks valid in forced
 // colours. These guard the compiled output instead.
 const SCSS_DIR = path.resolve(__dirname, '../../../../assets/scss');
 
+let rawCss;
 let root;
 beforeAll(() => {
   const { css } = sass.compile(path.join(SCSS_DIR, 'style.scss'), {
@@ -16,7 +18,8 @@ beforeAll(() => {
   });
   // The searchable field ships separately from the native controls.
   const comboBox = sass.compile(path.join(SCSS_DIR, 'combo-box.scss')).css;
-  root = postcss.parse(css + comboBox);
+  rawCss = css + comboBox;
+  root = postcss.parse(rawCss);
 });
 
 const FORCED = /forced-colors:\s*active/;
@@ -56,10 +59,10 @@ const declared = (selector, { forced }) => {
   return found;
 };
 
-/** All declaration values of `prop` in order for rules matching `selector`. */
-const declaredValues = (selector, prop, { forced }) => {
+/** All declaration values of `prop` in order for rules matching `selector` in `ast`. */
+const declaredValues = (selector, prop, { forced }, ast = root) => {
   const values = [];
-  root.walkRules(rule => {
+  ast.walkRules(rule => {
     if (!rule.selectors.includes(selector)) return;
     if (inForcedColours(rule) !== forced) return;
     rule.walkDecls(prop, decl => {
@@ -69,11 +72,17 @@ const declaredValues = (selector, prop, { forced }) => {
   return values;
 };
 
-test('the ComboBox required cue has an empty text alternative', () => {
-  const marker = declared('.mg-combobox__label--required::after', {
-    forced: false,
-  });
-  expect(marker.content).toMatch(/^" \*"\s*\/\s*""$/);
+test('the ComboBox required cue pairs a plain fallback with an empty text alternative', () => {
+  const contents = declaredValues(
+    '.mg-combobox__label--required::after',
+    'content',
+    {
+      forced: false,
+    }
+  );
+  expect(contents).toHaveLength(2);
+  expect(contents[0]).toBe('" *"');
+  expect(contents[1]).toMatch(/^" \*"\s*\/\s*""$/);
 });
 
 test('the native form required cue pairs a plain fallback with an empty text alternative', () => {
@@ -87,6 +96,36 @@ test('the native form required cue pairs a plain fallback with an empty text alt
   expect(contents).toHaveLength(2);
   expect(contents[0]).toBe('" *"');
   expect(contents[1]).toMatch(/^" \*"\s*\/\s*""$/);
+});
+
+test('production cssnano minification preserves both required-cue content declarations', async () => {
+  const result = await postcss([
+    cssnano({ preset: ['default', { discardComments: false }] }),
+  ]).process(rawCss, { from: undefined });
+  const minifiedRoot = postcss.parse(result.css);
+
+  for (const baseSelector of [
+    '.mg-form-label--required',
+    '.mg-combobox__label--required',
+  ]) {
+    const contents = [
+      ...declaredValues(
+        `${baseSelector}:after`,
+        'content',
+        { forced: false },
+        minifiedRoot
+      ),
+      ...declaredValues(
+        `${baseSelector}::after`,
+        'content',
+        { forced: false },
+        minifiedRoot
+      ),
+    ];
+    expect(contents).toHaveLength(2);
+    expect(contents[0]).toBe('" *"');
+    expect(contents[1]).toMatch(/^" \*"\s*\/\s*""$/);
+  }
 });
 
 describe('error state in forced colours', () => {

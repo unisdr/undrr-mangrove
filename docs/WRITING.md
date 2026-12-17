@@ -118,13 +118,13 @@ Message patterns:
 
 - **Empty states with `"yet"`:** Frame unpopulated views neutrally so they do not read as errors (for example, `"No hazards added yet"` instead of `"No hazards"`), followed by how to add items when the user has permission.
 - **Specific confirmations:** Name what changed rather than using generic text like `"Saved"` or `"Success"` (for example, `"Settings saved"` or `"3 records exported"`).
-- **Blocked-delete messages:** Name the object, explain up front why it cannot be deleted (such as linked records or dependencies), and offer a single **Close** button rather than an active delete button.
+- **Blocked-delete messages:** Name the object, explain up front why it cannot be deleted (such as linked records or dependencies) and offer a single **Close** button rather than an active delete button.
 
 ## Links that open a new tab
 
 - **Default to the same tab:** Open links in the same browser tab unless leaving the page risks losing user work or context (for example, legal, privacy or help links inside a sign-in screen or multi-step form).
 - **Security attributes:** Modern browsers apply `rel="noopener"` implicitly to `target="_blank"`. Add `rel="noreferrer"` only when hiding the referring URL is specifically required.
-- **Visible vs visually hidden warning:** In running prose, include visible `(opens in new tab)` text inside the link (for example, `Privacy policy (opens in new tab)`). In compact utility footers and dense tables where visible repetition clutters the layout, pair an `external-link` icon (`aria-hidden="true"`) with one standardized, localized visually hidden phrase: `<span class="mg-u-sr-only">(opens in new tab)</span>`.
+- **Visible vs visually hidden warning:** In running prose, include visible `(opens in new tab)` text inside the link (for example, `Privacy policy (opens in new tab)`). In compact utility footers and dense tables where visible repetition clutters the layout, pair an `external-link` icon (`aria-hidden="true"`) with one standardized, localized visually hidden phrase: `<span class="mg-u-sr-only"> (opens in new tab)</span>`.
 - **Existing component compatibility:** New components and patterns standardize on `opens in new tab` (see [UI translations](UI-TRANSLATIONS.md#standardized-new-tab-phrasing)). `ServiceNotice` retains its existing `'(opens in a new tab)'` default in `_labels.js` for backwards compatibility.
 
 ## Language mechanics and patterns

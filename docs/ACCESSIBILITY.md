@@ -66,7 +66,7 @@ For the full specification, see the [Web Content Accessibility Guidelines (WCAG)
 
 - Open links in the same tab by default. Reserve `target="_blank"` for justified exceptions where navigating away risks losing user work or context (such as legal or help links on sign-in or mid-form screens).
 - Modern browsers treat `rel="noopener"` as implicit for `target="_blank"`. Add `rel="noreferrer"` only when hiding the referring URL is required.
-- Always warn users before opening a new tab. Prefer visible `(opens in new tab)` text in prose. In compact utility footers and dense tables, pair an `external-link` icon (`aria-hidden="true"`) with one standardized localized `opens in new tab` visually hidden phrase (`<span class="mg-u-sr-only">(opens in new tab)</span>`). `ServiceNotice` keeps its existing `'(opens in a new tab)'` default in `_labels.js` for backwards compatibility. See [Writing guidelines](WRITING.md#links-that-open-a-new-tab) and [UI translations](UI-TRANSLATIONS.md#standardized-new-tab-phrasing).
+- Always warn users before opening a new tab. Prefer visible `(opens in new tab)` text in prose. In compact utility footers and dense tables, pair an `external-link` icon (`aria-hidden="true"`) with one standardized localized `opens in new tab` visually hidden phrase (`<span class="mg-u-sr-only"> (opens in new tab)</span>`). `ServiceNotice` keeps its existing `'(opens in a new tab)'` default in `_labels.js` for backwards compatibility. See [Writing guidelines](WRITING.md#links-that-open-a-new-tab) and [UI translations](UI-TRANSLATIONS.md#standardized-new-tab-phrasing).
 
 **Loading states**
 

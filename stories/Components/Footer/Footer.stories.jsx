@@ -182,8 +182,8 @@ export const UtilityFooterBar = {
               target="_blank"
               rel="noopener"
             >
-              Terms and conditions{' '}
-              <span className="mg-u-sr-only">(opens in new tab)</span>
+              Terms and conditions
+              <span className="mg-u-sr-only"> (opens in new tab)</span>
               <span
                 className="mg-icon mg-icon-external-link"
                 aria-hidden="true"
