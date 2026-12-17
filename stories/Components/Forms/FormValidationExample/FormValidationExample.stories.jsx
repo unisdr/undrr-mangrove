@@ -117,6 +117,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
   const [submitted, setSubmitted] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [toastKey, setToastKey] = useState(0);
   const closeToast = useCallback(() => setToastOpen(false), []);
 
   const fieldErrors = Object.entries(errors).map(([id, message]) => ({
@@ -157,19 +158,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
 
   const handleChange = (field, value) => {
     setValues(prev => ({ ...prev, [field]: value }));
-
-    // Live-validate email using native type="email" check; clear other fields immediately
-    if (field === 'email') {
-      const emailEl = document.getElementById('email');
-      const isInvalid = value.trim() && emailEl && !emailEl.checkValidity();
-      if (isInvalid && !errors.email) {
-        setErrors(prev => ({ ...prev, email: caption.emailError }));
-      } else if (!isInvalid && errors.email) {
-        clearError('email');
-      }
-    } else {
-      clearError(field);
-    }
+    clearError(field);
 
     if (submitted) setSubmitted(false);
   };
@@ -187,7 +176,6 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
 
   const handleSubmit = e => {
     e.preventDefault();
-    setToastOpen(false);
     const next = validate();
 
     if (Object.keys(next).length > 0) {
@@ -197,10 +185,13 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
       if (errorDisplay === 'toast') {
         const messages = Object.values(next);
         setToastMessage(messages.join(' · '));
+        setToastKey(prev => prev + 1);
         setToastOpen(true);
       }
       return;
     }
+
+    setToastOpen(false);
 
     setErrors({});
     setSubmitted(true);
@@ -301,6 +292,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
         severity="error"
         opened={toastOpen}
         message={toastMessage}
+        notificationKey={toastKey}
         onClose={closeToast}
         openedMiliseconds={6000}
       />

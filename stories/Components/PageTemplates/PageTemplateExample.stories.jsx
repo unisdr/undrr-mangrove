@@ -942,31 +942,31 @@ const DeltaLandingPage = () => (
       padding="10rem 0"
     />
 
-    <footer className="mg-footer-bar">
+    <div className="mg-footer-bar">
       <div className="mg-container">
         <div className="mg-footer-bar__row">
-          <div className="mg-footer-bar__links">
+          <nav className="mg-footer-bar__links" aria-label="Application links">
             <strong>DELTA</strong>
             <a href="#">How do I use this data?</a>
             <a href="#">Help</a>
             <a href="#">Report a bug</a>
             <a href="#">Suggest an improvement</a>
             <a href="#">Submit new data</a>
-          </div>
+          </nav>
         </div>
         <hr className="mg-footer-bar__divider" />
         <div className="mg-footer-bar__row">
           <p className="mg-footer-bar__text">
             Tracking the costs of disasters is a vital step toward risk-informed
-            development, and investing in disaster risk reduction.
+            development and investing in disaster risk reduction.
           </p>
-          <div className="mg-footer-bar__links">
+          <nav className="mg-footer-bar__links" aria-label="Legal and policies">
             <a href="#">Privacy policy</a>
             <a href="#">Terms and conditions</a>
-          </div>
+          </nav>
         </div>
       </div>
-    </footer>
+    </div>
 
     <Footer />
   </>
