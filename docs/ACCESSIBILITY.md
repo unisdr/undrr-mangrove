@@ -62,6 +62,12 @@ For the full specification, see the [Web Content Accessibility Guidelines (WCAG)
 />
 ```
 
+**Links that open a new tab**
+
+- Open links in the same tab by default. Reserve `target="_blank"` for justified exceptions where navigating away risks losing user work or context (such as legal or help links on sign-in or mid-form screens).
+- Modern browsers treat `rel="noopener"` as implicit for `target="_blank"`. Add `rel="noreferrer"` only when hiding the referring URL is required.
+- Always warn users before opening a new tab. Prefer visible `(opens in new tab)` text in prose. In compact utility footers and dense tables, pair an `external-link` icon (`aria-hidden="true"`) with one standardized localized `opens in new tab` visually hidden phrase (`<span class="mg-u-sr-only">(opens in new tab)</span>`). `ServiceNotice` keeps its existing `'(opens in a new tab)'` default in `_labels.js` for backwards compatibility. See [Writing guidelines](WRITING.md#links-that-open-a-new-tab) and [UI translations](UI-TRANSLATIONS.md#standardized-new-tab-phrasing).
+
 **Loading states**
 
 Announce loading through a live region that is already in the page, and put `aria-busy` on the region whose content is loading, not on the live region: `aria-busy` holds back announcements from the element it is on. A spinner next to that message is decorative.
@@ -254,6 +260,17 @@ When validation fails, explain what went wrong, identify the field, and explain 
 ```
 
 For forms with multiple errors, provide a summary at the top of the form that links to each invalid field. The `FormErrorSummary` component handles this pattern.
+
+Follow the shared **validate-on-submit, clear-error-on-edit** baseline: validate fields on form submission rather than interrupting typing prematurely, and clear each field's error immediately when the user edits that field. See the [Form validation example](https://mangrove.undrr.org/?path=/docs/example-form-validation--docs) for the reference implementation.
+
+### 10. Tables and filter controls
+
+Avoid two recurring accessibility anti-patterns in data tables and filter toolbars:
+
+- **No hover-only ellipsis truncation:** Never hide cell text behind `text-overflow: ellipsis` with a `title` attribute or hover-only tooltip as the only way to read the full value. Hover-only reveals exclude touch, keyboard and screen-magnifier users and fail WCAG 2.2 SC 1.4.13 (Content on Hover or Focus). Allow natural text wrapping (the default in [Table](https://mangrove.undrr.org/?path=/docs/components-table--docs)) or provide a keyboard-accessible disclosure or detail view.
+- **Keep visible filter text in `aria-label` (WCAG 2.2 SC 2.5.3 Label in Name):** When adding extra context to a filter trigger's `aria-label`, never replace or drop the visible text shown on the button. Voice-control users activate controls by speaking the visible label, so keep the visible text inside `aria-label` (preferably at the start) or combine visible label and active filter value elements with `aria-labelledby`.
+
+For charts, maps and table fallbacks, see [Data visualization guidance](DATA-VISUALIZATION.md).
 
 ## Testing methodology
 

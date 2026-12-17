@@ -1,7 +1,15 @@
 import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { axe } from 'jest-axe';
-import Snackbar from '../Snackbar';
+import Snackbar, { DEFAULT_SNACKBAR_LABELS } from '../Snackbar';
+import {
+  LABELS_AR,
+  LABELS_ES,
+  LABELS_FR,
+  LABELS_JA,
+  LABELS_RU,
+  LABELS_ZH,
+} from '../_labels';
 
 describe('Snackbar', () => {
   const defaultProps = {
@@ -13,10 +21,11 @@ describe('Snackbar', () => {
 
   afterEach(() => {
     defaultProps.onClose.mockClear();
+    jest.useRealTimers();
   });
 
   // --------------------------------------------------
-  // Rendering
+  // Rendering & live regions
   // --------------------------------------------------
 
   it('renders the message when opened', () => {
@@ -31,16 +40,33 @@ describe('Snackbar', () => {
     ).toBeInTheDocument();
   });
 
-  it('uses a polite status role for info and success', () => {
-    render(<Snackbar {...defaultProps} severity="success" />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  it('populates only the polite status live region for info and success', () => {
+    const { rerender } = render(<Snackbar {...defaultProps} severity="info" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Info notification: Test notification'
+    );
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+
+    rerender(<Snackbar {...defaultProps} severity="success" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Success notification: Test notification'
+    );
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   });
 
-  it.each(['error', 'warning'])('uses role="alert" for %s', severity => {
-    render(<Snackbar {...defaultProps} severity={severity} />);
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-  });
+  it.each([
+    ['error', 'Error notification:'],
+    ['warning', 'Warning notification:'],
+  ])(
+    'populates only the assertive alert live region for %s',
+    (severity, prefix) => {
+      render(<Snackbar {...defaultProps} severity={severity} />);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        `${prefix} Test notification`
+      );
+      expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    }
+  );
 
   it('defaults severity to info', () => {
     const { container } = render(
@@ -50,8 +76,12 @@ describe('Snackbar', () => {
     expect(container.querySelector('.mg-snackbar__undefined')).toBeNull();
   });
 
-  it('does not double the alert with an aria-live wrapper', () => {
+  it('renders static Notice without a second live region or aria-live wrapper', () => {
     const { container } = render(<Snackbar {...defaultProps} />);
+    const notice = container.querySelector('.mg-notice');
+    expect(notice).toBeInTheDocument();
+    expect(notice).not.toHaveAttribute('role');
+    expect(notice).not.toHaveAttribute('aria-live');
     expect(container.querySelector('[aria-live]')).not.toBeInTheDocument();
   });
 
@@ -63,11 +93,57 @@ describe('Snackbar', () => {
     expect(container.querySelector('.mg-notice__icon svg')).toBeInTheDocument();
   });
 
-  it('renders no body or close button while closed', () => {
-    render(<Snackbar {...defaultProps} opened={false} />);
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  it('keeps permanent empty live regions outside aria-hidden aside while closed', () => {
+    const { container } = render(<Snackbar {...defaultProps} opened={false} />);
+    const aside = container.querySelector('aside.mg-snackbar-wrapper');
+    const status = screen.getByRole('status');
+    const alert = screen.getByRole('alert');
+
+    expect(aside).toHaveAttribute('aria-hidden', 'true');
+    expect(aside).not.toContainElement(status);
+    expect(aside).not.toContainElement(alert);
+    expect(status).toBeEmptyDOMElement();
+    expect(alert).toBeEmptyDOMElement();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
+
+  it('clears and repopulates the live region when closed and reopened with the same message', () => {
+    const { rerender } = render(<Snackbar {...defaultProps} opened />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Info notification: Test notification'
+    );
+
+    rerender(<Snackbar {...defaultProps} opened={false} />);
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+    rerender(<Snackbar {...defaultProps} opened />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Info notification: Test notification'
+    );
+  });
+
+  it('keeps the body hidden but mounted during the exit animation while clearing live regions', () => {
+    jest.useFakeTimers();
+    const { container, rerender } = render(
+      <Snackbar {...defaultProps} opened />
+    );
+
+    rerender(<Snackbar {...defaultProps} opened={false} />);
+    const wrapper = container.querySelector('.mg-snackbar-wrapper');
+    expect(wrapper).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.mg-snackbar')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+
+    act(() => {
+      jest.advanceTimersByTime(400);
+    });
+    expect(container.querySelector('.mg-snackbar')).not.toBeInTheDocument();
+  });
+
+  // --------------------------------------------------
+  // Focus management (#1588)
+  // --------------------------------------------------
 
   it('does not take focus when it auto-dismisses', () => {
     const trigger = document.createElement('button');
@@ -83,7 +159,7 @@ describe('Snackbar', () => {
     trigger.remove();
   });
 
-  it('returns focus to the previously focused element when closed', () => {
+  it('focuses the close button when a persistent snackbar opens and restores focus on close', () => {
     const trigger = document.createElement('button');
     document.body.appendChild(trigger);
     trigger.focus();
@@ -99,31 +175,35 @@ describe('Snackbar', () => {
     trigger.remove();
   });
 
-  it('keeps the body hidden but mounted during the exit animation', () => {
-    jest.useFakeTimers();
-    const { container, rerender } = render(
-      <Snackbar {...defaultProps} opened />
+  it('restores focus to trigger when dismissed via Escape', () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    let isOpen = false;
+    const handleClose = jest.fn(() => {
+      isOpen = false;
+    });
+    const { rerender } = render(
+      <Snackbar {...defaultProps} opened={isOpen} onClose={handleClose} />
     );
 
-    rerender(<Snackbar {...defaultProps} opened={false} />);
-    const wrapper = container.querySelector('.mg-snackbar-wrapper');
-    expect(wrapper).toHaveAttribute('aria-hidden', 'true');
-    expect(container.querySelector('.mg-snackbar')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-
-    act(() => {
-      jest.advanceTimersByTime(400);
-    });
-    expect(container.querySelector('.mg-snackbar')).not.toBeInTheDocument();
-    jest.useRealTimers();
-  });
-
-  it('focuses the close button when opened', () => {
-    const { rerender } = render(<Snackbar {...defaultProps} opened={false} />);
-    rerender(<Snackbar {...defaultProps} opened />);
+    isOpen = true;
+    rerender(
+      <Snackbar {...defaultProps} opened={isOpen} onClose={handleClose} />
+    );
     expect(
       screen.getByRole('button', { name: 'Close notification' })
     ).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(handleClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Snackbar {...defaultProps} opened={isOpen} onClose={handleClose} />
+    );
+    expect(trigger).toHaveFocus();
+    trigger.remove();
   });
 
   // --------------------------------------------------
@@ -142,9 +222,17 @@ describe('Snackbar', () => {
     }
   );
 
-  it('renders screen reader text with severity', () => {
-    render(<Snackbar {...defaultProps} severity="error" />);
-    expect(screen.getByText('error notification:')).toBeInTheDocument();
+  it('renders sentence-case screen reader prefix with severity', () => {
+    const { container } = render(
+      <Snackbar {...defaultProps} severity="error" />
+    );
+    const srPrefix = container.querySelector(
+      '.mg-snackbar__message .mg-u-sr-only'
+    );
+    expect(srPrefix).toHaveTextContent('Error notification:');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Error notification: Test notification'
+    );
   });
 
   // --------------------------------------------------
@@ -170,7 +258,7 @@ describe('Snackbar', () => {
   });
 
   // --------------------------------------------------
-  // Auto-dismiss
+  // Auto-dismiss & hover/focus pause
   // --------------------------------------------------
 
   it('auto-dismisses after openedMiliseconds', () => {
@@ -185,8 +273,6 @@ describe('Snackbar', () => {
     });
 
     expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
-
-    jest.useRealTimers();
   });
 
   it('does not auto-dismiss when openedMiliseconds is not set', () => {
@@ -199,8 +285,262 @@ describe('Snackbar', () => {
     });
 
     expect(defaultProps.onClose).not.toHaveBeenCalled();
+  });
 
-    jest.useRealTimers();
+  it('pauses auto-dismiss on pointer hover and resumes with remaining time on leave', () => {
+    jest.useFakeTimers();
+    const { container } = render(
+      <Snackbar {...defaultProps} openedMiliseconds={5000} />
+    );
+    const aside = container.querySelector('aside.mg-snackbar-wrapper');
+
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    fireEvent.mouseEnter(aside);
+
+    act(() => {
+      jest.advanceTimersByTime(10000);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseLeave(aside);
+
+    act(() => {
+      jest.advanceTimersByTime(2999);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses auto-dismiss on focus within and resumes with remaining time on blur outside', () => {
+    jest.useFakeTimers();
+    const outsideButton = document.createElement('button');
+    document.body.appendChild(outsideButton);
+
+    const { container } = render(
+      <Snackbar {...defaultProps} openedMiliseconds={5000} />
+    );
+    const aside = container.querySelector('aside.mg-snackbar-wrapper');
+    const closeButton = screen.getByRole('button', {
+      name: 'Close notification',
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(1500);
+    });
+    fireEvent.focus(closeButton);
+
+    act(() => {
+      jest.advanceTimersByTime(10000);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    // Moving focus to an element still inside the wrapper keeps it paused.
+    fireEvent.blur(closeButton, { relatedTarget: aside });
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    fireEvent.blur(closeButton, { relatedTarget: outsideButton });
+    act(() => {
+      jest.advanceTimersByTime(3499);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    outsideButton.remove();
+  });
+
+  it('stays paused while both hovered and focused until both leave', () => {
+    jest.useFakeTimers();
+    const outsideButton = document.createElement('button');
+    document.body.appendChild(outsideButton);
+
+    const { container } = render(
+      <Snackbar {...defaultProps} openedMiliseconds={4000} />
+    );
+    const aside = container.querySelector('aside.mg-snackbar-wrapper');
+    const closeButton = screen.getByRole('button', {
+      name: 'Close notification',
+    });
+
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    fireEvent.mouseEnter(aside);
+    fireEvent.focus(closeButton);
+
+    // Leaving with pointer while focus remains stays paused.
+    fireEvent.mouseLeave(aside);
+    act(() => {
+      jest.advanceTimersByTime(6000);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    // Leaving focus resumes for the remaining 3000ms.
+    fireEvent.blur(closeButton, { relatedTarget: outsideButton });
+    act(() => {
+      jest.advanceTimersByTime(2999);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+    outsideButton.remove();
+  });
+
+  it('resets hover and focus state across Escape dismissal and exit hover so reopening times cleanly', () => {
+    jest.useFakeTimers();
+    const { container, rerender } = render(
+      <Snackbar {...defaultProps} opened openedMiliseconds={5000} />
+    );
+    const aside = container.querySelector('aside.mg-snackbar-wrapper');
+
+    act(() => {
+      jest.advanceTimersByTime(2000);
+    });
+    fireEvent.mouseEnter(aside);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Snackbar {...defaultProps} opened={false} openedMiliseconds={5000} />
+    );
+    // Hovering or focusing during the 400ms exit transition must be ignored.
+    fireEvent.mouseEnter(aside);
+    fireEvent.focus(aside);
+
+    defaultProps.onClose.mockClear();
+    rerender(<Snackbar {...defaultProps} opened openedMiliseconds={5000} />);
+
+    act(() => {
+      jest.advanceTimersByTime(4999);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets the countdown when message changes while open', () => {
+    jest.useFakeTimers();
+    const { rerender } = render(
+      <Snackbar {...defaultProps} message="First" openedMiliseconds={4000} />
+    );
+
+    act(() => {
+      jest.advanceTimersByTime(3000);
+    });
+    rerender(
+      <Snackbar {...defaultProps} message="Second" openedMiliseconds={4000} />
+    );
+
+    act(() => {
+      jest.advanceTimersByTime(3999);
+    });
+    expect(defaultProps.onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(defaultProps.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  // --------------------------------------------------
+  // Internationalization & overrides
+  // --------------------------------------------------
+
+  it.each([
+    ['en', 'ltr', DEFAULT_SNACKBAR_LABELS],
+    ['ar', 'rtl', LABELS_AR],
+    ['es', 'ltr', LABELS_ES],
+    ['fr', 'ltr', LABELS_FR],
+    ['ja', 'ltr', LABELS_JA],
+    ['ru', 'ltr', LABELS_RU],
+    ['zh', 'ltr', LABELS_ZH],
+  ])(
+    'renders localized severity announcements and metadata for %s',
+    (lang, expectedDir, catalogue) => {
+      const { container } = render(
+        <Snackbar
+          {...defaultProps}
+          severity="error"
+          lang={lang}
+          message="Saved"
+        />
+      );
+      const aside = container.querySelector('aside.mg-snackbar-wrapper');
+      const liveRegionRoot = container.firstElementChild;
+
+      expect(aside).toHaveAttribute('lang', lang);
+      expect(aside).toHaveAttribute('dir', expectedDir);
+      expect(liveRegionRoot).toHaveAttribute('lang', lang);
+      expect(liveRegionRoot).toHaveAttribute('dir', expectedDir);
+
+      expect(
+        screen.getByRole('button', { name: catalogue.closeAriaLabel })
+      ).toHaveTextContent(catalogue.closeLabel);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        `${catalogue.severityError} Saved`
+      );
+      expect(
+        container.querySelector('.mg-snackbar__message .mg-u-sr-only')
+      ).toHaveTextContent(catalogue.severityError);
+    }
+  );
+
+  it('resolves all four severity keys across supported locales and respects explicit overrides', () => {
+    const { rerender, container } = render(
+      <Snackbar
+        {...defaultProps}
+        lang="fr"
+        severity="warning"
+        labels={{ severityWarning: 'Alerte personnalisée :', closeLabel: 'OK' }}
+        message="Quota"
+      />
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Alerte personnalisée : Quota'
+    );
+    expect(
+      screen.getByRole('button', { name: LABELS_FR.closeAriaLabel })
+    ).toHaveTextContent('OK');
+
+    rerender(
+      <Snackbar {...defaultProps} lang="ar" severity="success" message="تم" />
+    );
+    expect(container.querySelector('aside')).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${LABELS_AR.severitySuccess} تم`
+    );
+
+    rerender(
+      <Snackbar
+        {...defaultProps}
+        lang="ar"
+        dir="ltr"
+        severity="info"
+        message="Info"
+      />
+    );
+    expect(container.querySelector('aside')).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${LABELS_AR.severityInfo} Info`
+    );
   });
 
   // --------------------------------------------------
@@ -225,8 +565,27 @@ describe('Snackbar', () => {
   // Accessibility
   // --------------------------------------------------
 
-  it('has no a11y violations', async () => {
-    const { container } = render(<Snackbar {...defaultProps} />);
+  it('has no a11y violations across closed, info, error and Arabic RTL states', async () => {
+    const { container, rerender } = render(
+      <Snackbar {...defaultProps} opened={false} />
+    );
+    expect(await axe(container)).toHaveNoViolations();
+
+    rerender(<Snackbar {...defaultProps} opened severity="info" />);
+    expect(await axe(container)).toHaveNoViolations();
+
+    rerender(<Snackbar {...defaultProps} opened severity="error" />);
+    expect(await axe(container)).toHaveNoViolations();
+
+    rerender(
+      <Snackbar
+        {...defaultProps}
+        opened
+        severity="warning"
+        lang="ar"
+        message="تحذير"
+      />
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });

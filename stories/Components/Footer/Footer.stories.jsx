@@ -154,3 +154,52 @@ export const CustomSyndicationConfig = {
     },
   },
 };
+
+export const UtilityFooterBar = {
+  render: () => (
+    <footer className="mg-footer-bar">
+      <div className="mg-container">
+        <div className="mg-footer-bar__row">
+          <nav className="mg-footer-bar__links" aria-label="Application links">
+            <strong>DELTA</strong>
+            <a href="#data-guide">How do I use this data?</a>
+            <a href="#help">Help</a>
+            <a href="#report-bug">Report a bug</a>
+            <a href="#suggest-improvement">Suggest an improvement</a>
+            <a href="#submit-data">Submit new data</a>
+          </nav>
+        </div>
+        <hr className="mg-footer-bar__divider" />
+        <div className="mg-footer-bar__row">
+          <p className="mg-footer-bar__text">
+            Tracking the costs of disasters is a vital step toward risk-informed
+            development and investing in disaster risk reduction.
+          </p>
+          <nav className="mg-footer-bar__links" aria-label="Legal and policies">
+            <a href="#privacy">Privacy policy</a>
+            <a
+              href="https://www.undrr.org/terms-and-conditions"
+              target="_blank"
+              rel="noopener"
+            >
+              Terms and conditions{' '}
+              <span className="mg-u-sr-only">(opens in new tab)</span>
+              <span
+                className="mg-icon mg-icon-external-link"
+                aria-hidden="true"
+              />
+            </a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'CSS-only utility footer bar for sub-branded sites, using labelled nav landmarks, 24 by 24 CSS pixel minimum link targets and an accessible new-tab legal link example.',
+      },
+    },
+  },
+};

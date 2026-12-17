@@ -354,7 +354,8 @@
       "Default",
       "With Complementary Content",
       "No Syndication",
-      "Custom Syndication Config"
+      "Custom Syndication Config",
+      "Utility Footer Bar"
     ]
   },
   "components-forms-checkbox": {
@@ -1078,7 +1079,7 @@
   "components-notice-snackbar": {
     "props": {
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
-      "labels": "{ closeLabel: string, closeAriaLabel: string } | optional | no default | described",
+      "labels": "{ closeLabel: string, closeAriaLabel: string, severityError: string, severityWarning: string, severityInfo: string, severitySuccess: string } | optional | no default | described",
       "lang": "string | optional | no default | described",
       "message": "string | required | no default | described",
       "onClose": "func | required | no default | described",

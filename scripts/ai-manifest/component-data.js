@@ -108,7 +108,7 @@ export const REQUIRES_REACT = {
   'components-navigation-megamenu-translations':
     'MegaMenu translation label sets for ES, FR, JA, ZH, AR, RU. Pass navLabel, closeMobileNavLabel props.',
   'components-notice-snackbar-translations':
-    'Snackbar translation label sets for ES, FR, JA, ZH, AR, RU. Pass closeLabel, closeAriaLabel props.',
+    'Snackbar translation label sets for ES, FR, JA, ZH, AR, RU. Pass closeLabel, closeAriaLabel, severityError, severityWarning, severityInfo, severitySuccess props.',
   'components-scrollcontainer-translations':
     'ScrollContainer translation label sets for ES, FR, JA, ZH, AR, RU. Pass scrollLeftLabel, scrollRightLabel props.',
   'components-breadcrumbs-translations':

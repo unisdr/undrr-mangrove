@@ -27,12 +27,19 @@ The demo manages `opened` and `onClose` with its Show/hide button. In your appli
 
 ## Features
 
-- **Multiple severity levels** — Error, warning, info, success with appropriate icons and colors
-- **Automatic dismissal** — Optional timeout in milliseconds
-- **Manual dismissal** — Close button available
-- **Keyboard accessible** — Dismissible with Escape key
-- **Screen reader support** — ARIA attributes for announcements
-- **Responsive** — Works on desktop and mobile
+- **Multiple severity levels**: error, warning, info and success with matching icons and colours
+- **Automatic dismissal**: optional timeout in milliseconds that pauses on pointer hover and keyboard focus
+- **Manual dismissal**: Close button available
+- **Keyboard accessible**: dismissible with the Escape key
+- **Screen reader support**: permanently mounted live regions and localized severity prefixes
+- **Responsive**: works on desktop and mobile
+
+## When to use
+
+- **Brief, redundant confirmations only**: use `Snackbar` for low-stakes confirmations that do not require an action (for example, `"Settings saved"`).
+- **Route critical, actionable or server messages inline**: place errors, warnings, actionable messages (Undo, Retry or links) and Drupal server-rendered status messages in inline [Notice](?path=/docs/components-notice-notice--docs) or [FormErrorSummary](?path=/docs/components-forms-formerrorsummary--docs) components so they remain in document order, never obscure focus (WCAG 2.4.11) and never race a timer.
+- **Allow enough reading time**: set `openedMiliseconds` to at least **5–6 seconds**, scaling up with message length. Hovering with a pointer or focusing inside the toast pauses the timer until both leave (WCAG 2.2.1).
+- **Queue rather than overwrite**: when multiple notifications fire in sequence, use a queue with error-protection instead of replacing an unread critical alert.
 
 ## Visual examples
 
@@ -97,13 +104,14 @@ function MyComponent() {
 
 ## Accessibility
 
-- `error` and `warning` toasts use `role="alert"` (assertive); `info` and `success` use `role="status"` (polite). The body is mounted only while open, so it is announced when it appears and is not duplicated by an `aria-live` wrapper
-- Announces severity for screen readers
+- A permanently mounted visually-hidden live-region container (`role="status"` for `info` and `success`, `role="alert"` for `error` and `warning`) sits outside the `aria-hidden` toast wrapper and populates after mount when opened, while `Notice` renders non-live (`role={null}`) to prevent duplicate announcements
+- Auto-dismiss timers (`openedMiliseconds`) pause on pointer hover and keyboard focus inside the toast and resume with the remaining time when both leave
+- Localized severity prefixes (`severityError`, `severityWarning`, `severityInfo`, `severitySuccess`) announce toast severity in screen readers
 - While closed there is no off-screen close button in the tab order
-- Dismissible with Escape key
+- Dismissible with the Escape key
 - A persistent toast moves focus to Close. A timed toast leaves focus in place.
 - Dismissing a toast returns focus to the previous element if focus is still inside the toast. If you have moved elsewhere, focus stays there.
-- While sliding out, the toast is `aria-hidden` and inert, then unmounted
+- While sliding out, the toast is `aria-hidden` and `inert`, then unmounted
 
 ## Mobile considerations
 
@@ -113,7 +121,7 @@ function MyComponent() {
 
 ## See also
 
-- [Form validation example](?path=/docs/example-form-validation--docs&args=errorDisplay:toast) — working form that uses Snackbar for toast errors alongside inline field errors
+- [Form validation example](?path=/docs/example-form-validation--docs&args=errorDisplay:toast): working form that uses Snackbar for toast errors alongside inline field errors
 
 ## Runtime UI translations
 
@@ -127,6 +135,7 @@ markup keeps its documented authored labels and data attributes.
 
 ## Changelog
 
+- **2.1.3**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Added pointer hover and keyboard focus-within pause/resume for `openedMiliseconds`, localized screen-reader severity prefixes across all seven languages (`severityError`, `severityWarning`, `severityInfo`, `severitySuccess`), permanently mounted live-region containers outside the `aria-hidden` toast wrapper (with `role={null}` on `Notice` to prevent duplicate announcements) and usage guidance covering redundant confirmations, 5–6 second minimum timing and queueing.
 - **2.1.2**, 2026-12-16 ([#1588](https://github.com/unisdr/undrr-mangrove/pull/1588)): Opening a persistent notification now moves keyboard focus to Close. Timed notifications leave focus in place.
 - **2.1.1**, 2026-12-16 ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511)): The props table and catalogue now describe Snackbar. The Show/hide demo runs in an isolated frame.
 

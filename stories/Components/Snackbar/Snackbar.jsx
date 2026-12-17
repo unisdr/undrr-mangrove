@@ -18,8 +18,16 @@ const SEVERITY_TO_VARIANT = {
   success: 'positive',
 };
 
+const SEVERITY_LABEL_KEYS = {
+  error: 'severityError',
+  warning: 'severityWarning',
+  info: 'severityInfo',
+  success: 'severitySuccess',
+};
+
 const SnackbarBody = ({
   severity,
+  severityPrefix,
   message,
   onClose,
   closeLabel,
@@ -41,8 +49,8 @@ const SnackbarBody = ({
     headerContent={
       <>
         <span className="mg-snackbar__message">
-          {severity && (
-            <span className="mg-u-sr-only">{`${severity} notification: `}</span>
+          {severityPrefix && (
+            <span className="mg-u-sr-only">{`${severityPrefix} `}</span>
           )}
           {message}
         </span>
@@ -71,7 +79,7 @@ const SnackbarBody = ({
  * @param {number} [props.openedMiliseconds] Auto-dismiss delay in milliseconds. Omit for manual dismissal.
  * @param {string} [props.lang] Language tag for built-in labels.
  * @param {'ltr'|'rtl'|'auto'} [props.dir] Text direction override.
- * @param {{closeLabel?: string, closeAriaLabel?: string}} [props.labels] Close button label overrides.
+ * @param {{closeLabel?: string, closeAriaLabel?: string, severityError?: string, severityWarning?: string, severityInfo?: string, severitySuccess?: string}} [props.labels] UI label overrides.
  */
 const Snackbar = ({
   severity = 'info',
@@ -83,7 +91,10 @@ const Snackbar = ({
   dir,
   labels,
 }) => {
-  const { closeLabel, closeAriaLabel } = getSnackbarLabels(lang, labels);
+  const resolvedLabels = getSnackbarLabels(lang, labels);
+  const { closeLabel, closeAriaLabel } = resolvedLabels;
+  const severityKey = SEVERITY_LABEL_KEYS[severity];
+  const severityPrefix = severityKey ? resolvedLabels[severityKey] : '';
   const closeButtonRef = useRef(null);
   const wrapperRef = useRef(null);
   const returnFocusRef = useRef(null);
@@ -98,18 +109,73 @@ const Snackbar = ({
   if (opened && !isRendered) setIsRendered(true);
   const showBody = opened || isRendered;
 
-  // close the snackbar after the openedMiliseconds if it is set
-  useEffect(() => {
-    if (opened && openedMiliseconds) {
-      const timerId = setTimeout(() => {
-        onCloseRef.current();
-      }, openedMiliseconds);
+  // Pause auto-dismiss while hovered or focused inside; clear during render
+  // when closed so Escape or exit transitions never leave the next open paused.
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  if (!opened) {
+    if (isHovered) setIsHovered(false);
+    if (isFocusedWithin) setIsFocusedWithin(false);
+  }
 
-      return () => {
-        clearTimeout(timerId);
-      };
+  // Mount the live regions empty first so opening on initial mount still triggers
+  // assistive technology announcements.
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  const remainingMsRef = useRef(0);
+  const startedAtRef = useRef(null);
+  const activeTimerKeyRef = useRef(null);
+
+  // Close the snackbar after openedMiliseconds, pausing on hover or focus.
+  useEffect(() => {
+    if (!opened || !openedMiliseconds) {
+      activeTimerKeyRef.current = null;
+      remainingMsRef.current = 0;
+      startedAtRef.current = null;
+      return undefined;
     }
-  }, [opened, openedMiliseconds]);
+
+    const nextTimerKey = `${openedMiliseconds}\0${severity}\0${message}`;
+    if (activeTimerKeyRef.current !== nextTimerKey) {
+      activeTimerKeyRef.current = nextTimerKey;
+      remainingMsRef.current = openedMiliseconds;
+      startedAtRef.current = null;
+    }
+
+    if (isHovered || isFocusedWithin) {
+      startedAtRef.current = null;
+      return undefined;
+    }
+
+    const delay = Math.max(0, remainingMsRef.current);
+    startedAtRef.current = Date.now();
+    const timerId = setTimeout(() => {
+      startedAtRef.current = null;
+      remainingMsRef.current = 0;
+      onCloseRef.current();
+    }, delay);
+
+    return () => {
+      if (startedAtRef.current != null) {
+        remainingMsRef.current = Math.max(
+          0,
+          remainingMsRef.current - (Date.now() - startedAtRef.current)
+        );
+        startedAtRef.current = null;
+      }
+      clearTimeout(timerId);
+    };
+  }, [
+    opened,
+    openedMiliseconds,
+    message,
+    severity,
+    isHovered,
+    isFocusedWithin,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = event => {
@@ -159,31 +225,67 @@ const Snackbar = ({
     return () => clearTimeout(timerId);
   }, [opened, isRendered]);
 
+  const isAssertive = severity === 'error' || severity === 'warning';
+  const announcement =
+    opened && hasMounted
+      ? severityPrefix
+        ? `${severityPrefix} ${message}`
+        : message
+      : '';
+
   return (
-    <aside
-      {...getLanguageProps(lang, dir)}
-      ref={wrapperRef}
-      className={`mg-snackbar-wrapper ${
-        opened ? 'mg-snackbar-wrapper__open' : ''
-      }`}
-      aria-hidden={opened ? undefined : 'true'}
-      onTransitionEnd={event => {
-        if (!opened && event.target === event.currentTarget) {
-          setIsRendered(false);
-        }
-      }}
-    >
-      {showBody && (
-        <SnackbarBody
-          severity={severity}
-          message={message}
-          onClose={() => onClose()}
-          closeLabel={closeLabel}
-          closeAriaLabel={closeAriaLabel}
-          closeButtonRef={closeButtonRef}
-        />
-      )}
-    </aside>
+    <>
+      <div className="mg-u-sr-only" {...getLanguageProps(lang, dir)}>
+        <span role="status" aria-atomic="true">
+          {!isAssertive ? announcement : ''}
+        </span>
+        <span role="alert" aria-atomic="true">
+          {isAssertive ? announcement : ''}
+        </span>
+      </div>
+      <aside
+        {...getLanguageProps(lang, dir)}
+        ref={wrapperRef}
+        className={`mg-snackbar-wrapper ${
+          opened ? 'mg-snackbar-wrapper__open' : ''
+        }`}
+        aria-hidden={opened ? undefined : 'true'}
+        onTransitionEnd={event => {
+          if (!opened && event.target === event.currentTarget) {
+            setIsRendered(false);
+          }
+        }}
+        onMouseEnter={() => {
+          if (!opened) return;
+          setIsHovered(true);
+        }}
+        onMouseLeave={() => {
+          setIsHovered(false);
+        }}
+        onFocus={() => {
+          if (!opened) return;
+          setIsFocusedWithin(true);
+        }}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setIsFocusedWithin(false);
+          }
+        }}
+      >
+        {showBody && (
+          <SnackbarBody
+            severity={severity}
+            severityPrefix={severityPrefix}
+            message={message}
+            onClose={() => onClose()}
+            closeLabel={closeLabel}
+            closeAriaLabel={closeAriaLabel}
+            closeButtonRef={closeButtonRef}
+            role={null}
+          />
+        )}
+      </aside>
+    </>
   );
 };
 
@@ -227,6 +329,8 @@ export const ShowOffSnackbar = ({
 // Static display component for documentation purposes only
 export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
   const t = getSnackbarLabels(lang, labels);
+  const severityKey = SEVERITY_LABEL_KEYS[severity];
+  const severityPrefix = severityKey ? t[severityKey] : '';
   return (
     <div style={{ position: 'relative', marginBottom: '20px' }}>
       <div
@@ -242,6 +346,7 @@ export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
       >
         <SnackbarBody
           severity={severity}
+          severityPrefix={severityPrefix}
           message={message}
           onClose={() => {}}
           closeLabel={t.closeLabel}
@@ -254,7 +359,7 @@ export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
 };
 
 Snackbar.propTypes = {
-  /** Severity level controlling icon and color: error, warning, info, or success. */
+  /** Severity level controlling icon and colour: error, warning, info or success. */
   severity: PropTypes.oneOf(['error', 'warning', 'info', 'success']),
   /** Whether the snackbar is currently visible. */
   opened: PropTypes.bool.isRequired,
@@ -272,6 +377,10 @@ Snackbar.propTypes = {
   labels: PropTypes.shape({
     closeLabel: PropTypes.string,
     closeAriaLabel: PropTypes.string,
+    severityError: PropTypes.string,
+    severityWarning: PropTypes.string,
+    severityInfo: PropTypes.string,
+    severitySuccess: PropTypes.string,
   }),
 };
 

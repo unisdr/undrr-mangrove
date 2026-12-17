@@ -1,0 +1,25 @@
+import { Meta, Markdown } from '@storybook/addon-docs/blocks';
+import DataVisualizationGuide from '../../docs/DATA-VISUALIZATION.md?raw';
+import { linkDocsPages } from './docsPageLinks';
+
+<Meta
+  title="Design decisions/Data visualization"
+  parameters={{
+    viewMode: 'docs',
+    previewTabs: { canvas: { hidden: true } },
+  }}
+/>
+
+<Markdown>
+  {linkDocsPages(DataVisualizationGuide, 'docs/DATA-VISUALIZATION.md')}
+</Markdown>
+
+---
+
+<a
+  href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/DATA-VISUALIZATION.md"
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  View source on GitHub
+</a>

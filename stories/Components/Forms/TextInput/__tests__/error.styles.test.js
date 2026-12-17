@@ -56,11 +56,37 @@ const declared = (selector, { forced }) => {
   return found;
 };
 
+/** All declaration values of `prop` in order for rules matching `selector`. */
+const declaredValues = (selector, prop, { forced }) => {
+  const values = [];
+  root.walkRules(rule => {
+    if (!rule.selectors.includes(selector)) return;
+    if (inForcedColours(rule) !== forced) return;
+    rule.walkDecls(prop, decl => {
+      values.push(decl.value);
+    });
+  });
+  return values;
+};
+
 test('the ComboBox required cue has an empty text alternative', () => {
   const marker = declared('.mg-combobox__label--required::after', {
     forced: false,
   });
   expect(marker.content).toMatch(/^" \*"\s*\/\s*""$/);
+});
+
+test('the native form required cue pairs a plain fallback with an empty text alternative', () => {
+  const contents = declaredValues(
+    '.mg-form-label--required::after',
+    'content',
+    {
+      forced: false,
+    }
+  );
+  expect(contents).toHaveLength(2);
+  expect(contents[0]).toBe('" *"');
+  expect(contents[1]).toMatch(/^" \*"\s*\/\s*""$/);
 });
 
 describe('error state in forced colours', () => {
