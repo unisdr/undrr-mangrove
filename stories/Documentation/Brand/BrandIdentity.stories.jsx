@@ -64,6 +64,9 @@ function BrandIdentityPage({ themeName }) {
   }, [themeName]);
 
   const theme = getTheme(themeName);
+  const [failedLogo, setFailedLogo] = useState(null);
+  const logoUrl = url =>
+    url === failedLogo && theme.logo?.fallback ? theme.logo.fallback : url;
   const primaryColor = rgbToHex(probeColor('mg-button-primary')) || '#004f91';
 
   return (
@@ -136,7 +139,8 @@ function BrandIdentityPage({ themeName }) {
               }}
             >
               <img
-                src={theme.logo.src}
+                src={logoUrl(theme.logo.src)}
+                onError={() => setFailedLogo(theme.logo.src)}
                 alt={theme.logo.alt}
                 style={{
                   height: '45px',
@@ -223,11 +227,11 @@ function BrandIdentityPage({ themeName }) {
                       wordBreak: 'break-all',
                     }}
                   >
-                    <code>{v.url}</code>
+                    <code>{logoUrl(v.url)}</code>
                   </td>
                   <td style={{ padding: '0.5rem 0' }}>
                     <a
-                      href={v.url}
+                      href={logoUrl(v.url)}
                       download
                       target="_blank"
                       rel="noopener noreferrer"

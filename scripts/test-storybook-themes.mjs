@@ -135,6 +135,10 @@ try {
   await expectTheme(frame, 'ARISE Theme');
   await frame.getByRole('heading', { name: 'ARISE', exact: true }).waitFor();
   const logo = frame.getByAltText('ARISE logo in white');
+  await frame.waitForFunction(() => {
+    const image = document.querySelector('img[alt="ARISE logo in white"]');
+    return image?.complete && image.naturalWidth > 0;
+  });
   await logo.evaluate(img => img.decode());
   await logo.waitFor({ state: 'visible' });
   // The hero and tag use burgundy while primary actions stay blue.

@@ -141,6 +141,8 @@ export const themes = {
       'The ARISE website uses Teko for headings and Roboto for body text. The Mangrove theme keeps its bundled fonts.',
     logo: {
       src: ariseLogo,
+      fallback:
+        'https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg',
       alt: 'ARISE logo in white',
       background: 'rgb(var(--mg-color-hero))',
       variants: [
