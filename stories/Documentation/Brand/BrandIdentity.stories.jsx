@@ -19,12 +19,12 @@ import { getTheme, colorProbes } from './data/themes';
 
 const grid4 = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, 1fr)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 11rem), 1fr))',
   gap: '1rem',
 };
 const grid2 = {
   display: 'grid',
-  gridTemplateColumns: 'repeat(2, 1fr)',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 20rem), 1fr))',
   gap: '1rem',
 };
 
@@ -64,16 +64,25 @@ function BrandIdentityPage({ themeName }) {
   }, [themeName]);
 
   const theme = getTheme(themeName);
+  const [failedLogo, setFailedLogo] = useState(null);
+  const logoUrl = url =>
+    url === failedLogo && theme.logo?.fallback ? theme.logo.fallback : url;
   const primaryColor = rgbToHex(probeColor('mg-button-primary')) || '#004f91';
 
   return (
-    <div style={{ fontFamily: "'Roboto', sans-serif", maxWidth: 900 }}>
+    <div
+      style={{
+        fontFamily: "'Roboto', sans-serif",
+        maxWidth: 900,
+        overflowWrap: 'anywhere',
+      }}
+    >
       {/* Hero */}
       <div
         style={{
-          background: primaryColor,
+          background: theme.banner || primaryColor,
           color: 'white',
-          padding: '3rem 2.5rem',
+          padding: '3rem min(2.5rem, 8%)',
           borderRadius: '4px',
           marginBottom: '2rem',
         }}
@@ -122,36 +131,49 @@ function BrandIdentityPage({ themeName }) {
           >
             <div
               style={{
-                background: '#f5f5f5',
-                padding: '2rem 3rem',
+                background: theme.logo.background || '#f5f5f5',
+                padding: '2rem min(3rem, 8%)',
+                maxWidth: '100%',
                 borderRadius: '4px',
                 border: '1px solid #e0e0e0',
               }}
             >
               <img
-                src={theme.logo.src}
+                src={logoUrl(theme.logo.src)}
+                onError={() => setFailedLogo(theme.logo.src)}
                 alt={theme.logo.alt}
-                style={{ height: '45px', width: 'auto' }}
+                style={{
+                  height: '45px',
+                  maxWidth: '100%',
+                  width: 'auto',
+                  objectFit: 'contain',
+                }}
               />
             </div>
             {theme.logo.srcWhite && (
               <div
                 style={{
                   background: primaryColor,
-                  padding: '2rem 3rem',
+                  padding: '2rem min(3rem, 8%)',
+                  maxWidth: '100%',
                   borderRadius: '4px',
                 }}
               >
                 <img
                   src={theme.logo.srcWhite}
                   alt={`${theme.logo.alt} (white variant)`}
-                  style={{ height: '45px', width: 'auto' }}
+                  style={{
+                    height: '45px',
+                    maxWidth: '100%',
+                    width: 'auto',
+                    objectFit: 'contain',
+                  }}
                 />
               </div>
             )}
           </div>
           <p style={{ fontSize: '0.875rem', marginBottom: '0.5rem' }}>
-            Download a copy or hotlink directly to the CDN:
+            Download the logo from its original source.
           </p>
           <table
             style={{
@@ -178,7 +200,7 @@ function BrandIdentityPage({ themeName }) {
                     fontWeight: 600,
                   }}
                 >
-                  CDN URL (copy to hotlink)
+                  Source URL
                 </th>
                 <th
                   style={{
@@ -205,11 +227,11 @@ function BrandIdentityPage({ themeName }) {
                       wordBreak: 'break-all',
                     }}
                   >
-                    <code>{v.url}</code>
+                    <code>{logoUrl(v.url)}</code>
                   </td>
                   <td style={{ padding: '0.5rem 0' }}>
                     <a
-                      href={v.url}
+                      href={logoUrl(v.url)}
                       download
                       target="_blank"
                       rel="noopener noreferrer"
@@ -262,7 +284,10 @@ function BrandIdentityPage({ themeName }) {
         <code>orange-50</code>, both under the 3:1 of SC 1.4.11, so a fill, a
         label or a position always carries the meaning alongside it. The values
         themselves are unchanged. See{' '}
-        <a href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text">
+        <a
+          style={{ textDecoration: 'underline' }}
+          href="https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text"
+        >
           the colour contrast methodology
         </a>{' '}
         for the measurements.
@@ -295,8 +320,8 @@ function BrandIdentityPage({ themeName }) {
       {/* Typography */}
       <h2>Typography</h2>
       <p>
-        {theme.name} uses Roboto for body text and Roboto Condensed for
-        headings.
+        {theme.fontGuidance ||
+          `${theme.name} uses Roboto for body text and Roboto Condensed for headings.`}
       </p>
 
       <TypographySample
@@ -381,7 +406,7 @@ function BrandIdentityPage({ themeName }) {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(6, 1fr)',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 8rem), 1fr))',
           gap: '1rem',
           marginBottom: '1rem',
         }}
@@ -429,7 +454,11 @@ function BrandIdentityPage({ themeName }) {
       <p style={{ fontSize: '0.875rem', color: '#666' }}>
         Showing 21 of 90+ icons, including OCHA humanitarian icons. See the full
         set in the{' '}
-        <LinkTo kind="components-icons" story="docs">
+        <LinkTo
+          kind="components-icons"
+          story="docs"
+          style={{ textDecoration: 'underline' }}
+        >
           Icons documentation
         </LinkTo>
         .
@@ -441,8 +470,9 @@ function BrandIdentityPage({ themeName }) {
       <h2>Usage guidelines</h2>
       <div style={grid2}>
         <HighlightBox>
-          <strong>Do:</strong> Use the primary brand color ({primaryColor}) for
-          navigation headers and brand elements on {theme.url}.
+          <strong>Do:</strong>{' '}
+          {theme.colorGuidance ||
+            `Use the primary brand color (${primaryColor}) for navigation headers and brand elements on ${theme.url}.`}
         </HighlightBox>
         <HighlightBox variant="secondary">
           <span style={{ color: 'white' }}>
@@ -453,8 +483,9 @@ function BrandIdentityPage({ themeName }) {
       </div>
       <div style={{ ...grid2, marginTop: '1rem' }}>
         <HighlightBox>
-          <strong>Do:</strong> Use Roboto Condensed for headings and Roboto
-          Regular for body text.
+          <strong>Do:</strong>{' '}
+          {theme.fontGuidance ||
+            'Use Roboto Condensed for headings and Roboto Regular for body text.'}
         </HighlightBox>
         <HighlightBox variant="secondary">
           <span style={{ color: 'white' }}>

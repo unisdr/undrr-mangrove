@@ -10,6 +10,7 @@ try {
     'style-irp',
     'style-mcr',
     'style-delta',
+    'style-arise',
     'style-all',
   ]) {
     const brand = theme === 'style-all' ? 'preventionweb' : theme.slice(6);
@@ -29,6 +30,9 @@ try {
       <div class="mg-highlight-box mg-highlight-box--primary">
         <a href="#action" class="mg-button mg-button-secondary">Action</a>
         <a href="#outline" class="mg-button mg-button-secondary mg-button-outline">Outline</a>
+      </div>
+      <div class="mg-hero--split">
+        <a class="mg-button mg-button-secondary" href="#details">Details</a>
       </div></body>`);
     await page.addStyleTag({ path: `stories/assets/css/${theme}.css` });
     const group = page.locator('.mg-buttons');
@@ -99,7 +103,9 @@ try {
     const ink = await page
       .locator('.mg-highlight-box')
       .evaluate(el => getComputedStyle(el).color);
-    for (const action of await page.locator('.mg-button-secondary').all()) {
+    for (const action of await page
+      .locator('.mg-highlight-box .mg-button-secondary')
+      .all()) {
       for (const hover of [false, true]) {
         if (hover) await action.hover();
         assert.deepEqual(
@@ -110,6 +116,20 @@ try {
           [ink, ink]
         );
       }
+    }
+    if (theme === 'style-arise' || theme === 'style-all') {
+      // A custom property inherited from :root can keep the UNDRR hero ink
+      // even when a wrapper supplies the ARISE background.
+      await page.evaluate(() => {
+        document.body.className = 'mg-theme-arise';
+      });
+      await page.waitForFunction(
+        () =>
+          getComputedStyle(document.querySelector('.mg-hero--split a'))
+            .color === 'rgb(146, 29, 44)',
+        undefined,
+        { timeout: 2000 }
+      );
     }
     await page.close();
   }
