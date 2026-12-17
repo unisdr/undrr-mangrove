@@ -302,7 +302,7 @@ Alternate white and grey section backgrounds down the page. Global Assessment Re
 
 ### Data chart page
 
-For pages built around several charts, such as country resilience profiles or thematic dashboards, with three to five thematic sections. Keep prose brief: one framing sentence per section and one key finding per chart.
+For pages built around several charts, such as country resilience profiles or thematic dashboards, with three to five thematic sections. Keep prose brief: one framing sentence per section and one key finding per chart. See [Data visualization guidance](https://mangrove.undrr.org/?path=/docs/design-decisions-data-visualization--docs) for framing, colour palettes, zero vs `"No data"`, localization and accessibility requirements across charts and maps.
 
 1. A full-width blue header: a back link, the H1, a row of metadata in four columns, a separator and a one- or two-sentence lead paragraph, in white text.
 2. An on-this-page bar built from the H2s.
@@ -338,12 +338,12 @@ Chart titles and captions follow a convention. The text in square brackets is a 
 
 | Element | Content | Form |
 | --- | --- | --- |
-| H3 in the left column | The key takeaway, stated as a message | "[What the data shows, in one sentence]" |
-| `iframe` `title` | The same text as the H3; it is the chart's accessible name | The H3 text |
+| Heading in the left column (H3 here under an H2 section) | The key takeaway, stated as a message | "[What the data shows, in one sentence]" |
+| `iframe` `title` | The same text as the takeaway heading; it is the chart's accessible name | The takeaway heading text |
 | Caption paragraph | Neutral: metric, units, scope and source, with the source line following the [editorial manual's template](https://mangrove.undrr.org/llms-editorial-manual.txt#undrr-specific-terminology) | "[Metric] ([units]), [scope]. _Source_: [organization] ([year])" |
 | Title inside the chart | Can be hidden in the chart tool's publish settings | |
 
-Datawrapper's own embed code adds a script that resizes the iframe; include it in the same `wp:html` block.
+In the fixed `H1 > H2 > H3` structure of a data chart page, each chart row uses `<h3>`. In reusable chart templates or non-fixed page layouts, always match the surrounding document heading level rather than hardcoding `<h3>`. Datawrapper's own embed code adds a script that resizes the iframe; include it in the same `wp:html` block, and provide an equivalent accessible HTML table or `"Show as table"` toggle alongside the embed (see [Data visualization guidance](https://mangrove.undrr.org/?path=/docs/design-decisions-data-visualization--docs#equivalent-data-table)).
 
 ### Logo wall
 
