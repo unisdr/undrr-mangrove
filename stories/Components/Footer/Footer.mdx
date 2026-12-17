@@ -105,38 +105,56 @@ Add your own footer content using `complementaryContent` or `children`:
 
 > **Note:** This is new and may change as DELTA and other sub-branded sites evolve.
 
-The `mg-footer-bar` is a CSS-only utility component for secondary navigation below the main footer, used by sub-branded sites for product links, disclaimers, and legal information.
+The `mg-footer-bar` is a CSS-only utility component for secondary navigation above or below the main footer (or standalone on sub-branded sites and sign-in pages), used for product links, disclaimers and legal information.
+
+<Canvas of={FooterStories.UtilityFooterBar} meta={FooterStories} />
 
 ```html
 <footer class="mg-footer-bar">
   <div class="mg-container">
     <div class="mg-footer-bar__row">
-      <div class="mg-footer-bar__links">
+      <nav class="mg-footer-bar__links" aria-label="Application links">
         <strong>DELTA</strong>
         <a href="/help">Help</a>
         <a href="/report-bug">Report a bug</a>
-      </div>
+      </nav>
     </div>
     <hr class="mg-footer-bar__divider" />
     <div class="mg-footer-bar__row">
       <p class="mg-footer-bar__text">Descriptive text about the sub-brand.</p>
-      <div class="mg-footer-bar__links">
+      <nav class="mg-footer-bar__links" aria-label="Legal and policies">
         <a href="/privacy">Privacy policy</a>
-        <a href="/terms">Terms and conditions</a>
-      </div>
+        <a
+          href="https://www.undrr.org/terms-and-conditions"
+          target="_blank"
+          rel="noopener"
+        >
+          Terms and conditions
+          <span class="mg-u-sr-only">(opens in new tab)</span>
+          <span class="mg-icon mg-icon-external-link" aria-hidden="true"></span>
+        </a>
+      </nav>
     </div>
   </div>
 </footer>
 ```
 
+### Accessibility and legal links
+
+- **One `contentinfo` landmark per page:** Use `<footer class="mg-footer-bar">` when `mg-footer-bar` stands alone (such as on sign-in pages or sub-branded applications without `.mg-footer`). When pairing `mg-footer-bar` with `.mg-footer` on the same page, render it as `<div class="mg-footer-bar">` (or inside the main `<footer>`) so the page does not expose duplicate unlabelled `contentinfo` landmarks.
+- **Labelled navigation landmarks:** Wrap each `.mg-footer-bar__links` group in a `<nav class="mg-footer-bar__links" aria-label="...">` landmark (for example `Application links` and `Legal and policies`) so assistive technology can tell them apart.
+- **Unauthenticated screens:** Keep legal links (`Privacy policy`, `Terms and conditions`) reachable on unauthenticated screens such as sign-in pages.
+- **New-tab links:** Open links in the same tab by default. Use `target="_blank"` only where leaving would lose user work or context (such as legal links on a sign-in screen), and pair the link with an `external-link` icon (`aria-hidden="true"`) and localized visually hidden `(opens in new tab)` text (`<span class="mg-u-sr-only"> (opens in new tab)</span>`). `rel="noopener"` is implicit for `target="_blank"` in modern browsers; add `rel="noreferrer"` only when hiding the referrer is required.
+- **Target size:** `.mg-footer-bar__links a` enforces a 24 by 24 CSS pixel minimum target size (`WCAG 2.2 SC 2.5.8`) and sets `10 px` wrapped row spacing (`--mg-spacing-100`) so links remain easy to tap across viewports.
+
 ### BEM elements
 
-| Element                  | Description                             |
-| ------------------------ | --------------------------------------- |
-| `mg-footer-bar__row`     | Flex row with space-between alignment   |
-| `mg-footer-bar__links`   | Inline link group with gap spacing      |
-| `mg-footer-bar__text`    | Descriptive paragraph (max-width 600px) |
-| `mg-footer-bar__divider` | Horizontal rule separator               |
+| Element                  | Description                                                               |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `mg-footer-bar__row`     | Flex row with space-between alignment                                     |
+| `mg-footer-bar__links`   | Labelled `<nav class="mg-footer-bar__links" aria-label="...">` link group |
+| `mg-footer-bar__text`    | Descriptive paragraph (max-inline-size 600px via `--mg-width-600`)        |
+| `mg-footer-bar__divider` | Horizontal rule separator                                                 |
 
 ## Syndication loading
 
@@ -202,6 +220,7 @@ Typical site footer implementation:
 
 ## Changelog
 
+- **1.0.0-beta.7**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Enforced 24 by 24 CSS pixel minimum link targets, restored inline underline propagation on hover/focus and set 10 px wrapped row spacing in `.mg-footer-bar__links`. Updated `Footer.mdx`, `UtilityFooterBar` and `DeltaLandingPage` with labelled `<nav aria-label="...">` landmarks, single `contentinfo` landmark guidance, unauthenticated screen legal-link guidance and an accessible new-tab link example.
 - **1.0.0-beta.6**, 2026-09-09 ([#1098](https://github.com/unisdr/undrr-mangrove/issues/1098)): Arabic about-footer links now render in Noto Sans Arabic instead of Noto Kufi Arabic. `.mg-footer--about-footer--links` reads the `ui` font role rather than naming a typeface, and the component's `:lang(ar)` block is gone. Latin rendering is unchanged.
 - **1.0.0-beta.5**, 2026-09-08 ([#1092](https://github.com/unisdr/undrr-mangrove/issues/1092)): Arabic typography no longer applies to about-footer links whose own language is not Arabic.
 - **1.0.0-beta.4**, 2026-04-13: `.mg-footer--about-footer--links` now uses `$mg-font-family-headings` (Roboto Condensed). Added a `:lang(ar)` block routing to `$mg-font-family-arabic-headings`.

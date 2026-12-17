@@ -14,7 +14,7 @@ import TableOfContents from '../Components/TableOfContents/TableOfContents';
 
 # Theming guide
 
-Mangrove ships five built-in themes. Colour, spacing, radius and component tokens are CSS custom properties, so a theme is a block of property overrides that takes effect the moment you add its class — no rebuild. This page explains the token system, shows the override that works in 2.0, and walks through building a new theme.
+Mangrove ships six built-in themes. Colour, spacing, radius and component tokens are CSS custom properties, so a theme is a block of property overrides that takes effect the moment you add its class — no rebuild. This page explains the token system, shows the override that works in 2.0, and walks through building a new theme.
 
 <TableOfContents
   title="On this page"
@@ -43,6 +43,11 @@ Mangrove ships five built-in themes. Colour, spacing, radius and component token
 | **IRP**              | `style-irp.css`           | `mg-theme-irp`             | `#0f78bf`          |
 | **MCR2030**          | `style-mcr.css`           | `mg-theme-mcr`             | `#591a61`          |
 | **DELTA Resilience** | `style-delta.css`         | `mg-theme-delta`           | `#004f91`          |
+| **ARISE**            | `style-arise.css`         | `mg-theme-arise`           | `#004f91`          |
+
+[ARISE](https://www.ariseglobalnetwork.org/) uses UNDRR blue for links and primary actions. The theme pairs it with burgundy (`#921d2c`) for tags, hero backgrounds, secondary buttons and filled tabs. It uses Mangrove’s bundled fonts. Sites that already load Teko can set the heading role locally.
+
+For controls alone, load `css/tokens/arise.css`. It applies at the document root without a theme class and leaves font loading to the host.
 
 A sub-brand stylesheet includes both `:root` defaults and a `.mg-theme-*` block. **The class activates the brand**; without it, components use the default UNDRR palette. `style-all.css` includes all brand blocks for multi-brand pages or runtime switching. Load one Mangrove stylesheet per page.
 
@@ -143,11 +148,11 @@ Focus rings do not follow `--mg-color-interactive`. They read `--mg-color-focus-
 
 ## Where the token values live
 
-Mangrove declares more than 350 distinct custom properties across the five themes. A table here would be stale within a release, so this page points at the sources instead.
+Mangrove declares more than 350 distinct custom properties across the six themes. A table here would be stale within a release, so this page points at the sources instead.
 
 | To find                              | Look at                                                                                                                                                                                                                                                                                      |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The authoritative value of any token | `tokens/mangrove.yaml` (brand-neutral base) and `tokens/undrr.yaml`, `tokens/preventionweb.yaml`, `tokens/irp.yaml`, `tokens/mcr.yaml`, `tokens/delta.yaml`                                                                                                                                  |
+| The authoritative value of any token | `tokens/mangrove.yaml` (brand-neutral base) and `tokens/undrr.yaml`, `tokens/preventionweb.yaml`, `tokens/irp.yaml`, `tokens/mcr.yaml`, `tokens/delta.yaml`, `tokens/arise.yaml`                                                                                                             |
 | What a theme actually emits          | `stories/assets/scss/generated/_tokens-{brand}.scss`, or the `.mg-theme-{brand}` block in the compiled `stories/assets/css/style-{brand}.css`                                                                                                                                                |
 | Swatches and scales you can browse   | <LinkTo kind="design-decisions-colors" story="docs">Colors</LinkTo>, <LinkTo kind="design-decisions-spacing" story="docs">Spacing</LinkTo>, <LinkTo kind="design-decisions-typography" story="docs">Typography</LinkTo>, <LinkTo kind="design-decisions-widths" story="docs">Widths</LinkTo> |
 | Which token a component reads        | that component's `.scss` file                                                                                                                                                                                                                                                                |
@@ -296,7 +301,7 @@ Arabic is the only locale that triggers RTL automatically. The **Text direction*
 
 ### RTL in themes
 
-Theming and RTL are independent. All five themes support RTL. When testing a theme in RTL, select the theme from the paintbrush toolbar and the locale from the globe toolbar. Both apply simultaneously.
+Theming and RTL are independent. All six themes support RTL. When testing a theme in RTL, select the theme from the paintbrush toolbar and the locale from the globe toolbar. Both apply simultaneously.
 
 ### RTL-aware CSS patterns
 

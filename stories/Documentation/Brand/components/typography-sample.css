@@ -1,5 +1,6 @@
 .mg-typography-sample {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   padding: 8px 0;
   border-bottom: 1px solid #ccc;
@@ -7,14 +8,14 @@
 }
 
 .mg-typography-sample__rendered {
-  flex: 1;
+  flex: 1 1 14rem;
   color: #1a1a1a;
 }
 
 .mg-typography-sample__meta {
   width: 200px;
-  flex-shrink: 0;
-  text-align: right;
+  max-width: 100%;
+  text-align: end;
 }
 
 .mg-typography-sample__font-name {

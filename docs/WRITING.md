@@ -104,6 +104,29 @@ Reference: [Ibrahim Diallo: How do we get developers to read the docs?](https://
 - Success messages: confirm the action and next steps (for example, “Changes saved. View details”).
 - Confirmation dialogs: put the consequence in the title, and the primary action on the safest choice.
 
+## Action verbs and interface messages
+
+Use consistent verbs across forms, dialogs, toolbars and tables so readers can predict what each control will do:
+
+- **`Add`**: create a new record or insert an item into a list (for example, "Add hazard" or "Add indicator").
+- **`Select`**: choose from an existing list or taxonomy (for example, "Select country" or "Select hazards").
+- **`Save`**: persist changes to a record or settings ("Save changes", "Save draft").
+- **`Done`**: finish and close a selection dialog or sub-panel once choices are staged or already applied.
+- **`Apply`**: retain for filter panels where users adjust one or more filter controls before updating results.
+
+Message patterns:
+
+- **Empty states with `"yet"`:** Frame unpopulated views neutrally so they do not read as errors (for example, `"No hazards added yet"` instead of `"No hazards"`), followed by how to add items when the user has permission.
+- **Specific confirmations:** Name what changed rather than using generic text like `"Saved"` or `"Success"` (for example, `"Settings saved"` or `"3 records exported"`).
+- **Blocked-delete messages:** Name the object, explain up front why it cannot be deleted (such as linked records or dependencies) and offer a single **Close** button rather than an active delete button.
+
+## Links that open a new tab
+
+- **Default to the same tab:** Open links in the same browser tab unless leaving the page risks losing user work or context (for example, legal, privacy or help links inside a sign-in screen or multi-step form).
+- **Security attributes:** Modern browsers apply `rel="noopener"` implicitly to `target="_blank"`. Add `rel="noreferrer"` only when hiding the referring URL is specifically required.
+- **Visible vs visually hidden warning:** In running prose, include visible `(opens in new tab)` text inside the link (for example, `Privacy policy (opens in new tab)`). In compact utility footers and dense tables where visible repetition clutters the layout, pair an `external-link` icon (`aria-hidden="true"`) with one standardized, localized visually hidden phrase: `<span class="mg-u-sr-only"> (opens in new tab)</span>`.
+- **Existing component compatibility:** New components and patterns standardize on `opens in new tab` (see [UI translations](UI-TRANSLATIONS.md#standardized-new-tab-phrasing)). `ServiceNotice` retains its existing `'(opens in a new tab)'` default in `_labels.js` for backwards compatibility.
+
 ## Language mechanics and patterns
 
 - Use second person (“you”) and speak directly to the user. Avoid the first person (“we,” “our,” “us”): describe what happened instead (“Your changes couldn’t be saved”), as the [Editorial manual](EDITORIAL-MANUAL.md#undrr-specific-terminology) requires. Keep sentences and paragraphs short for scannability. Aim to front‑load key information. References: [GOV.UK content design](https://www.gov.uk/guidance/content-design/writing-for-gov-uk), [PlainLanguage.gov](https://www.plainlanguage.gov/guidelines/)
