@@ -22,6 +22,7 @@ To contribute to the library:
 |---|---|
 | Architecture and delivery model | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Accessibility requirements | [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| Data visualization guidance (framing, palettes, zero vs no data, accessibility) | [DATA-VISUALIZATION.md](DATA-VISUALIZATION.md) |
 | Writing standards | [WRITING.md](WRITING.md) |
 | Editorial style rules (capitalization, punctuation, numbers, spelling, UNDRR terminology, inclusive language) | [EDITORIAL-MANUAL.md](EDITORIAL-MANUAL.md) |
 | Hydration API and patterns | [HYDRATION.md](HYDRATION.md) |

@@ -34,6 +34,23 @@ function renderAction(action) {
  *
  * For Cloudflare integration, static HTML templates are available in the
  * static/ directory with Cloudflare tokens pre-configured.
+ *
+ * @param {Object} props
+ * @param {number} [props.code=404] HTTP status used to select default copy.
+ * @param {'error'|'challenge'} [props.variant='error'] Page layout.
+ * @param {'challenge'|'managed-challenge'} [props.challengeType='challenge'] Challenge copy to show.
+ * @param {string} [props.title] Override the default heading.
+ * @param {React.ReactNode} [props.description] Explanation. String values must be trusted HTML.
+ * @param {{label: string, href?: string, action?: () => void}} [props.primaryAction] Main link or button.
+ * @param {{label: string, href: string}} [props.secondaryAction] Alternative link.
+ * @param {boolean} [props.showSearch=false] Show the search form.
+ * @param {string} [props.searchAction='/search'] Search form destination.
+ * @param {string} [props.contactUrl='https://www.undrr.org/contact-us'] Contact link destination.
+ * @param {boolean} [props.showBrandHeader=true] Show the branded header.
+ * @param {boolean} [props.showButtons=false] Show the primary and secondary actions.
+ * @param {boolean} [props.showRequestDetails=false] Show request information.
+ * @param {{rayId: string, clientIp: string, geo: string}} [props.requestDetails] Request identifiers and location.
+ * @param {React.ReactNode} [props.actionsContent] Custom content in the actions area.
  */
 export function ErrorPage({
   code = 404,

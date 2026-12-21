@@ -29,6 +29,10 @@ Also:
 - Empty states: what’s missing, why it matters, how to add content.
 - Success messages: confirm result and suggest next steps.
 - Confirmation dialogs: put consequences up front; primary action is the safest choice.
+- Blocked-delete dialogs: name the object, explain why it cannot be deleted up front and offer a single **Close** button.
+- Action verbs: `Add` (into a list), `Select` (from a list), `Save` (persist), `Done` (end a selection dialog) and `Apply` (filter panels).
+- Empty states and confirmations: use `"yet"` in unpopulated views (`"No hazards added yet"`) and name what changed in confirmations (`"Settings saved"`).
+- New-tab links: default to the same tab; reserve `target="_blank"` for when leaving risks losing work (`rel="noopener"` is implicit; add `rel="noreferrer"` only to hide the referrer), with visible `(opens in new tab)` in prose or an `external-link` icon plus `<span class="mg-u-sr-only"> (opens in new tab)</span>` in compact footers and tables.
 
 ## Additions from style guides
 

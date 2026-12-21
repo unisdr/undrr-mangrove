@@ -18,7 +18,7 @@ const {
 const { version } = require('../../../../package.json');
 
 const SCSS_DIR = path.resolve(__dirname, '..');
-const BRANDS = ['preventionweb', 'irp', 'mcr', 'delta'];
+const BRANDS = ['preventionweb', 'irp', 'mcr', 'delta', 'arise'];
 /**
  * Mangrove's v2 tab colours are var() chains onto theme-owned values, so they
  * are re-emitted inside every runtime theme block rather than declared once at
@@ -142,6 +142,26 @@ describe('Mangrove 2.0 token contract (compiled CSS)', () => {
     return brandCss[name.replace('style-', '')];
   };
   const ALL_BUNDLES = ['style', ...BRANDS.map(b => `style-${b}`), 'style-all'];
+
+  test.each([...ALL_BUNDLES, 'style-gutenberg'])(
+    '%s includes the reading width and token-based section padding',
+    name => {
+      const css = compile(name);
+      expect(css).toMatch(
+        /\.mg-u-reading-width\s*\{\s*max-inline-size: 49rem;/
+      );
+      for (const [axis, step] of [
+        ['inline', 200],
+        ['block', 300],
+        ['block', 400],
+      ]) {
+        const rule = css
+          .split(`.mg-u-padding-${axis}-${step} {`)[1]
+          ?.split('}')[0];
+        expect(rule).toContain(`padding-${axis}: var(--mg-spacing-${step});`);
+      }
+    }
+  );
 
   // Components standardized on `rgb(var(--x) / a)`; `rgba(var(` is the classic
   // typo that renders inconsistently across browsers.
@@ -1554,6 +1574,10 @@ const WCAG_EXCEPTIONS = {
     2.28,
     'inactive control, dimmed to match :disabled',
   ],
+  'arise|switch thumb on the aria-disabled on track': [
+    2.28,
+    'inactive control, dimmed to match :disabled',
+  ],
   'preventionweb|switch thumb on the aria-disabled on track': [
     2.09,
     'inactive control, dimmed to match :disabled',
@@ -1594,6 +1618,10 @@ const WCAG_EXCEPTIONS = {
     2.65,
     'orange-800 rule on the card surface; emphasis, not the card boundary',
   ],
+  'arise|secondary card accent rule': [
+    2.65,
+    'orange-800 rule on the card surface; emphasis, not the card boundary',
+  ],
   'preventionweb|secondary card accent rule': [
     2.65,
     'orange-800 rule on the card surface; emphasis, not the card boundary',
@@ -1619,6 +1647,10 @@ const WCAG_EXCEPTIONS = {
   // The CTA rule is the easy one: .mg-cta--secondary already differs from
   // --soft by the hue of its 8% wash, so the rule is genuinely emphasis.
   'base|secondary CTA accent rule': [
+    2.47,
+    'orange-800 rule on the soft CTA surface; the warm wash already separates --secondary from --soft, so this is emphasis',
+  ],
+  'arise|secondary CTA accent rule': [
     2.47,
     'orange-800 rule on the soft CTA surface; the warm wash already separates --secondary from --soft, so this is emphasis',
   ],
@@ -1711,6 +1743,10 @@ const PERCEPTUAL_EXCEPTIONS = {
     38.3,
     'inactive control, dimmed to match :disabled',
   ],
+  'arise|switch thumb on the aria-disabled on track': [
+    38.3,
+    'inactive control, dimmed to match :disabled',
+  ],
   'preventionweb|switch thumb on the aria-disabled on track': [
     34.5,
     'inactive control, dimmed to match :disabled',
@@ -1799,6 +1835,10 @@ const PERCEPTUAL_EXCEPTIONS = {
     42.5,
     'orange-800 rule on the card surface; emphasis, not the card boundary',
   ],
+  'arise|secondary card accent rule': [
+    42.5,
+    'orange-800 rule on the card surface; emphasis, not the card boundary',
+  ],
   'preventionweb|secondary card accent rule': [
     42.5,
     'orange-800 rule on the card surface; emphasis, not the card boundary',
@@ -1831,6 +1871,10 @@ const PERCEPTUAL_EXCEPTIONS = {
     31.4,
     'orange-800 rule on the hero fill; the variant has no other mark, so this is a weak identifier rather than emphasis',
   ],
+  'arise|secondary hero accent rule': [
+    30.2,
+    'orange-800 rule on the hero fill; the variant has no other mark, so this is a weak identifier rather than emphasis',
+  ],
   'preventionweb|secondary hero accent rule': [
     24.9,
     'orange-800 rule on the PreventionWeb teal hero; the variant has no other mark',
@@ -1849,6 +1893,10 @@ const PERCEPTUAL_EXCEPTIONS = {
   ],
   'base|hub header secondary bar rule': [
     36.4,
+    'orange-800 rule on the tinted bar; the surface is otherwise identical to the default header',
+  ],
+  'arise|hub header secondary bar rule': [
+    35.6,
     'orange-800 rule on the tinted bar; the surface is otherwise identical to the default header',
   ],
   'preventionweb|hub header secondary bar rule': [
@@ -1874,6 +1922,10 @@ const PERCEPTUAL_EXCEPTIONS = {
   ],
 
   'base|error summary text on its tinted panel': [
+    59.5,
+    'red-900 on red-50; a warm hue at this lightness is not body-readable (WCAG 2 disagrees: 5.27:1 clears the 4.5:1 minimum)',
+  ],
+  'arise|error summary text on its tinted panel': [
     59.5,
     'red-900 on red-50; a warm hue at this lightness is not body-readable (WCAG 2 disagrees: 5.27:1 clears the 4.5:1 minimum)',
   ],
@@ -2236,6 +2288,12 @@ describe('where the two contrast measures disagree', () => {
     'delta | secondary hero accent rule | WCAG 2 PASSES 3.13:1 (min 3) | perceptual fails 31.4 (NON_TEXT needs 50)',
     'delta | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'delta | hub header secondary bar rule | WCAG 2 PASSES 3.74:1 (min 3) | perceptual fails 36.4 (NON_TEXT needs 50)',
+    'arise | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
+    'arise | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
+    'arise | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
+    'arise | secondary hero accent rule | WCAG 2 PASSES 3.25:1 (min 3) | perceptual fails 30.2 (NON_TEXT needs 50)',
+    'arise | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
+    'arise | hub header secondary bar rule | WCAG 2 PASSES 3.87:1 (min 3) | perceptual fails 35.6 (NON_TEXT needs 50)',
   ];
 
   test('the two measures disagree about exactly these pairs', () => {

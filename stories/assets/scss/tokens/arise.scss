@@ -1,0 +1,6 @@
+@use "standalone" as *;
+@use "../generated/tokens-arise" as *;
+
+@include standalone {
+  @include mg-tokens-arise;
+}

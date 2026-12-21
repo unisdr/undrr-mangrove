@@ -27,6 +27,22 @@
   }
 }
 
+// Shared page patterns use this reading width for introductions.
+.mg-u-reading-width {
+  max-inline-size: 49rem;
+}
+
+// Limit the public scale to the insets used by page patterns.
+.mg-u-padding-inline-200 {
+  padding-inline: var(--mg-spacing-200);
+}
+
+@each $step in 300, 400 {
+  .mg-u-padding-block-#{$step} {
+    padding-block: var(--mg-spacing-#{$step});
+  }
+}
+
 .mg-u-overflow-hidden {
   overflow: hidden;
 }
