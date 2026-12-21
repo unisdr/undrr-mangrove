@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
+import { getPopoverBoundary, getPopoverFit } from '../popoverFit';
 import { Drawer } from '../../../Navigation/Drawer/Drawer';
 
 const items = [
@@ -241,5 +242,85 @@ describe('ComboBox', () => {
       <ComboBox label="Hazard type" items={items} />
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('suggestion list fitting', () => {
+  const rect = (top, height) => ({
+    top,
+    bottom: top + height,
+    height,
+    left: 0,
+    right: 300,
+    width: 300,
+  });
+
+  // A 300px dialog at the top of the viewport, with a 1px border, and a
+  // field whose top edge is at `fieldTop`.
+  function setup({ fieldTop, listHeight = 200, optionHeight = 40 }) {
+    document.body.innerHTML = `
+      <dialog style="overflow-y: auto">
+        <div class="field"></div>
+        <div class="host"><div class="list"><div role="option"></div></div></div>
+      </dialog>`;
+    const dialog = document.querySelector('dialog');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    dialog.getBoundingClientRect = () => rect(0, 302);
+    Object.defineProperty(dialog, 'clientTop', { value: 1 });
+    Object.defineProperty(dialog, 'clientHeight', { value: 300 });
+    field.getBoundingClientRect = () => rect(fieldTop, 40);
+    Object.defineProperty(list, 'scrollHeight', { value: listHeight });
+    Object.defineProperty(list.firstChild, 'offsetHeight', {
+      value: optionHeight,
+    });
+    return { host: document.querySelector('.host'), dialog, field, list };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('finds the nearest clipping ancestor of the portal container', () => {
+    const { host, dialog } = setup({ fieldTop: 10 });
+    expect(getPopoverBoundary(host)).toBe(dialog);
+    expect(getPopoverBoundary(document.body)).toBeUndefined();
+    expect(getPopoverBoundary(undefined)).toBeUndefined();
+  });
+
+  test('leaves the list alone without a clipping ancestor', () => {
+    const { field, list } = setup({ fieldTop: 10 });
+    expect(getPopoverFit(undefined, field, list)).toBeNull();
+  });
+
+  test('keeps the list below the field when it fits', () => {
+    const { host, field, list } = setup({ fieldTop: 10 });
+    // 301 (inner bottom) - 50 (field bottom) - 20 (padding and offset)
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 231,
+    });
+  });
+
+  test('flips the list above the field near the bottom edge', () => {
+    const { host, field, list } = setup({ fieldTop: 220 });
+    // 220 (field top) - 1 (inner top) - 20 (padding and offset)
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 199,
+    });
+  });
+
+  test('shrinks the list below the field when that side has more room', () => {
+    const { host, field, list } = setup({ fieldTop: 100, listHeight: 400 });
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 141,
+    });
+  });
+
+  test('falls back when neither side has room for two options', () => {
+    const { host, field, list } = setup({ fieldTop: 100, optionHeight: 90 });
+    expect(getPopoverFit(host, field, list)).toBeNull();
   });
 });

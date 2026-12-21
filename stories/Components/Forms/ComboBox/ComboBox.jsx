@@ -1,5 +1,5 @@
 /** A React-only Combobox using Mangrove's control roles and React Aria behaviour. */
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import {
   Button,
@@ -14,6 +14,7 @@ import {
   useLocale,
 } from 'react-aria-components';
 import { createLabelResolver } from '../../../../src/i18n';
+import { getPopoverFit, POPOVER_OFFSET } from './popoverFit';
 
 const EMPTY_ITEMS = [];
 
@@ -59,7 +60,7 @@ const resolveLabels = createLabelResolver(
  * @param {string} [props.helpText] Help text below the field
  * @param {string} [props.errorText] Message shown when the field is invalid
  * @param {string} [props.openButtonLabel] Override the suggestions button label for the current locale
- * @param {Element} [props.popoverContainer] Host element for the suggestion list portal
+ * @param {Element} [props.popoverContainer] Host element for the suggestion list portal. The list flips or shrinks to fit the nearest scrolling ancestor of this element.
  * @param {string} [props.name] Form field name
  * @param {string} [props.className] Additional class for the root element
  */
@@ -88,6 +89,39 @@ export function ComboBox({
 }) {
   const { locale } = useLocale();
   const labels = resolveLabels(locale);
+  const fieldRef = useRef(null);
+  const [popover, setPopover] = useState(null);
+  const [isOpen, setOpen] = useState(false);
+  const [fit, setFit] = useState(null);
+  // Fit the list to a clipping ancestor, such as a modal <dialog>, once it
+  // has rendered, and again when it or the window resizes. Scrolling that
+  // ancestor closes the list, so scroll needs no handler.
+  useLayoutEffect(() => {
+    if (!isOpen || !popover) {
+      setFit(null);
+      return undefined;
+    }
+    const update = () => {
+      const next = getPopoverFit(popoverContainer, fieldRef.current, popover);
+      setFit(current =>
+        current?.placement === next?.placement &&
+        current?.maxHeight === next?.maxHeight
+          ? current
+          : next
+      );
+    };
+    update();
+    const view = popover.ownerDocument.defaultView;
+    const observer = view.ResizeObserver && new view.ResizeObserver(update);
+    // The first layout can precede React Aria's width and items, so refit
+    // when the list's size settles.
+    observer?.observe(popover);
+    view.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      view.removeEventListener('resize', update);
+    };
+  }, [isOpen, popover, popoverContainer]);
   // Native required checks the visible text. The submitted key can still be
   // empty when the form is submitted before the input loses focus.
   const requiresKey = required && !allowsCustomValue;
@@ -115,6 +149,7 @@ export function ComboBox({
           : undefined
       }
       name={disabled ? undefined : name}
+      onOpenChange={setOpen}
     >
       <Label
         className={[
@@ -127,7 +162,7 @@ export function ComboBox({
       >
         {label}
       </Label>
-      <div className="mg-combobox__control">
+      <div className="mg-combobox__control" ref={fieldRef}>
         <Input
           id={id}
           className="mg-combobox__input"
@@ -142,7 +177,10 @@ export function ComboBox({
       </div>
       <Popover
         className="mg-combobox__popover"
+        ref={setPopover}
+        offset={POPOVER_OFFSET}
         UNSTABLE_portalContainer={popoverContainer}
+        {...(fit && { ...fit, shouldFlip: false })}
       >
         <ListBox className="mg-combobox__listbox">
           {item => (
