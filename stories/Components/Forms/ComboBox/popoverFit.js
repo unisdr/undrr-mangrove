@@ -76,3 +76,23 @@ export function getPopoverFit(container, field, popover) {
   }
   return { placement: 'top start', maxHeight: Math.max(above, 0) };
 }
+
+/**
+ * Turns a logical placement, such as `bottom start`, into a physical one for
+ * the field's own writing direction.
+ *
+ * React Aria reads the direction from its locale, not from the page. A page
+ * can be `dir="rtl"` while React Aria's locale is still English, for example
+ * without an I18nProvider. Then `start` means left and the list opens from the
+ * wrong edge of the field.
+ *
+ * @param {string} placement Logical placement, such as `bottom start`
+ * @param {string} direction The field's computed `direction`, `ltr` or `rtl`
+ * @returns {string} Physical placement, such as `bottom right`
+ */
+export function getPhysicalPlacement(placement, direction) {
+  const rtl = direction === 'rtl';
+  return placement
+    .replace('start', rtl ? 'right' : 'left')
+    .replace('end', rtl ? 'left' : 'right');
+}

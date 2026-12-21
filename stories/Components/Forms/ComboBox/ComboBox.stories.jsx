@@ -147,6 +147,40 @@ export const InShortDialog = {
   },
 };
 
+// A right-to-left page whose React Aria locale is still left to right, as in
+// a Drupal page without an I18nProvider. The list lines up with the field's
+// inline start edge, its right edge, and stays inside the dialog.
+export const InShortDialogRightToLeft = {
+  name: 'In short dialog, right to left',
+  args: { items: moreHazards },
+  render: args => (
+    <I18nProvider locale="en-GB">
+      <div dir="rtl">{InShortDialog.render(args)}</div>
+    </I18nProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
+    const dialog = canvasElement.querySelector('dialog');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: /Show suggested hazards/ })
+    );
+    const listbox = await within(dialog).findByRole('listbox');
+    const popover = listbox.closest('.mg-combobox__popover');
+    const field = dialog.querySelector('.mg-combobox__control');
+    await waitFor(() => {
+      const list = popover.getBoundingClientRect();
+      const anchor = field.getBoundingClientRect();
+      const outer = dialog.getBoundingClientRect();
+      const left = outer.left + dialog.clientLeft;
+      expect(Math.abs(list.right - anchor.right)).toBeLessThanOrEqual(1);
+      expect(list.left).toBeGreaterThanOrEqual(left - 1);
+      expect(list.right).toBeLessThanOrEqual(left + dialog.clientWidth + 1);
+    });
+    expect(getComputedStyle(listbox).direction).toBe('rtl');
+  },
+};
+
 export const Controlled = {
   render: args => {
     const [inputValue, setInputValue] = useState('');

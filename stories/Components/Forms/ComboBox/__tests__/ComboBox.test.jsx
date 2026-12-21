@@ -3,7 +3,11 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
-import { getPopoverBoundary, getPopoverFit } from '../popoverFit';
+import {
+  getPhysicalPlacement,
+  getPopoverBoundary,
+  getPopoverFit,
+} from '../popoverFit';
 import { Drawer } from '../../../Navigation/Drawer/Drawer';
 
 const items = [
@@ -322,5 +326,14 @@ describe('suggestion list fitting', () => {
   test('falls back when neither side has room for two options', () => {
     const { host, field, list } = setup({ fieldTop: 100, optionHeight: 90 });
     expect(getPopoverFit(host, field, list)).toBeNull();
+  });
+});
+
+describe('suggestion list placement', () => {
+  test('opens from the field edge that matches the page direction', () => {
+    expect(getPhysicalPlacement('bottom start', 'ltr')).toBe('bottom left');
+    expect(getPhysicalPlacement('bottom start', 'rtl')).toBe('bottom right');
+    expect(getPhysicalPlacement('top start', 'rtl')).toBe('top right');
+    expect(getPhysicalPlacement('top end', 'rtl')).toBe('top left');
   });
 });
