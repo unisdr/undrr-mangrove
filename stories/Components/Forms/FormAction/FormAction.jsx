@@ -1,5 +1,9 @@
 import React, { cloneElement, useId } from 'react';
 import PropTypes from 'prop-types';
+import { FieldMarker, isAriaRequired } from '../_FieldMarker';
+import { getFormFieldLabels } from '../_labels';
+
+export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
 
 const appendClassName = (existing, added) =>
   [existing, added].filter(Boolean).join(' ');
@@ -18,6 +22,16 @@ const appendClassName = (existing, added) =>
  * @param {boolean} [props.stackOnMobile=false]    Stack the control and action on small screens
  * @param {string} [props.className]               Additional CSS class for the field wrapper
  * @param {string} [props.analyticsLabel]          Fixed `data-vf-analytics-label` for the label and the control, unless the control sets its own
+ * @param {boolean} [props.optional=false]         Show a visible `(optional)` marker in the label. Ignored when the control is required. Mark only the minority on a form
+ * @param {string} [props.uiLang]                  Language of the marker text, such as `fr` or `fr-CA`
+ * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
+ *
+ * A control with `required` or `aria-required="true"` gets a visible
+ * `(required)` marker in the label, as on TextInput. The marker is hidden
+ * from assistive technology only when the control exposes the state itself:
+ * a native element with `required`, or any control with
+ * `aria-required="true"`. A custom component given `required` keeps the
+ * marker audible, because FormAction cannot see whether it reaches the DOM.
  */
 export function FormAction({
   control,
@@ -29,6 +43,9 @@ export function FormAction({
   stackOnMobile = false,
   className,
   analyticsLabel,
+  optional = false,
+  uiLang,
+  labels,
 }) {
   const generatedId = useId();
   const controlId = control.props.id || generatedId;
@@ -38,6 +55,11 @@ export function FormAction({
     [control.props['aria-describedby'], helpId, errorId]
       .filter(Boolean)
       .join(' ') || undefined;
+
+  const ariaRequired = isAriaRequired(control.props['aria-required']);
+  const nativeRequired =
+    typeof control.type === 'string' && Boolean(control.props.required);
+  const required = Boolean(control.props.required) || ariaRequired;
 
   const controlElement = cloneElement(control, {
     key: control.key || 'control',
@@ -70,6 +92,12 @@ export function FormAction({
           data-vf-analytics-label={analyticsLabel}
         >
           {label}
+          <FieldMarker
+            required={required}
+            optional={optional}
+            controlExposesRequired={nativeRequired || ariaRequired}
+            labels={getFormFieldLabels(uiLang, labels)}
+          />
         </label>
       )}
       <div
@@ -110,6 +138,15 @@ FormAction.propTypes = {
   className: PropTypes.string,
   /** Fixed `data-vf-analytics-label` for the label and the control, unless the control sets its own. */
   analyticsLabel: PropTypes.string,
+  /** Show a visible `(optional)` marker. Ignored when the control is required. */
+  optional: PropTypes.bool,
+  /** Language of the marker text. */
+  uiLang: PropTypes.string,
+  /** Override the `(required)` and `(optional)` marker text. */
+  labels: PropTypes.shape({
+    required: PropTypes.string,
+    optional: PropTypes.string,
+  }),
 };
 
 export default FormAction;

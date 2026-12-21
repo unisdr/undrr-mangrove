@@ -179,6 +179,7 @@ function Promotion({
             {layout === 'compact' ? (
               <FormAction
                 label={text.email}
+                uiLang={locale === 'arabic' ? 'ar' : 'en'}
                 helpText={text.help}
                 errorText={invalid ? text.invalid : undefined}
                 control={control}
@@ -283,7 +284,9 @@ export const CompactSignup = {
     await userEvent.click(canvas.getByRole('button', { name: text.subscribe }));
     await expect(canvas.getByText(text.invalid)).toBeVisible();
     await userEvent.type(
-      canvas.getByLabelText(text.email),
+      // The label also holds the hidden "(required)" marker, so find the
+      // field by its accessible name.
+      canvas.getByRole('textbox', { name: text.email }),
       'reader@example.org'
     );
     await userEvent.click(canvas.getByRole('button', { name: text.subscribe }));

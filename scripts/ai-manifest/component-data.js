@@ -1946,7 +1946,7 @@ npm run build</code></pre>
     summary:
       'Joins one form field to one high-priority action as a continuous control, for search, subscribe, apply and other compact submission flows.',
     description:
-      'Joins one form field to one high-priority action as a continuous control for search, subscribe, apply, check, redeem, or compact submission flows. Keep the field and button as separate semantic controls. Do not use for unrelated actions, destructive actions, multi-step forms, or multiple fields sharing one submit button. Add mg-form-action--stack-mobile when a long or translated action needs the full mobile width.',
+      'Joins one form field to one high-priority action as a continuous control for search, subscribe, apply, check, redeem, or compact submission flows. Keep the field and button as separate semantic controls. Do not use for unrelated actions, destructive actions, multi-step forms, or multiple fields sharing one submit button. Add mg-form-action--stack-mobile when a long or translated action needs the full mobile width. A required control gets the same (required) label marker as Text input: <span class="mg-form-label__required" aria-hidden="true">(required)</span>, aria-hidden only when the control has native required or aria-required="true" (React: the marker follows required or aria-required on the control, with optional, uiLang and labels props).',
     cssClasses: [
       'mg-form-action',
       'mg-form-action--stack-mobile',
@@ -1957,7 +1957,7 @@ npm run build</code></pre>
       {
         name: 'Joined email subscription',
         html: `<form class="mg-form-field" action="/subscribe" method="post">
-  <label class="mg-form-label" for="subscription-email">Email address</label>
+  <label class="mg-form-label" for="subscription-email">Email address <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
   <div class="mg-form-action">
     <input class="mg-form-input mg-form-action__control" id="subscription-email" name="email" type="email" autocomplete="email" required>
     <button class="mg-button mg-button-primary mg-form-action__action" type="submit">Subscribe</button>

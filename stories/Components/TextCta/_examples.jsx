@@ -106,6 +106,7 @@ export function CtaExampleForm({ text, preferences = false, tone = 'strong' }) {
       ) : (
         <FormAction
           label={text.email}
+          uiLang={text.lang}
           helpText={text.help}
           stackOnMobile
           control={

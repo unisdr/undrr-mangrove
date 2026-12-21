@@ -124,12 +124,12 @@ audible. The React components enforce this pairing for you.
 
 ## React
 
-TextInput, Textarea, Select, ComboBox, Checkbox and FormGroup share these
-props:
+TextInput, Textarea, Select, ComboBox, Checkbox, FormGroup and FormAction
+share these props:
 
 | Prop | Effect |
 | --- | --- |
-| `required` | Fields and Checkbox: sets native `required` and shows `(required)` hidden from screen readers. TextInput, Textarea, Select and Checkbox show the same marker for `aria-required="true"`. FormGroup: shows an audible `(required)` in the legend. |
+| `required` | Fields and Checkbox: sets native `required` and shows `(required)` hidden from screen readers. FormAction has no `required` prop: it reads `required` or `aria-required="true"` from its control and shows the marker, hidden when the control is a native element or has `aria-required="true"`. TextInput, Textarea, Select and Checkbox show the same marker for `aria-required="true"`. FormGroup: shows an audible `(required)` in the legend. |
 | `optional` | Shows an audible `(optional)`. Ignored when `required` is set. |
 | `uiLang` | Language of the marker text, such as `fr` or `fr-CA`. ComboBox defaults to its React Aria locale. |
 | `labels` | Overrides, such as `{ required: '(mandatory)' }`. |

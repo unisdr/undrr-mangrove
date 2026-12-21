@@ -27,6 +27,12 @@ Visible labels, help text and error text sit outside the joined row and retain t
 
 <Canvas of={FormActionStories.Subscribe} />
 
+## Required
+
+When the control has `required` or `aria-required="true"`, the label shows a localised "(required)" marker, as on [Text input](?path=/docs/components-forms-text-input--docs). The marker has `aria-hidden="true"` because the control already announces "required"; this also holds with `hideLabel`. Set `uiLang` for the marker language and `labels` to override the text. Use `optional` for an "(optional)" marker on mostly mandatory forms, and never mix the two on one form. `mg-form--all-required` on the form hides the marker, as for the other fields. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs).
+
+<Canvas of={FormActionStories.Required} />
+
 ## Select and continue
 
 The control slot also accepts a native select or another single field control.
@@ -73,12 +79,13 @@ For vanilla HTML, apply `.mg-form-action` to the joined row, `.mg-form-action__c
 - The generated field ID connects the visible or visually hidden label to the control.
 - Help and error messages are composed with an existing `aria-describedby` value.
 - Error text sets `aria-invalid` and uses `role="alert"`.
+- A required control's "(required)" marker is hidden from screen readers only when the control exposes the state itself: a native element with `required`, or any control with `aria-required="true"`. A custom component passed with `required` keeps the marker audible, because FormAction cannot see whether the state reaches the DOM.
 - The field and action retain separate focus rings and keyboard stops.
 - Both controls retain at least a 44px interaction target.
 - The shared click tracker on UNDRR sites names a click on the label after its `for` id, which is generated when the control has no `id`. Set `analyticsLabel` to give the label and the control a fixed `data-vf-analytics-label` instead; a `data-vf-analytics-label` already on the control is kept.
 
 ## Changelog
 
-- **1.1.1**, 2026-12-21 ([#1605](https://github.com/unisdr/undrr-mangrove/pull/1605)): Help text (`.mg-form-help`) uses the darker `neutral-600` grey instead of `neutral-500`, so it stays readable on tinted surfaces such as a blue-50 section. Markup is unchanged.
+- **2.0**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590), [#1605](https://github.com/unisdr/undrr-mangrove/pull/1605)): **Breaking:** A control with `required` or `aria-required="true"` now shows a localised "(required)" text marker in the label, as on TextInput, so the label's text changes. Added `optional`, `uiLang` and `labels` props. Controls that are not required render as before. Help text (`.mg-form-help`) and the markers use the darker `neutral-600` grey instead of `neutral-500`, so they stay readable on tinted surfaces such as a blue-50 section.
 - **1.1**, 2026-11-12 ([undrr/web-backlog#3320](https://gitlab.com/undrr/web-backlog/-/work_items/3320)): Added an optional `analyticsLabel` prop, which sets `data-vf-analytics-label` on the label and the control. Fields without it render as before.
 - **1.0**, 2026-09-01 ([#1086](https://github.com/unisdr/undrr-mangrove/pull/1086)): Added the generic joined field-and-action composition with logical RTL corners, accessible labels and descriptions, optional mobile stacking, React and vanilla HTML usage, and search, subscribe and select examples.
