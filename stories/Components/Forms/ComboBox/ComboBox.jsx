@@ -14,7 +14,11 @@ import {
   useLocale,
 } from 'react-aria-components';
 import { createLabelResolver } from '../../../../src/i18n';
-import { getPopoverFit, POPOVER_OFFSET } from './popoverFit';
+import {
+  getPhysicalPlacement,
+  getPopoverFit,
+  POPOVER_OFFSET,
+} from './popoverFit';
 
 const EMPTY_ITEMS = [];
 
@@ -93,6 +97,7 @@ export function ComboBox({
   const [popover, setPopover] = useState(null);
   const [isOpen, setOpen] = useState(false);
   const [fit, setFit] = useState(null);
+  const [direction, setDirection] = useState(null);
   // Fit the list to a clipping ancestor, such as a modal <dialog>, once it
   // has rendered, and again when it or the window resizes. Scrolling that
   // ancestor closes the list, so scroll needs no handler.
@@ -101,6 +106,11 @@ export function ComboBox({
       setFit(null);
       return undefined;
     }
+    // Follow the page's direction, which can differ from React Aria's locale.
+    setDirection(
+      popover.ownerDocument.defaultView.getComputedStyle(fieldRef.current)
+        .direction
+    );
     const update = () => {
       const next = getPopoverFit(popoverContainer, fieldRef.current, popover);
       setFit(current =>
@@ -180,9 +190,20 @@ export function ComboBox({
         ref={setPopover}
         offset={POPOVER_OFFSET}
         UNSTABLE_portalContainer={popoverContainer}
+        // Anchor the list to the whole field, input and button. React Aria
+        // otherwise anchors it to the input. When the page is right to left
+        // but React Aria's locale is not, it then lines the list up with the
+        // input's left edge, 44px in from the field's, where the button is.
+        triggerRef={fieldRef}
         {...(fit && { ...fit, shouldFlip: false })}
+        {...(direction && {
+          placement: getPhysicalPlacement(
+            fit?.placement || 'bottom start',
+            direction
+          ),
+        })}
       >
-        <ListBox className="mg-combobox__listbox">
+        <ListBox className="mg-combobox__listbox" dir={direction || undefined}>
           {item => (
             <ListBoxItem
               className="mg-combobox__option"
