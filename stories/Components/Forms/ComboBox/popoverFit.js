@@ -45,11 +45,11 @@ export const POPOVER_OFFSET = 8;
  * @param {Element} [container] Host element for the suggestion list portal
  * @param {Element} [field] Element the list is anchored to
  * @param {Element} [popover] Rendered list, used for its natural height
- * @returns {{placement: string, maxHeight?: number, extendsBoundary?: boolean} | null}
+ * @returns {{placement: string, maxHeight: number, extendsBoundary?: boolean} | null}
  *   Null when nothing clips the list, or when neither side has room and the
  *   list is positioned outside the clipping ancestor. `extendsBoundary` means
- *   the list keeps its stylesheet height and extends the ancestor's scroll
- *   area below the field.
+ *   the list extends the ancestor's scroll area, above or below the field,
+ *   and `maxHeight` must override React Aria's viewport cap.
  */
 export function getPopoverFit(container, field, popover) {
   const boundary = getPopoverBoundary(container);
@@ -82,14 +82,39 @@ export function getPopoverFit(container, field, popover) {
     // Positioned inside the boundary, the list can only be seen where the
     // boundary can scroll to. Above the field that is the content above it,
     // which runs out at the top of a Drawer body or a dialog that is not
-    // scrolled. Below, the list extends the scroll area as far as it needs.
+    // scrolled. Below, the list extends the scroll area.
     const reachable = Math.floor(
       anchor.top - (rect.top + boundary.clientTop) + boundary.scrollTop - gap
     );
+    // React Aria caps the list at the viewport space beside the field when
+    // it opens, which can be less than one option. Instead, keep the list
+    // short enough that the field and the list fit in the box together, so
+    // the field stays in view while the arrow keys move through the list,
+    // but always tall enough for one option.
+    const { paddingTop, paddingBottom } = view.getComputedStyle(popover);
+    const oneOption = Math.ceil(
+      (option?.offsetHeight || 0) +
+        wanted -
+        popover.scrollHeight +
+        (parseFloat(paddingTop) || 0) +
+        (parseFloat(paddingBottom) || 0)
+    );
+    const beside = Math.max(
+      Math.floor(boundary.clientHeight - anchor.height - POPOVER_OFFSET),
+      oneOption
+    );
     if (reachable >= minimum) {
-      return { placement: 'top start', maxHeight: reachable };
+      return {
+        placement: 'top start',
+        maxHeight: Math.min(reachable, beside),
+        extendsBoundary: true,
+      };
     }
-    return { placement: 'bottom start', extendsBoundary: true };
+    return {
+      placement: 'bottom start',
+      maxHeight: beside,
+      extendsBoundary: true,
+    };
   }
   if (wanted <= below || below >= above) {
     return { placement: 'bottom start', maxHeight: Math.max(below, 0) };

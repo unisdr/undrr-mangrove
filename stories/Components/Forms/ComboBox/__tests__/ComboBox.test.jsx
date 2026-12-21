@@ -261,9 +261,14 @@ describe('suggestion list fitting', () => {
     width: 300,
   });
 
-  // A 300px dialog at the top of the viewport, with a 1px border, and a
-  // field whose top edge is at `fieldTop`.
-  function setup({ fieldTop, listHeight = 200, optionHeight = 40 }) {
+  // A dialog at the top of the viewport, 300px inside by default, with a 1px
+  // border, and a field whose top edge is at `fieldTop`.
+  function setup({
+    fieldTop,
+    listHeight = 200,
+    optionHeight = 40,
+    boxHeight = 300,
+  }) {
     document.body.innerHTML = `
       <dialog style="overflow-y: auto">
         <div class="field"></div>
@@ -272,9 +277,9 @@ describe('suggestion list fitting', () => {
     const dialog = document.querySelector('dialog');
     const field = document.querySelector('.field');
     const list = document.querySelector('.list');
-    dialog.getBoundingClientRect = () => rect(0, 302);
+    dialog.getBoundingClientRect = () => rect(0, boxHeight + 2);
     Object.defineProperty(dialog, 'clientTop', { value: 1 });
-    Object.defineProperty(dialog, 'clientHeight', { value: 300 });
+    Object.defineProperty(dialog, 'clientHeight', { value: boxHeight });
     field.getBoundingClientRect = () => rect(fieldTop, 40);
     Object.defineProperty(list, 'scrollHeight', { value: listHeight });
     Object.defineProperty(list.firstChild, 'offsetHeight', {
@@ -339,10 +344,32 @@ describe('suggestion list fitting', () => {
     });
     Object.defineProperty(list, 'offsetParent', { value: dialog });
     Object.defineProperty(dialog, 'scrollTop', { value: 200 });
-    // 100 (field top) - 1 (inner top) + 200 (scrolled) - 20
+    // 100 (field top) - 1 (inner top) + 200 (scrolled) - 20 = 279 above,
+    // capped at 300 (box) - 40 (field) - 8 (offset) so the field stays in view
     expect(getPopoverFit(host, field, list)).toEqual({
       placement: 'top start',
-      maxHeight: 279,
+      maxHeight: 252,
+      extendsBoundary: true,
+    });
+  });
+
+  test('opens above only when the content above holds two options', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    let scrollTop = 101;
+    Object.defineProperty(dialog, 'scrollTop', { get: () => scrollTop });
+    // 100 - 1 + 101 - 20 = 180, two options
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 180,
+      extendsBoundary: true,
+    });
+    scrollTop = 100;
+    expect(getPopoverFit(host, field, list)).toMatchObject({
+      placement: 'bottom start',
     });
   });
 
@@ -352,8 +379,25 @@ describe('suggestion list fitting', () => {
       optionHeight: 90,
     });
     Object.defineProperty(list, 'offsetParent', { value: dialog });
+    // 300 (box) - 40 (field) - 8 (offset)
     expect(getPopoverFit(host, field, list)).toEqual({
       placement: 'bottom start',
+      maxHeight: 252,
+      extendsBoundary: true,
+    });
+  });
+
+  test('keeps room for one option in a box shorter than the field and list', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 40,
+      optionHeight: 90,
+      boxHeight: 120,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    // 120 - 40 - 8 = 72 would cut the 90px option, so the list keeps 90
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 90,
       extendsBoundary: true,
     });
   });
