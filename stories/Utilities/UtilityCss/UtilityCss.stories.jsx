@@ -1,4 +1,5 @@
 import React from 'react';
+import { VisualCheatsheet } from './VisualCheatsheet';
 
 export default {
   title: 'Components/Utility CSS',
@@ -821,6 +822,11 @@ export const PushUtilities = () => (
 );
 
 PushUtilities.storyName = 'Push alignment utilities';
+
+export const Cheatsheet = {
+  parameters: { layout: 'padded' },
+  render: () => <VisualCheatsheet />,
+};
 
 export const SpacingAndReadingWidth = {
   name: 'Spacing and reading width',
