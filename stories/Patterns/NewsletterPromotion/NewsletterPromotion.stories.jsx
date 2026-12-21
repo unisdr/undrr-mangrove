@@ -15,7 +15,9 @@ const copy = {
     subscribe: 'Subscribe',
     explore: 'Explore our newsletters',
     help: 'Weekly updates. Unsubscribe at any time.',
-    topics: 'Your interests (optional)',
+    // Unmarked: the form marks its one required field, and never mixes
+    // (required) and (optional).
+    topics: 'Your interests',
     options: [
       'Early warning',
       'Climate resilience',
@@ -45,7 +47,7 @@ const copy = {
     subscribe: 'اشترك',
     explore: 'استكشف نشراتنا الإخبارية',
     help: 'تحديثات أسبوعية. يمكنك إلغاء الاشتراك في أي وقت.',
-    topics: 'اهتماماتك (اختياري)',
+    topics: 'اهتماماتك',
     options: [
       'الإنذار المبكر',
       'القدرة على الصمود أمام تغير المناخ',
@@ -191,6 +193,7 @@ function Promotion({
                   label={text.email}
                   autoComplete="email"
                   required
+                  uiLang={locale === 'arabic' ? 'ar' : 'en'}
                   value={email}
                   onChange={event => setEmail(event.target.value)}
                   error={invalid}

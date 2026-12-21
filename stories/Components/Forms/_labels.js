@@ -5,7 +5,7 @@
  * This is the canonical source for the marker strings. Drupal sites that
  * render the marker in Twig translate the same English source strings through
  * Drupal interface translation and should copy these values. See
- * stories/Components/Forms/RequiredFields.mdx.
+ * docs/FORM-REQUIRED-FIELDS.md.
  *
  * Translators own the punctuation for their script: Chinese and Japanese use
  * full-width parentheses.

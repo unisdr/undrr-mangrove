@@ -75,8 +75,8 @@ and a space:
 
 Put `mg-form--all-required` on the `form` (or on any element that wraps the
 fields) and a note before the first field. The class hides every
-`(required)` marker inside it, and the deprecated asterisk, so the same field
-markup works in both kinds of form. Keep `required` on each control.
+`(required)` marker inside it from view, and the deprecated asterisk, so the
+same field markup works in both kinds of form. Keep `required` on each control.
 
 ```html
 <form class="mg-form--all-required" action="/contact" method="post">
@@ -91,9 +91,11 @@ markup works in both kinds of form. Keep `required` on each control.
 </form>
 ```
 
-Render the note in the page language. The class also hides a legend's audible
-"(required)", which is acceptable because the note covers the whole form. Do
-not use the class on a form with any optional field.
+Render the note in the page language. A marker with `aria-hidden="true"` is
+removed. A marker without it, such as a legend's, is the only programmatic cue
+for its group or field, so the class hides it from view but screen readers
+still read it. Do not use the class on a form with any optional field: the
+note would be wrong, and an `(optional)` marker still shows.
 
 Do not add `.mg-form-label--required` to a label that has the text marker. In
 browsers that support `:has()` Mangrove hides the asterisk on such a label, but
@@ -127,7 +129,7 @@ props:
 
 | Prop | Effect |
 | --- | --- |
-| `required` | Fields and Checkbox: sets native `required` and shows `(required)` hidden from screen readers. FormGroup: shows an audible `(required)` in the legend. |
+| `required` | Fields and Checkbox: sets native `required` and shows `(required)` hidden from screen readers. TextInput, Textarea, Select and Checkbox show the same marker for `aria-required="true"`. FormGroup: shows an audible `(required)` in the legend. |
 | `optional` | Shows an audible `(optional)`. Ignored when `required` is set. |
 | `uiLang` | Language of the marker text, such as `fr` or `fr-CA`. ComboBox defaults to its React Aria locale. |
 | `labels` | Overrides, such as `{ required: '(mandatory)' }`. |
@@ -225,7 +227,10 @@ the page loads.
 Drupal core gives the label template a `required` variable, set from the form
 element's `#required`. For the same `#required`, core also adds `required` and
 `aria-required="true"` to the control. Because both come from one setting, the
-template can safely add `aria-hidden="true"` whenever it prints the marker.
+template can add `aria-hidden="true"` when it prints the marker for an ordinary
+input, select or textarea. Composite elements are the exception: check that the
+control the label points to really carries `required`, as described under
+"Keep `aria-hidden` paired with `required`" below.
 
 **These snippets are written from Drupal core's documented template variables
 and have not been tested on a Drupal site yet. Check them on a real site before
@@ -349,6 +354,11 @@ controls carry `required`.
   `#required`, which also puts `required` and `aria-required` on the control.
 - A field validated by custom code without `#required` gets no marker from
   these templates. If you add one, leave it audible.
+- Composite and enhanced elements, such as date and time pairs, file uploads,
+  text formats with an editor and `password_confirm`, can label a control that
+  does not itself carry `required`. Inspect the rendered control. If it has
+  neither `required` nor `aria-required="true"`, drop `aria-hidden` for that
+  element, for example in a template suggestion.
 - `#states` can make a field required in the browser. Drupal's JavaScript then
   updates the control's attributes and the label's classes, but not the marker
   text. Check these fields by hand and decide case by case.

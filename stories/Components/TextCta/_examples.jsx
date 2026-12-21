@@ -6,6 +6,7 @@ import { TextInput } from '../Forms/TextInput/TextInput';
 
 export const ctaExampleWords = {
   english: {
+    lang: 'en',
     join: 'Help build a more resilient future',
     joinText:
       'Connect with people working to reduce disaster risk. Share your experience, discover opportunities and find your next collaboration.',
@@ -22,12 +23,15 @@ export const ctaExampleWords = {
     email: 'Email address',
     subscribe: 'Subscribe',
     help: 'Weekly updates. Unsubscribe at any time.',
-    topics: 'Your interests (optional)',
+    // Unmarked: the form marks its one required field, and never mixes
+    // (required) and (optional).
+    topics: 'Your interests',
     choices: ['Early warning', 'Climate resilience', 'Risk governance'],
     success: 'Thanks, this demo has received your request.',
     note: 'Demonstration only: no data is sent and no subscription is created.',
   },
   arabic: {
+    lang: 'ar',
     join: 'ساهم في بناء مستقبل أكثر قدرة على الصمود',
     joinText:
       'تواصل مع العاملين في الحد من مخاطر الكوارث. شارك خبراتك واكتشف فرص التعاون.',
@@ -44,7 +48,7 @@ export const ctaExampleWords = {
     email: 'البريد الإلكتروني',
     subscribe: 'اشترك',
     help: 'تحديثات أسبوعية. يمكنك إلغاء الاشتراك في أي وقت.',
-    topics: 'اهتماماتك (اختياري)',
+    topics: 'اهتماماتك',
     choices: [
       'الإنذار المبكر',
       'القدرة على الصمود أمام تغير المناخ',
@@ -82,6 +86,7 @@ export function CtaExampleForm({ text, preferences = false, tone = 'strong' }) {
             name="email"
             autoComplete="email"
             required
+            uiLang={text.lang}
           />
           <FormGroup legend={text.topics}>
             {text.choices.map(choice => (
