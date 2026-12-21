@@ -806,8 +806,8 @@ $variant-colour-props: (
 // coloured band. Every pairing is a published text token on white, so the
 // contrast is solved rather than sampled: --mg-color-text and
 // --mg-color-interactive both clear 4.5:1 on white in all five themes.
-// --mg-color-hero-title is not used, because DELTA sets it to a light blue
-// meant for a dark surface.
+// --mg-color-hero-title is not used, because it is the title colour for the
+// hero's coloured surface (white in every theme).
 .mg-hero.mg-hero--neutral {
   --mg-border-color-button-primary: transparent;
   --mg-border-color-button-secondary: transparent;

@@ -205,9 +205,9 @@ const flatten = (fg, bg) =>
         a: 1,
       };
 
-// oklch() reaches the token layer from design-tool exports (DELTA's hero title
-// arrives that way). Without this it would parse as null and be reported as a
-// missing token, which is a false alarm rather than a finding.
+// oklch() can reach the token layer from design-tool exports. Without this
+// it would parse as null and be reported as a missing token, which is a false
+// alarm rather than a finding.
 const oklchToRgb = (L, C, H) => {
   const hue = (H * Math.PI) / 180;
   const a = C * Math.cos(hue);
@@ -1057,10 +1057,7 @@ const COMPONENT_PAIRS = [
   // above), the FormGroup tint, the blue-50 section and the soft CTA washes. A
   // strong CTA puts its form on a white panel, so it is the page case. All
   // pass both measures. neutral-500, the previous colour, passed WCAG 2 (4.71:1
-  // or more) but scored 58.4 to 62.8 perceptually on every tinted surface. The
-  // soft tertiary wash is left out: DELTA's --mg-color-hero--tertiary is a full
-  // rgb() colour, so rgb(var(...) / 0.08) is invalid there and the surface is
-  // white.
+  // or more) but scored 58.4 to 62.8 perceptually on every tinted surface.
   {
     name: 'help text and field markers in a FormGroup',
     fg: '--mg-color-neutral-600',
@@ -1113,6 +1110,24 @@ const COMPONENT_PAIRS = [
     bg: [
       'rgb(var(--mg-color-neutral-50) / 0.65)',
       'rgb(var(--mg-color-hero--secondary) / 0.08)',
+      '--mg-color-neutral-0',
+    ],
+    min: 4.5,
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
+  },
+  {
+    name: 'help text and field markers on a soft tertiary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: ['rgb(var(--mg-color-hero--tertiary) / 0.08)', '--mg-color-neutral-0'],
+    min: 4.5,
+    why: 'SC 1.4.3 — a form composed into a soft .mg-cta--tertiary',
+  },
+  {
+    name: 'help text and field markers in a FormGroup on a soft tertiary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: [
+      'rgb(var(--mg-color-neutral-50) / 0.65)',
+      'rgb(var(--mg-color-hero--tertiary) / 0.08)',
       '--mg-color-neutral-0',
     ],
     min: 4.5,
@@ -1564,6 +1579,20 @@ const COMPONENT_PAIRS = [
     bg: ['rgb(0 0 0 / 0.14)', '--mg-color-hero'],
     min: 3,
     why: 'SC 1.4.11 — the rule under .mg-hub-header__bar, measured on the tinted bar it sits against; it is the only mark distinguishing this surface from the default',
+  },
+  {
+    name: 'hub header text on the tertiary surface',
+    fg: '--mg-color-neutral-0',
+    bg: ['--mg-color-hero--tertiary'],
+    min: 4.5,
+    why: 'SC 1.4.3: .mg-hub-header--surface-tertiary paints the banner in the tertiary hero colour under the same white ink',
+  },
+  {
+    name: 'hub header text on the tertiary bar',
+    fg: '--mg-color-neutral-0',
+    bg: ['rgb(255 255 255 / 0.1)', '--mg-color-hero--tertiary'],
+    min: 4.5,
+    why: 'SC 1.4.3: the tertiary bar lifts the surface with a 10% white tint instead of darkening it, so its links sit on a lighter fill than the banner',
   },
 
   // --- Notice actions: notice.scss ----------------------------------------
@@ -2076,13 +2105,6 @@ const PERCEPTUAL_EXCEPTIONS = {
     56.6,
     'IRP hero blue behind a 90%-white pill',
   ],
-
-  // The widest disagreement in the file: WCAG 2 clears DELTA's hero title
-  // for large text at 3.07:1, the Oklab measure puts it at 27.2 out of 50.
-  'delta|hero title on the split hero': [
-    27.2,
-    'DELTA paints a mid-tone oklch sky blue on blue-900; the two blues are barely 27 apart (WCAG 2 disagrees: 3.07:1 clears the 3:1 minimum)',
-  ],
 };
 
 /**
@@ -2380,7 +2402,6 @@ describe('where the two contrast measures disagree', () => {
     'delta | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
     'delta | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'delta | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
-    'delta | hero title on the split hero | WCAG 2 PASSES 3.07:1 (min 3) | perceptual fails 27.2 (LARGE_TEXT needs 50)',
     'delta | secondary hero accent rule | WCAG 2 PASSES 3.13:1 (min 3) | perceptual fails 31.4 (NON_TEXT needs 50)',
     'delta | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'delta | hub header secondary bar rule | WCAG 2 PASSES 3.74:1 (min 3) | perceptual fails 36.4 (NON_TEXT needs 50)',

@@ -114,6 +114,7 @@ export const MIN_PROPERTIES = {
   'components-cards-icon-card': 4,
   'components-cta': 2,
   'components-dataviz-legend': 1,
+  'components-dialog': 1,
   'components-empty-state': 15,
   'components-forms-checkbox': 13,
   'components-forms-segmented-control': 2,
@@ -156,6 +157,7 @@ export const OWNERS = {
   ],
   'components-cta': ['--mg-cta-accent', '--mg-cta-bg'],
   'components-dataviz-legend': ['--mg-legend-tick-pos'],
+  'components-dialog': ['--mg-dialog-'],
   'components-empty-state': ['--mg-empty-state-'],
   'components-forms-checkbox': ['--mg-switch-'],
   'components-forms-segmented-control': ['--mg-segmented-control-'],
@@ -281,6 +283,10 @@ export const PROPERTY_DOCS = {
   // Icons
   '--mg-icon-svg':
     'The icon artwork, as an SVG data URI, used as the mask — or as the background image on .mg-icon--multicolor. Each .mg-icon--<name> class sets it, so choose an icon by class; set it yourself only to introduce artwork Mangrove does not ship.',
+
+  // Dialog
+  '--mg-dialog-viewport-gap':
+    'Gap between a transactional dialog and every viewport edge. Set it on .mg-dialog in a scoped rule; the reading dialog does not use it.',
 
   // Drawer
   '--mg-drawer-size':
