@@ -1045,80 +1045,82 @@ const COMPONENT_PAIRS = [
   },
   {
     name: 'form help text',
-    fg: '--mg-color-neutral-500',
+    fg: '--mg-color-neutral-600',
     bg: [],
     min: 4.5,
     why: 'SC 1.4.3 — .mg-form-help, and the .mg-form-label__required and __optional markers',
   },
-  // --- Required and optional markers: _form-base.scss, combo-box.scss -----
+  // --- Help text and field markers: _form-base.scss, combo-box.scss -------
   //
-  // The (required) and (optional) text shares the help-text colour. Measured
-  // on every surface Mangrove composes forms onto: the page (the row above),
-  // the FormGroup tint, the blue-50 section and the soft CTA washes. A strong
-  // CTA puts its form on a white panel, so it is the page case. The soft
-  // tertiary wash is left out: DELTA's --mg-color-hero--tertiary is a full
+  // .mg-form-help and the (required) and (optional) text share neutral-600.
+  // Measured on every surface Mangrove composes forms onto: the page (the row
+  // above), the FormGroup tint, the blue-50 section and the soft CTA washes. A
+  // strong CTA puts its form on a white panel, so it is the page case. All
+  // pass both measures. neutral-500, the previous colour, passed WCAG 2 (4.71:1
+  // or more) but scored 58.4 to 62.8 perceptually on every tinted surface. The
+  // soft tertiary wash is left out: DELTA's --mg-color-hero--tertiary is a full
   // rgb() colour, so rgb(var(...) / 0.08) is invalid there and the surface is
-  // white. Elsewhere it measured 4.8:1 (marker) and 4.69:1 (in a FormGroup).
+  // white.
   {
-    name: 'required marker in a FormGroup legend',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers in a FormGroup',
+    fg: '--mg-color-neutral-600',
     bg: ['rgb(var(--mg-color-neutral-50) / 0.65)'],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-form-label__required in .mg-form-group__legend, on the group tint',
+    why: 'SC 1.4.3 — .mg-form-help and a .mg-form-group__legend marker, on the group tint',
   },
   {
-    name: 'required marker on a blue-50 section',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers on a blue-50 section',
+    fg: '--mg-color-neutral-600',
     bg: ['--mg-color-blue-50'],
     min: 4.5,
-    why: 'SC 1.4.3 — the marker in a form on .mg-u-background-color--blue-50, as NewsletterPromotion uses',
+    why: 'SC 1.4.3 — a form on .mg-u-background-color--blue-50, as NewsletterPromotion uses',
   },
   {
-    name: 'required marker in a FormGroup on a blue-50 section',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers in a FormGroup on a blue-50 section',
+    fg: '--mg-color-neutral-600',
     bg: ['rgb(var(--mg-color-neutral-50) / 0.65)', '--mg-color-blue-50'],
     min: 4.5,
-    why: 'SC 1.4.3 — a legend marker in a FormGroup inside that section',
+    why: 'SC 1.4.3 — a FormGroup inside that section',
   },
   {
-    name: 'required marker on a soft primary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers on a soft primary CTA',
+    fg: '--mg-color-neutral-600',
     bg: ['rgb(var(--mg-color-hero) / 0.08)', '--mg-color-neutral-0'],
     min: 4.5,
     why: 'SC 1.4.3 — a form composed into a soft .mg-cta--primary',
   },
   {
-    name: 'required marker in a FormGroup on a soft primary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers in a FormGroup on a soft primary CTA',
+    fg: '--mg-color-neutral-600',
     bg: [
       'rgb(var(--mg-color-neutral-50) / 0.65)',
       'rgb(var(--mg-color-hero) / 0.08)',
       '--mg-color-neutral-0',
     ],
     min: 4.5,
-    why: 'SC 1.4.3 — a legend marker in a FormGroup on that CTA',
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
   },
   {
-    name: 'required marker on a soft secondary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers on a soft secondary CTA',
+    fg: '--mg-color-neutral-600',
     bg: ['rgb(var(--mg-color-hero--secondary) / 0.08)', '--mg-color-neutral-0'],
     min: 4.5,
     why: 'SC 1.4.3 — a form composed into a soft .mg-cta--secondary',
   },
   {
-    name: 'required marker in a FormGroup on a soft secondary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers in a FormGroup on a soft secondary CTA',
+    fg: '--mg-color-neutral-600',
     bg: [
       'rgb(var(--mg-color-neutral-50) / 0.65)',
       'rgb(var(--mg-color-hero--secondary) / 0.08)',
       '--mg-color-neutral-0',
     ],
     min: 4.5,
-    why: 'SC 1.4.3 — a legend marker in a FormGroup on that CTA',
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
   },
   {
-    name: 'required marker on a soft quaternary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers on a soft quaternary CTA',
+    fg: '--mg-color-neutral-600',
     bg: [
       'rgb(var(--mg-color-hero--quaternary) / 0.08)',
       '--mg-color-neutral-0',
@@ -1127,22 +1129,22 @@ const COMPONENT_PAIRS = [
     why: 'SC 1.4.3 — a form composed into a soft .mg-cta--quaternary',
   },
   {
-    name: 'required marker in a FormGroup on a soft quaternary CTA',
-    fg: '--mg-color-neutral-500',
+    name: 'help text and field markers in a FormGroup on a soft quaternary CTA',
+    fg: '--mg-color-neutral-600',
     bg: [
       'rgb(var(--mg-color-neutral-50) / 0.65)',
       'rgb(var(--mg-color-hero--quaternary) / 0.08)',
       '--mg-color-neutral-0',
     ],
     min: 4.5,
-    why: 'SC 1.4.3 — a legend marker in a FormGroup on that CTA',
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
   },
   {
-    name: 'ComboBox required marker',
+    name: 'ComboBox help text and field markers',
     fg: '--mg-color-neutral-600',
     bg: [],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-combobox .mg-form-label__required uses --mg-control-secondary-text, which is neutral-600',
+    why: 'SC 1.4.3 — .mg-combobox markers and .mg-form-help use --mg-control-secondary-text, which is neutral-600',
   },
   {
     name: 'focus ring against the page',
@@ -2040,200 +2042,6 @@ const PERCEPTUAL_EXCEPTIONS = {
     'red-900 on red-50; a warm hue at this lightness is not body-readable (WCAG 2 disagrees: 5.27:1 clears the 4.5:1 minimum)',
   ],
 
-  // The (required) and (optional) markers share .mg-form-help's neutral-500,
-  // which the maintainer chose to keep (#1590). WCAG 2 passes on every tinted
-  // surface a form is composed onto (4.71:1 or more); the perceptual measure
-  // puts the mid-grey just short of body-readable there. .mg-form-help sits
-  // on the same surfaces in the same colour and is not measured on them.
-  'base|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker in a FormGroup legend': [
-    61.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker on a blue-50 section': [
-    60.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker in a FormGroup on a blue-50 section': [
-    58.4,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker on a soft primary CTA': [
-    62.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker on a soft primary CTA': [
-    62,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker on a soft primary CTA': [
-    62.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker on a soft primary CTA': [
-    61.5,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker on a soft primary CTA': [
-    62.2,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker in a FormGroup on a soft primary CTA': [
-    59.1,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker in a FormGroup on a soft primary CTA': [
-    59,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker in a FormGroup on a soft primary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker in a FormGroup on a soft primary CTA': [
-    59.6,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker in a FormGroup on a soft primary CTA': [
-    58.8,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker in a FormGroup on a soft primary CTA': [
-    59.1,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker in a FormGroup on a soft secondary CTA': [
-    60.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker on a soft quaternary CTA': [
-    62.7,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'base|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'arise|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'preventionweb|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'irp|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'mcr|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-  'delta|required marker in a FormGroup on a soft quaternary CTA': [
-    59.3,
-    'neutral-500 marker on a tinted form surface; the marker repeats native required, and WCAG 2 passes',
-  ],
-
   // Teal and mid-blue secondary actions on the notice surfaces. WCAG 2 passes
   // all of them; DELTA was darkened because it failed WCAG 2 as well.
   'preventionweb|notice secondary action on the offline (negative) notice': [
@@ -2546,28 +2354,12 @@ describe('where the two contrast measures disagree', () => {
   const DISAGREEMENTS = [
     'base | legacy tab label, active | WCAG 2 PASSES 7.47:1 (min 4.5) | perceptual fails 60.8 (BODY_TEXT needs 63)',
     'base | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'base | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'base | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'base | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'base | required marker on a soft primary CTA | WCAG 2 PASSES 5.04:1 (min 4.5) | perceptual fails 62.2 (BODY_TEXT needs 63)',
-    'base | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.1 (BODY_TEXT needs 63)',
-    'base | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'base | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'base | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'base | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'base | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'base | secondary hero accent rule | WCAG 2 PASSES 3.13:1 (min 3) | perceptual fails 31.4 (NON_TEXT needs 50)',
     'base | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'base | hub header secondary bar rule | WCAG 2 PASSES 3.74:1 (min 3) | perceptual fails 36.4 (NON_TEXT needs 50)',
     'preventionweb | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'preventionweb | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'preventionweb | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'preventionweb | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'preventionweb | required marker on a soft primary CTA | WCAG 2 PASSES 5.1:1 (min 4.5) | perceptual fails 62.8 (BODY_TEXT needs 63)',
-    'preventionweb | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.79:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
-    'preventionweb | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'preventionweb | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'preventionweb | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'preventionweb | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'preventionweb | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'preventionweb | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
@@ -2575,40 +2367,17 @@ describe('where the two contrast measures disagree', () => {
     'preventionweb | notice secondary action on the offline (negative) notice | WCAG 2 PASSES 4.59:1 (min 4.5) | perceptual fails 59.8 (BODY_TEXT needs 63)',
     'preventionweb | notice secondary action on the overlay over a black embed | WCAG 2 PASSES 4.81:1 (min 4.5) | perceptual fails 62.1 (BODY_TEXT needs 63)',
     'irp | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'irp | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'irp | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'irp | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'irp | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.81:1 (min 4.5) | perceptual fails 59.6 (BODY_TEXT needs 63)',
-    'irp | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'irp | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'irp | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'irp | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'irp | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'irp | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'irp | notice secondary action on the offline (negative) notice | WCAG 2 PASSES 5.03:1 (min 4.5) | perceptual fails 61.3 (BODY_TEXT needs 63)',
     'mcr | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'mcr | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'mcr | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'mcr | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'mcr | required marker on a soft primary CTA | WCAG 2 PASSES 4.96:1 (min 4.5) | perceptual fails 61.5 (BODY_TEXT needs 63)',
-    'mcr | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.74:1 (min 4.5) | perceptual fails 58.8 (BODY_TEXT needs 63)',
-    'mcr | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'mcr | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'mcr | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'mcr | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'mcr | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'mcr | secondary hero accent rule | WCAG 2 PASSES 4.54:1 (min 3) | perceptual fails 40 (NON_TEXT needs 50)',
     'mcr | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'mcr | hub header secondary bar rule | WCAG 2 PASSES 5.09:1 (min 3) | perceptual fails 43.3 (NON_TEXT needs 50)',
     'delta | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'delta | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'delta | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'delta | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'delta | required marker on a soft primary CTA | WCAG 2 PASSES 5.04:1 (min 4.5) | perceptual fails 62.2 (BODY_TEXT needs 63)',
-    'delta | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.1 (BODY_TEXT needs 63)',
-    'delta | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'delta | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'delta | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'delta | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'delta | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'delta | hero title on the split hero | WCAG 2 PASSES 3.07:1 (min 3) | perceptual fails 27.2 (LARGE_TEXT needs 50)',
@@ -2616,14 +2385,6 @@ describe('where the two contrast measures disagree', () => {
     'delta | CTA body text, quaternary variant | WCAG 2 PASSES 4.82:1 (min 4.5) | perceptual fails 57.7 (BODY_TEXT needs 63)',
     'delta | hub header secondary bar rule | WCAG 2 PASSES 3.74:1 (min 3) | perceptual fails 36.4 (NON_TEXT needs 50)',
     'arise | error summary text on its tinted panel | WCAG 2 PASSES 5.27:1 (min 4.5) | perceptual fails 59.5 (BODY_TEXT needs 63)',
-    'arise | required marker in a FormGroup legend | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 61.8 (BODY_TEXT needs 63)',
-    'arise | required marker on a blue-50 section | WCAG 2 PASSES 4.86:1 (min 4.5) | perceptual fails 60.2 (BODY_TEXT needs 63)',
-    'arise | required marker in a FormGroup on a blue-50 section | WCAG 2 PASSES 4.71:1 (min 4.5) | perceptual fails 58.4 (BODY_TEXT needs 63)',
-    'arise | required marker on a soft primary CTA | WCAG 2 PASSES 5:1 (min 4.5) | perceptual fails 62 (BODY_TEXT needs 63)',
-    'arise | required marker in a FormGroup on a soft primary CTA | WCAG 2 PASSES 4.75:1 (min 4.5) | perceptual fails 59 (BODY_TEXT needs 63)',
-    'arise | required marker in a FormGroup on a soft secondary CTA | WCAG 2 PASSES 4.87:1 (min 4.5) | perceptual fails 60.3 (BODY_TEXT needs 63)',
-    'arise | required marker on a soft quaternary CTA | WCAG 2 PASSES 5.05:1 (min 4.5) | perceptual fails 62.7 (BODY_TEXT needs 63)',
-    'arise | required marker in a FormGroup on a soft quaternary CTA | WCAG 2 PASSES 4.77:1 (min 4.5) | perceptual fails 59.3 (BODY_TEXT needs 63)',
     'arise | dataviz label on categorical fill 2 | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'arise | dataviz label on Sendai target C | WCAG 2 PASSES 6.66:1 (min 4.5) | perceptual fails 54.6 (BODY_TEXT needs 63)',
     'arise | secondary hero accent rule | WCAG 2 PASSES 3.25:1 (min 3) | perceptual fails 30.2 (NON_TEXT needs 50)',

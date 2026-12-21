@@ -67,7 +67,7 @@ Use `hideLegend` when the group's purpose is visually obvious from context but s
 
 ## Changelog
 
-- **1.2**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Added `required` and `optional` props that show a localised, audible "(required)" or "(optional)" marker in the legend, with `uiLang` and `labels` for the text. `required` is no longer passed to the `fieldset`, where it had no effect.
+- **1.2**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590), [#1605](https://github.com/unisdr/undrr-mangrove/pull/1605)): Added `required` and `optional` props that show a localised, audible "(required)" or "(optional)" marker in the legend, with `uiLang` and `labels` for the text. `required` is no longer passed to the `fieldset`, where it had no effect. The legend marker and help text inside the group use the darker `neutral-600` grey instead of `neutral-500`, so they stay readable on the group's tint.
 - **1.1.1**, 2026-11-13 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)): Fixed an invalid group looking the same as a valid one in forced-colours mode. Its edge is dashed there, because system colours have no colour for errors. Rendering outside forced-colours mode is unchanged.
 - **1.1**, 2026-09-01 ([#1086](https://github.com/unisdr/undrr-mangrove/pull/1086)): Added a soft neutral grouped surface, subtle shared-radius border, deliberate internal spacing, and clearer disabled and error boundaries. The component laboratory now uses FormGroup instead of an unstyled native fieldset.
 - **1.0**, 2026-02-24: Initial implementation with fieldset/legend, disabled, error, and hideLegend support

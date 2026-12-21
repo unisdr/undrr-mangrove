@@ -35,9 +35,11 @@
   // inside the label or legend. Hide `(required)` with aria-hidden="true"
   // only when the control carries native `required` or aria-required="true".
   // The marker classes also work inside a legend or the ComboBox label.
+  // neutral-600, like .mg-form-help: neutral-500 passes WCAG 2 but is under
+  // the perceptual body-text floor on the tinted surfaces forms sit on.
   &__required,
   &__optional {
-    color: rgb(var(--mg-color-neutral-500));
+    color: rgb(var(--mg-color-neutral-600));
     font-weight: 400;
     white-space: nowrap;
   }
@@ -937,8 +939,10 @@ $mg-switch-travel: "#{$mg-switch-track-inline} - #{$mg-switch-thumb-size} - 2 * 
 // -----------------------------------------------------------------------------
 // Help text
 // -----------------------------------------------------------------------------
+// neutral-600 clears both contrast measures on the page, the FormGroup tint,
+// a blue-50 section and the soft CTA washes (tokens-contract.test.js).
 .mg-form-help {
-  color: rgb(var(--mg-color-neutral-500));
+  color: rgb(var(--mg-color-neutral-600));
   font-size: var(--mg-font-size-200);
   margin-bottom: 0;
   margin-top: var(--mg-spacing-25);

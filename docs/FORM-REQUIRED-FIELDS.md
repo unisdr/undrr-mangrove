@@ -379,13 +379,15 @@ The CSS asterisk keeps those sites working until their templates are updated.
 
 ## Display and browser support
 
-- **Contrast:** the marker uses the help-text colour (`--mg-color-neutral-500`;
-  `--mg-control-secondary-text` in ComboBox). It meets 4.5:1 in all six themes
-  on the page and on every tinted surface Mangrove puts a form on: the
-  FormGroup tint, a blue-50 section and the soft CTA washes (lowest 4.71:1).
-  On those tinted surfaces the project's perceptual measure scores it just
-  under the body-text floor; these are recorded in the contrast register.
-  Mangrove forms are not designed for dark surfaces.
+- **Contrast:** the marker uses the help-text colour (`--mg-color-neutral-600`;
+  `--mg-control-secondary-text`, also neutral-600, in ComboBox). It passes
+  both of Mangrove's contrast measures in all six themes, on the page and on
+  every tinted surface Mangrove puts a form on: the FormGroup tint, a blue-50
+  section and the soft CTA washes. The lowest is 6.93:1, with a perceptual
+  score of 68 against the body-text floor of 63, for a FormGroup inside a
+  blue-50 section. The contrast register measures every case except the soft
+  tertiary wash, which DELTA cannot render yet. Mangrove forms are not
+  designed for dark surfaces.
 - **Forced colours:** the marker is text, so it takes the system text colour
   and stays visible. The old asterisk relied on red.
 - **Right-to-left:** the marker follows the label text. Arabic parentheses

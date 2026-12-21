@@ -87,6 +87,30 @@ test('the text markers do not wrap and are not painted as errors', () => {
   }
 });
 
+// tokens-contract.test.js measures neutral-600 on every form surface. If these
+// drift back to neutral-500 the register no longer describes what ships.
+test('help text and the text markers use the colour the contrast register measures', () => {
+  const colourOf = selector =>
+    rulesFor(selector)
+      .flatMap(rule => rule.nodes)
+      .filter(d => d.prop === 'color')
+      .map(d => d.value);
+  for (const selector of [
+    '.mg-form-help',
+    '.mg-form-label__required',
+    '.mg-form-label__optional',
+  ]) {
+    expect(colourOf(selector)).toEqual(['rgb(var(--mg-color-neutral-600))']);
+  }
+  for (const selector of [
+    '.mg-combobox .mg-form-help',
+    '.mg-combobox__label .mg-form-label__required',
+    '.mg-combobox__label .mg-form-label__optional',
+  ]) {
+    expect(colourOf(selector)).toEqual(['var(--mg-control-secondary-text)']);
+  }
+});
+
 describe('a form where every field is required', () => {
   test('the form-level class hides the text marker and the deprecated asterisk', () => {
     const display = rulesFor('.mg-form--all-required .mg-form-label__required')
