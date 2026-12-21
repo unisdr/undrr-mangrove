@@ -145,6 +145,16 @@ describe('opening', () => {
     expect(dialog().open).toBe(false);
   });
 
+  test.each([{ ctrlKey: true }, { shiftKey: true }])(
+    'a button trigger has no link to keep, so a modified click %p still opens',
+    init => {
+      document.body.innerHTML = destructive();
+      mgDialog();
+      click(trigger(), init);
+      expect(dialog().open).toBe(true);
+    }
+  );
+
   test('an edit dialog keeps dialog semantics and focuses the first field', () => {
     mgDialog();
     click(trigger());
@@ -271,12 +281,54 @@ describe('beforeclose', () => {
   test('the keydown is cancelled so Escape never becomes a native close request', () => {
     mgDialog();
     click(trigger());
-    record({ block: true });
+    const events = record({ block: true });
     expect(escape().defaultPrevented).toBe(true);
     // Repeated presses keep asking; none can bypass the listener.
-    escape();
-    escape();
+    expect(escape().defaultPrevented).toBe(true);
+    expect(escape().defaultPrevented).toBe(true);
+    expect(events).toHaveLength(3);
     expect(dialog().open).toBe(true);
+  });
+
+  test('an Escape handled by a delegated ancestor listener (React) does not close', () => {
+    // React and other delegating libraries listen on a container above the
+    // dialog, so their handlers run after listeners on the dialog itself.
+    const container = document.createElement('div');
+    document.body.append(container);
+    container.append(root());
+    container.addEventListener('keydown', event => {
+      if (event.key === 'Escape') event.preventDefault();
+    });
+    mgDialog();
+    click(trigger());
+    const events = record();
+    escape(document.getElementById('edit-name'));
+    expect(events).toHaveLength(0);
+    expect(dialog().open).toBe(true);
+  });
+
+  test('Escape is left alone while the dialog is closed and after destroy', () => {
+    mgDialog();
+    expect(escape(document.body).defaultPrevented).toBe(false);
+    click(trigger());
+    mgDialogDestroy();
+    expect(escape(document.body).defaultPrevented).toBe(false);
+  });
+
+  test('mgDialogClose inside a beforeclose listener closes once without asking again', () => {
+    mgDialog();
+    click(trigger());
+    const events = record();
+    const done = closed();
+    root().addEventListener('mg-dialog:beforeclose', event => {
+      event.preventDefault();
+      mgDialogClose(root());
+    });
+    expect(mgDialogClose(root())).toBe(true);
+    expect(events).toHaveLength(1);
+    expect(dialog().open).toBe(false);
+    expect(reasons(done)).toEqual(['programmatic']);
+    expect(document.documentElement.style.overflow).toBe('');
   });
 
   test('an Escape already handled by a child widget does not close', () => {
@@ -530,6 +582,26 @@ describe('close event', () => {
       expect(events[0].cancelable).toBe(false);
       if (reason === 'close-button')
         expect(events[0].detail.source).toBe(closes()[0]);
+    });
+
+    test('a cancel that another listener prevented leaves no stale escape reason', () => {
+      mgDialog();
+      trigger().click();
+      const events = closed();
+      dialog().addEventListener('cancel', event => event.preventDefault(), {
+        once: true,
+      });
+      dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+      expect(dialog().open).toBe(true);
+      dialog().close();
+      expect(reasons(events)).toEqual(['native']);
+    });
+
+    test('an open transactional dialog elsewhere leaves reading Escape native', () => {
+      document.body.innerHTML = edit() + reading();
+      mgDialog();
+      document.querySelectorAll('[data-mg-dialog-trigger]')[1].click();
+      expect(escape().defaultPrevented).toBe(false);
     });
 
     test('destroying an open reading dialog announces nothing', () => {

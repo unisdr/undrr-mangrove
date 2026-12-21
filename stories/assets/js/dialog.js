@@ -109,7 +109,9 @@ export function mgDialog(scope = document) {
       release();
       release = undefined;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
-      const detail = closing;
+      // A cancel that another listener prevented did not close the dialog,
+      // so a later close by another route must not report it as Escape.
+      const detail = closing?.cancel?.defaultPrevented ? undefined : closing;
       closing = undefined;
       if (!silent) announceClose(root, detail);
     };
@@ -117,6 +119,7 @@ export function mgDialog(scope = document) {
       // Native close events are queued: settle a prior close before reopening.
       if (dialog.open) return;
       finish();
+      closing = undefined;
       // Pointer activation does not focus buttons in every browser (Safari).
       opener = trigger;
       try {
@@ -142,8 +145,8 @@ export function mgDialog(scope = document) {
     };
     const closeClick = event => dismiss('close-button', event.currentTarget);
     // Native Escape and other close requests close a reading dialog directly.
-    const cancel = () => {
-      closing = { reason: 'escape' };
+    const cancel = event => {
+      closing = { reason: 'escape', cancel: event };
     };
     const outside = event => {
       const rect = dialog.getBoundingClientRect();
@@ -307,9 +310,11 @@ function transactional(root) {
     );
   };
   const open = event => {
-    // Modified clicks keep the link behaviour, such as opening a new tab.
+    // Modified clicks keep the link behaviour, such as opening a new tab. A
+    // button trigger has no link to keep, so it opens on any click.
     if (
       event &&
+      trigger.matches('a[href], area[href]') &&
       (event.button > 0 ||
         event.metaKey ||
         event.ctrlKey ||
@@ -320,6 +325,7 @@ function transactional(root) {
     event?.preventDefault();
     if (dialog.open) return;
     finish();
+    closing = undefined;
     opener = trigger;
     try {
       dialog.showModal();
@@ -335,20 +341,31 @@ function transactional(root) {
     updateChrome();
     initialFocus().focus({ preventScroll: true });
   };
+  let asking = false;
   // Returns true when the dialog is closed afterwards.
   const requestClose = (reason, source) => {
     if (!dialog.open) {
       finish();
       return true;
     }
-    const allowed = root.dispatchEvent(
-      new CustomEvent(BEFORE_CLOSE, {
-        bubbles: true,
-        cancelable: true,
-        detail: { reason, ...(source ? { source } : {}) },
-      })
-    );
-    if (!allowed || !dialog.open) return !dialog.open;
+    // A listener that closes the dialog while it is being asked has decided:
+    // close without asking again, rather than recursing.
+    if (!asking) {
+      asking = true;
+      let allowed;
+      try {
+        allowed = root.dispatchEvent(
+          new CustomEvent(BEFORE_CLOSE, {
+            bubbles: true,
+            cancelable: true,
+            detail: { reason, ...(source ? { source } : {}) },
+          })
+        );
+      } finally {
+        asking = false;
+      }
+      if (!allowed || !dialog.open) return !dialog.open;
+    }
     closing = { reason, source };
     dialog.close();
     finish();
@@ -357,9 +374,21 @@ function transactional(root) {
   const closeClick = event => requestClose('close-button', event.currentTarget);
   // Cancelling keydown stops Escape becoming a close request at all, so
   // Chrome's close watcher cannot skip a second cancel event and close anyway.
+  // The listener is on the document, so it runs after widgets inside the
+  // dialog, including ones whose library delegates events to a container
+  // above the dialog (React). Escape they already handled is left alone.
   const keydown = event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing)
+    if (
+      !dialog.open ||
+      event.key !== 'Escape' ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229
+    )
       return;
+    // Another open modal owns keys pressed inside it.
+    const owner = event.target?.closest?.('dialog');
+    if (owner && owner !== dialog) return;
     event.preventDefault();
     requestClose('escape');
   };
@@ -377,7 +406,7 @@ function transactional(root) {
   trigger.addEventListener('click', open);
   for (const button of closeButtons)
     button.addEventListener('click', closeClick);
-  dialog.addEventListener('keydown', keydown);
+  doc.addEventListener('keydown', keydown);
   dialog.addEventListener('cancel', cancel);
   dialog.addEventListener('close', finish);
   root[CLOSE] = () => requestClose('programmatic');
@@ -392,7 +421,7 @@ function transactional(root) {
     trigger.removeEventListener('click', open);
     for (const button of closeButtons)
       button.removeEventListener('click', closeClick);
-    dialog.removeEventListener('keydown', keydown);
+    doc.removeEventListener('keydown', keydown);
     dialog.removeEventListener('cancel', cancel);
     dialog.removeEventListener('close', finish);
     placeholder.replaceWith(content);
