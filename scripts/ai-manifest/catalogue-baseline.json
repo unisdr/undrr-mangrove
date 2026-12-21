@@ -265,7 +265,28 @@
     ]
   },
   "components-dialog": {
-    "props": {},
+    "props": {
+      "children": "node | optional | no default | described",
+      "className": "string | optional | no default | described",
+      "closeButton": "bool | optional | default=true | described",
+      "defaultOpen": "bool | optional | default=false | described",
+      "description": "node | optional | no default | described",
+      "destructive": "bool | optional | default=false | described",
+      "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
+      "footer": "node | optional | no default | described",
+      "formProps": "object | optional | no default | described",
+      "id": "string | optional | no default | described",
+      "labels": "{ closeLabel: string } | optional | no default | described",
+      "lang": "string | optional | no default | described",
+      "mode": "'reading' | 'transactional' | optional | default='reading' | described",
+      "onBeforeClose": "func | optional | no default | described",
+      "onClose": "func | optional | no default | described",
+      "onOpenChange": "func | optional | no default | described",
+      "open": "bool | optional | no default | described",
+      "title": "node | required | no default | described",
+      "trigger": "node | optional | no default | described",
+      "triggerClassName": "string | optional | default='mg-button mg-button-primary' | described"
+    },
     "examples": [
       "Short message",
       "Long reading",
@@ -273,7 +294,11 @@
       "Expanded Close label",
       "Transactional: edit form",
       "Transactional: destructive confirmation",
-      "Transactional: unsaved changes"
+      "Transactional: unsaved changes",
+      "React: reading",
+      "React: edit form with ComboBox",
+      "React: destructive confirmation",
+      "React: unsaved changes"
     ]
   },
   "components-embedcontainer": {

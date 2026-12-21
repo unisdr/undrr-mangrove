@@ -1,7 +1,9 @@
 /**
  * Native Dialog gate against the built Storybook: trusted Escape presses
  * (Chrome's close watcher ignores synthetic ones), backdrop behaviour in both
- * modes, alertdialog focus and reflow at 400% zoom on 1280x720.
+ * modes, alertdialog focus and reflow at 400% zoom on 1280x720. The React
+ * wrapper stories check the same module through the wrapper, including
+ * Escape with an open ComboBox list inside the dialog.
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -25,6 +27,22 @@ async function open(page, story, { rtl = false } = {}) {
   await page.locator('[data-mg-dialog-trigger]').click();
   await page.locator('dialog[open]').waitFor();
 }
+
+// React stories open from the story's own button, not the module's trigger.
+async function openReact(page, story, button) {
+  const url = new URL('/iframe.html', base);
+  url.searchParams.set('id', `components-dialog--${story}`);
+  url.searchParams.set('viewMode', 'story');
+  await page.goto(url.href);
+  await page
+    .locator('[data-mg-dialog] > dialog')
+    .waitFor({ state: 'attached' });
+  await page.getByRole('button', { name: button }).click();
+  await page.locator('dialog[open]').waitFor();
+}
+
+const focusedText = page =>
+  page.evaluate(() => document.activeElement.textContent.trim());
 
 // Let any queued close settle (two frames) before reading the open state.
 const isOpen = page =>
@@ -228,6 +246,74 @@ try {
     assert.equal((await chrome(zoomed)).header, 'static');
     await zoomed.close();
   }
+
+  // React wrapper: an open ComboBox list owns the first Escape, the dialog
+  // the second. A parent close returns focus to the story's own button.
+  const react = await browser.newPage({
+    viewport: { width: 1280, height: 720 },
+  });
+  await openReact(react, 'react-edit-form', 'Edit hazard settings');
+  await recordCloses(react);
+  assert.equal(
+    await react.evaluate(() => document.activeElement.name),
+    'name',
+    'React edit form did not start on its first field'
+  );
+  const hazard = react.getByRole('combobox', { name: 'Hazard type' });
+  await hazard.fill('f');
+  const list = react.getByRole('listbox');
+  await list.waitFor();
+  // The list renders inside the modal dialog, not in the inert page.
+  assert.equal(
+    await list.evaluate(element => Boolean(element.closest('dialog[open]'))),
+    true,
+    'ComboBox list rendered outside the dialog'
+  );
+  await react.keyboard.press('Escape');
+  await list.waitFor({ state: 'detached' });
+  assert.equal(await isOpen(react), true, 'Escape closed the React dialog');
+  await react.keyboard.press('Escape');
+  assert.equal(await isOpen(react), false, 'Second Escape did not close');
+  assert.deepEqual(await closes(react), ['escape']);
+  assert.equal(await focusedText(react), 'Edit hazard settings');
+
+  // Saving sets open to false: a programmatic close, focus back on the opener.
+  await openReact(react, 'react-edit-form', 'Edit hazard settings');
+  await recordCloses(react);
+  await react.getByRole('button', { name: 'Save changes' }).click();
+  assert.equal(await isOpen(react), false, 'Save did not close');
+  assert.deepEqual(await closes(react), ['programmatic']);
+  assert.equal(await focusedText(react), 'Edit hazard settings');
+
+  // onBeforeClose vetoes repeated Escape presses on a dirty form.
+  await openReact(react, 'react-unsaved-changes', 'Edit contact details');
+  await recordCloses(react);
+  await react.getByRole('textbox', { name: 'Full name' }).fill('Amina D.');
+  for (let press = 0; press < 3; press += 1) {
+    await react.keyboard.press('Escape');
+    assert.equal(await isOpen(react), true, `React Escape ${press + 1} closed`);
+  }
+  await react
+    .getByRole('group', { name: 'Discard your unsaved changes?' })
+    .waitFor();
+  assert.equal(await focusedText(react), 'Keep editing');
+  await react.getByRole('button', { name: 'Discard changes' }).click();
+  assert.equal(await isOpen(react), false);
+  assert.deepEqual(await closes(react), ['programmatic']);
+  assert.equal(await focusedText(react), 'Edit contact details');
+
+  // Destructive confirmation through the wrapper.
+  await openReact(react, 'react-destructive', 'Delete event');
+  assert.equal(
+    await react.locator('dialog').getAttribute('role'),
+    'alertdialog'
+  );
+  assert.equal(await focusedText(react), 'Cancel');
+  await react.keyboard.press('Enter');
+  assert.equal(await isOpen(react), false);
+  assert.equal(await focusedText(react), 'Delete event');
+  await react.close();
+
   console.log('Dialog browser gate passed');
 } finally {
   clearTimeout(deadline);

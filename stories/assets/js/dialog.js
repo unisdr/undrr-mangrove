@@ -3,6 +3,7 @@ const KEY = Symbol.for('@undrr/mangrove/dialog');
 // A separate symbol keeps root[KEY] a plain teardown function, which older
 // copies of this module on the same page still call through mgDialogDestroy.
 const CLOSE = Symbol.for('@undrr/mangrove/dialog-close');
+const OPEN = Symbol.for('@undrr/mangrove/dialog-open');
 import { lockDialogScroll } from './dialog-scroll-lock.js';
 const SELECTOR = '[data-mg-dialog]';
 const BEFORE_CLOSE = 'mg-dialog:beforeclose';
@@ -115,13 +116,14 @@ export function mgDialog(scope = document) {
       closing = undefined;
       if (!silent) announceClose(root, detail);
     };
-    const open = () => {
+    // `returnTo` is set by mgDialogOpen; a trigger click returns to the trigger.
+    const open = (event, returnTo = trigger) => {
       // Native close events are queued: settle a prior close before reopening.
       if (dialog.open) return;
       finish();
       closing = undefined;
       // Pointer activation does not focus buttons in every browser (Safari).
-      opener = trigger;
+      opener = returnTo;
       try {
         dialog.showModal();
       } catch {
@@ -176,6 +178,10 @@ export function mgDialog(scope = document) {
       dismiss('programmatic');
       return true;
     };
+    root[OPEN] = returnTo => {
+      open(undefined, returnTo);
+      return dialog.open;
+    };
     root[KEY] = () => {
       const restoreFocus =
         dialog.contains(doc.activeElement) || doc.activeElement === trigger;
@@ -200,6 +206,7 @@ export function mgDialog(scope = document) {
       else trigger.setAttribute('aria-haspopup', oldPopup);
       delete root[KEY];
       delete root[CLOSE];
+      delete root[OPEN];
       // The enhanced opener is hidden again. Keep keyboard position in the
       // restored disclosure instead of leaving focus on that hidden button.
       if (
@@ -309,7 +316,7 @@ function transactional(root) {
       ) || closeButtons[0]
     );
   };
-  const open = event => {
+  const open = (event, returnTo = trigger) => {
     // Modified clicks keep the link behaviour, such as opening a new tab. A
     // button trigger has no link to keep, so it opens on any click.
     if (
@@ -326,7 +333,7 @@ function transactional(root) {
     if (dialog.open) return;
     finish();
     closing = undefined;
-    opener = trigger;
+    opener = returnTo;
     try {
       dialog.showModal();
     } catch {
@@ -410,6 +417,10 @@ function transactional(root) {
   dialog.addEventListener('cancel', cancel);
   dialog.addEventListener('close', finish);
   root[CLOSE] = () => requestClose('programmatic');
+  root[OPEN] = returnTo => {
+    open(undefined, returnTo);
+    return dialog.open;
+  };
   root[KEY] = () => {
     const restoreFocus =
       dialog.contains(doc.activeElement) || doc.activeElement === trigger;
@@ -434,6 +445,7 @@ function transactional(root) {
     else trigger.setAttribute('aria-haspopup', oldPopup);
     delete root[KEY];
     delete root[CLOSE];
+    delete root[OPEN];
     // A link trigger stays visible and is the natural place to resume.
     if (restoreFocus && root.isConnected && !trigger.hidden)
       trigger.focus({ preventScroll: true });
@@ -443,6 +455,25 @@ function transactional(root) {
 /** Restore authored markup before replacing a component or behaviour scope. */
 export function mgDialogDestroy(scope = document) {
   for (const root of elements(scope)) root[KEY]?.();
+}
+
+/**
+ * Open an enhanced dialog without its trigger, through the same path as a
+ * trigger click: modal, scroll lock and the mode's starting focus. Focus
+ * returns to `returnFocus` on close; it defaults to the focused element, or
+ * the trigger when nothing is focused. Opening an open dialog does nothing.
+ * Returns true when the dialog is open afterwards, and false for a root that
+ * is not enhanced (before mgDialog or after mgDialogDestroy).
+ */
+export function mgDialogOpen(root, { returnFocus } = {}) {
+  if (!root?.[OPEN]) return false;
+  const doc = root.ownerDocument;
+  const active = doc.activeElement;
+  const target =
+    returnFocus ||
+    (active && active !== doc.body ? active : undefined) ||
+    root.querySelector('[data-mg-dialog-trigger]');
+  return root[OPEN](target);
 }
 
 /**

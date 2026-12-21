@@ -171,6 +171,8 @@ export default [
         './stories/Components/Cards/Card/HorizontalBookCard.jsx',
       Breadcrumbs: './stories/Components/Breadcrumbs/Breadcrumbs.jsx',
       Tab: './stories/Components/Tab/Tab.jsx',
+      // React wrapper for js/dialog.js; Drupal uses the vanilla module.
+      Dialog: './stories/Components/Dialog/Dialog.jsx',
       Hero: './stories/Components/Hero/Hero.jsx',
       PageHeader: './stories/Components/PageHeader/PageHeader.jsx',
       Footer: './stories/Components/Footer/Footer.jsx',
