@@ -19,6 +19,14 @@ A native modal for a short message or optional, focused reading. The dependency-
 
 Keep mandatory report content in the page. Do not hide the only route to essential instructions in a dialog. This primitive is dismissible; it is unsuitable for forcing an acknowledgement or an irreversible decision.
 
+### Transactional and confirmation workflows (application-level guidance)
+
+Mangrove's `Dialog` primitive remains a dismissible reading modal (`dialog.js` dismissal defaults are unchanged). Applications building custom transactional, edit or confirmation dialogs on top of native `<dialog>` should follow three patterns:
+
+- **Inline discard confirmation:** When a user attempts to dismiss an edit dialog with unsaved changes, show an inline confirmation bar in the dialog footer (`Discard changes` and `Keep editing`) rather than stacking a second modal on top.
+- **Blocked-delete messages:** Name the object, explain up front why it cannot be deleted (for example linked records) and offer a single **Close** button only.
+- **Two-screen single dialogs:** When advancing between two views inside a single open dialog, update the dialog's `aria-labelledby` target (or heading text) and move focus to the new screen's heading (`tabindex="-1"`). See [Writing guidelines](?path=/docs/contributing-writing-guidelines--docs) for button verbs (`Add`, `Select`, `Save`, `Done`, `Apply`).
+
 ## Examples
 
 <Canvas of={Stories.ShortMessage} story={{ inline: false, height: '600px' }} />
@@ -111,5 +119,6 @@ The module exports `mgDialog` and `mgDialogDestroy`. It does not refactor Drawer
 
 ## Changelog
 
+- **0.1.2**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Documentation only. Added application-level guidance for transactional and confirmation dialogs (inline footer discard confirmation over stacked modals, blocked-delete copy with a single Close button and focus plus `aria-labelledby` updates in two-screen single dialogs) while leaving `dialog.js` and the reading primitive defaults unchanged.
 - **0.1.1**, 2026-11-12 ([undrr/web-backlog#3314](https://gitlab.com/undrr/web-backlog/-/work_items/3314)): The scroll lock moved into `js/dialog-scroll-lock.js`, which `js/dialog.js` imports and the search download modal shares, so the two do not undo each other's lock. Sites that copy `js/dialog.js` must copy both files. Dialog behaviour is unchanged.
 - **0.1.0**, 2026-10-29 ([#1435](https://github.com/unisdr/undrr-mangrove/pull/1435)): Added an experimental native dialog enhancement with authored disclosure fallback, short-message and long-reading examples, cleanup and lifecycle tests. Red-team checks cover queued close/reopen, trigger focus return, independent overflow axes/priorities, restored disclosure focus, multiple Close controls and safe fallback for unsupported nested roots. The title uses an outward focus ring to preserve text contrast when focused. Contribution review adds responsive expanded-label header geometry, the shared modal scrim role, locale-driven authored fixtures, generated copyable HTML, and an explicit unreleased local-build metadata recipe. Follow-up is tracked in [#1432](https://github.com/unisdr/undrr-mangrove/issues/1432).

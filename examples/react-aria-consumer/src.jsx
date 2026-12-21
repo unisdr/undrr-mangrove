@@ -7,9 +7,14 @@ import Select from '@undrr/undrr-mangrove/components/Select.js';
 import hazards from './api/hazards.json';
 import './app.css';
 
-const themeOptions = ['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'].map(
-  brand => ({ value: brand, label: brand })
-);
+const themeOptions = [
+  'mangrove',
+  'preventionweb',
+  'irp',
+  'mcr',
+  'delta',
+  'arise',
+].map(brand => ({ value: brand, label: brand }));
 
 const languageOptions = [
   { value: 'en', label: 'English' },

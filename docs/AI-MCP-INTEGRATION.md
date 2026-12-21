@@ -118,7 +118,7 @@ The things agents most often get wrong: CSS class prefix, naming pattern, and th
 - All CSS classes use the `mg-` prefix (e.g., `mg-button`, `mg-card`)
 - Classes follow BEM (e.g., `mg-card__title`, `mg-card__icon--bordered`). Buttons are the exception and use single-dash names: `mg-button-primary`, `mg-button-secondary`, `mg-button-outline` — `mg-button--primary` does not exist and has no styles.
 - Components use semantic HTML for accessibility
-- Five themes: undrr (default), preventionweb, irp, mcr2030, delta
+- The available themes are undrr (default), preventionweb, irp, mcr2030, delta and arise.
 - RTL is supported for Arabic and other right-to-left languages
 - Some components have optional variants that matter for AI output, such as linked blocks, inverse dark-surface treatments, or text-only states with no image. For example, the Author image supports horizontal and vertical layouts, optional linking, `tone="inverse"`, and a no-image variant; check the Storybook canvas examples and component detail file before inventing a new markup shape.
 
