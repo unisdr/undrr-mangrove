@@ -77,12 +77,47 @@ test('the text markers do not wrap and are not painted as errors', () => {
   for (const selector of [
     '.mg-form-label__required',
     '.mg-form-label__optional',
-    '.mg-combobox .mg-form-label__required',
-    '.mg-combobox .mg-form-label__optional',
+    '.mg-combobox__label .mg-form-label__required',
+    '.mg-combobox__label .mg-form-label__optional',
   ]) {
     const decls = rulesFor(selector).flatMap(rule => rule.nodes);
     const value = prop => decls.find(d => d.prop === prop)?.value;
     expect(value('white-space')).toBe('nowrap');
     expect(value('color')).not.toMatch(/red|error/);
   }
+});
+
+describe('a form where every field is required', () => {
+  test('the form-level class hides the text marker and the deprecated asterisk', () => {
+    const display = rulesFor('.mg-form--all-required .mg-form-label__required')
+      .flatMap(rule => rule.nodes)
+      .find(d => d.prop === 'display');
+    expect(display.value).toBe('none');
+    for (const selector of [
+      '.mg-form--all-required .mg-form-label--required::after',
+      '.mg-form--all-required .mg-combobox__label--required::after',
+    ]) {
+      expect(contentOf(rulesFor(selector)).map(d => d.value)).toEqual(['none']);
+    }
+    const comboBox = rulesFor(
+      '.mg-form--all-required .mg-combobox .mg-form-label__required'
+    ).flatMap(rule => rule.nodes);
+    expect(comboBox.find(d => d.prop === 'display').value).toBe('none');
+  });
+
+  test('the class reaches markers in labels and legends, not optional ones', () => {
+    document.body.innerHTML = `
+      <form class="mg-form--all-required">
+        <label id="label">Name <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
+        <fieldset><legend id="legend">Topic <span class="mg-form-label__required">(required)</span></legend></fieldset>
+        <label id="optional">Org <span class="mg-form-label__optional">(optional)</span></label>
+      </form>
+      <label id="outside">Name <span class="mg-form-label__required">(required)</span></label>`;
+    const hidden = '.mg-form--all-required .mg-form-label__required';
+    const marker = id => document.querySelector(`#${id} span`).matches(hidden);
+    expect(marker('label')).toBe(true);
+    expect(marker('legend')).toBe(true);
+    expect(marker('optional')).toBe(false);
+    expect(marker('outside')).toBe(false);
+  });
 });

@@ -48,6 +48,18 @@
   }
 }
 
+// A form where every field is required shows one note instead of markers.
+// Repeated here because the token-only package has no form base styles.
+.mg-form--all-required {
+  .mg-combobox .mg-form-label__required {
+    display: none;
+  }
+
+  .mg-combobox__label--required::after {
+    content: none;
+  }
+}
+
 .mg-combobox__label--required:has(
     .mg-form-label__required,
     .mg-form-label__optional

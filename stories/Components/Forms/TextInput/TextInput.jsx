@@ -28,7 +28,7 @@ export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
  * @param {boolean} [props.disabled=false]  Disable the input
  * @param {boolean} [props.required=false]  Require a value: sets native `required` and shows a visible `(required)` marker in the label
  * @param {boolean} [props.optional=false]  Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
- * @param {string} [props.labelsLang]      Language of the marker text, such as `fr` or `fr-CA`. Separate from `lang`, which still describes the control's own content
+ * @param {string} [props.uiLang]      Language of the marker text, such as `fr` or `fr-CA`. Separate from `lang`, which still describes the control's own content
  * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {string} [props.helpText]        Help text displayed below the input
  * @param {boolean} [props.error=false]    Whether the input is in an error state
@@ -49,7 +49,7 @@ export function TextInput({
   disabled = false,
   required = false,
   optional = false,
-  labelsLang,
+  uiLang,
   labels,
   helpText,
   error = false,
@@ -65,7 +65,7 @@ export function TextInput({
   const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined;
   // The control always carries native `required` when `required` is set, so
   // the visual marker can be hidden from assistive technology without loss.
-  const markerLabels = getFormFieldLabels(labelsLang, labels);
+  const markerLabels = getFormFieldLabels(uiLang, labels);
 
   const inputClassName = [
     'mg-form-input',
@@ -158,7 +158,7 @@ TextInput.propTypes = {
   /** Show a visible `(optional)` marker. Ignored when `required` is set. */
   optional: PropTypes.bool,
   /** Language of the marker text. Does not set `lang` on the control. */
-  labelsLang: PropTypes.string,
+  uiLang: PropTypes.string,
   /** Override the `(required)` and `(optional)` marker text. */
   labels: PropTypes.shape({
     required: PropTypes.string,

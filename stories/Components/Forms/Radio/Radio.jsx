@@ -20,6 +20,7 @@ import PropTypes from 'prop-types';
  * @param {boolean} [props.defaultChecked]     Uncontrolled default checked state
  * @param {Function} [props.onChange]           Change handler
  * @param {boolean} [props.disabled=false]      Disable the radio button
+ * @param {boolean} [props.required=false]      Sets native `required`, so the browser insists on a choice in the group. Shows no marker: a radio is one option, so mark the group's FormGroup legend instead
  * @param {boolean} [props.error=false]        Whether the radio button is in an error state
  * @param {string} [props.errorText]           Error message displayed below the radio button
  * @param {'before'|'after'} [props.labelPosition='after'] Label position: 'before' or 'after'
@@ -36,6 +37,7 @@ export function Radio({
   defaultChecked,
   onChange,
   disabled = false,
+  required = false,
   error = false,
   errorText,
   labelPosition = 'after',
@@ -85,6 +87,7 @@ export function Radio({
         defaultChecked={defaultChecked}
         onChange={onChange}
         disabled={disabled}
+        required={required}
         aria-invalid={error || undefined}
         aria-describedby={errorId}
         {...(!label ? { 'aria-label': value } : {})}
@@ -112,6 +115,8 @@ Radio.propTypes = {
   defaultChecked: PropTypes.bool,
   onChange: PropTypes.func,
   disabled: PropTypes.bool,
+  /** Native `required` only; mark the FormGroup legend for the visible cue. */
+  required: PropTypes.bool,
   error: PropTypes.bool,
   errorText: PropTypes.string,
   labelPosition: PropTypes.oneOf(['before', 'after']),

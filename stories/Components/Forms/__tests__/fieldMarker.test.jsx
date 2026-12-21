@@ -8,6 +8,7 @@ import { Select } from '../Select/Select';
 import { ComboBox } from '../ComboBox/ComboBox';
 import { FormGroup } from '../FormGroup/FormGroup';
 import { Checkbox } from '../Checkbox/Checkbox';
+import { Radio } from '../Radio/Radio';
 import {
   DEFAULT_FORM_FIELD_LABELS,
   getFormFieldLabels,
@@ -24,6 +25,11 @@ const FIELDS = [
     'Select',
     props => <Select label="Full name" options={OPTIONS} {...props} />,
     'combobox',
+  ],
+  [
+    'Checkbox',
+    props => <Checkbox label="Full name" value="agree" {...props} />,
+    'checkbox',
   ],
   [
     'ComboBox',
@@ -83,22 +89,22 @@ describe.each(FIELDS)(
       expect(screen.getByRole(role, { name: 'Full name' })).not.toBeRequired();
     });
 
-    test('labelsLang selects the catalogue and labels override it', () => {
+    test('uiLang selects the catalogue and labels override it', () => {
       const { container, rerender } = render(
-        renderField({ required: true, labelsLang: 'fr-CA' })
+        renderField({ required: true, uiLang: 'fr-CA' })
       );
       expect(markerOf(container)).toHaveTextContent('(obligatoire)');
 
       rerender(
         renderField({
           optional: true,
-          labelsLang: 'zh',
+          uiLang: 'zh',
           labels: { optional: '（可不填）' },
         })
       );
       expect(markerOf(container)).toHaveTextContent('（可不填）');
 
-      rerender(renderField({ optional: true, labelsLang: 'ar' }));
+      rerender(renderField({ optional: true, uiLang: 'ar' }));
       expect(markerOf(container)).toHaveTextContent('(اختياري)');
     });
   }
@@ -110,7 +116,7 @@ describe('field marker language is separate from the control language', () => {
     ['Textarea', Textarea, 'textbox'],
   ])('%s keeps lang on the control', (_, Field, role) => {
     const { container } = render(
-      <Field label="Name in Arabic" lang="ar" required labelsLang="en" />
+      <Field label="Name in Arabic" lang="ar" required uiLang="en" />
     );
     expect(screen.getByRole(role)).toHaveAttribute('lang', 'ar');
     expect(markerOf(container)).toHaveTextContent('(required)');
@@ -121,7 +127,7 @@ describe('field marker language is separate from the control language', () => {
       <Select label="Region" options={OPTIONS} lang="fr" required />
     );
     expect(screen.getByRole('combobox')).toHaveAttribute('lang', 'fr');
-    // Without labelsLang the marker uses the English defaults.
+    // Without uiLang the marker uses the English defaults.
     expect(markerOf(container)).toHaveTextContent('(required)');
   });
 
@@ -160,7 +166,7 @@ describe('FormGroup legend markers', () => {
   });
 
   test('an optional group is marked and localised', () => {
-    const { container } = renderGroup({ optional: true, labelsLang: 'es' });
+    const { container } = renderGroup({ optional: true, uiLang: 'es' });
     expect(markerOf(container)).toHaveTextContent('(opcional)');
   });
 });
@@ -173,6 +179,9 @@ describe('form field label catalogue', () => {
       const labels = getFormFieldLabels(lang);
       expect(labels.required).not.toBe(DEFAULT_FORM_FIELD_LABELS.required);
       expect(labels.optional).not.toBe(DEFAULT_FORM_FIELD_LABELS.optional);
+      expect(labels.allRequired).not.toBe(
+        DEFAULT_FORM_FIELD_LABELS.allRequired
+      );
       expect(labels.required).not.toBe(labels.optional);
     }
   });
@@ -182,6 +191,48 @@ describe('form field label catalogue', () => {
     expect(getFormFieldLabels(undefined)).toEqual({
       required: '(required)',
       optional: '(optional)',
+      allRequired: 'All fields are required.',
     });
+  });
+});
+
+describe('Radio', () => {
+  test('required sets native required and leaves the marker to the group legend', () => {
+    const { container } = render(
+      <FormGroup legend="Priority" required>
+        <Radio label="Low" value="low" name="priority" required />
+        <Radio label="High" value="high" name="priority" required />
+      </FormGroup>
+    );
+    for (const radio of screen.getAllByRole('radio')) {
+      expect(radio).toBeRequired();
+    }
+    expect(screen.getByRole('radio', { name: 'Low' })).toBeInTheDocument();
+    const markers = container.querySelectorAll('.mg-form-label__required');
+    expect(markers).toHaveLength(1);
+    expect(markers[0].closest('legend')).not.toBeNull();
+  });
+});
+
+describe('a form where every field is required', () => {
+  // The form-level class hides the per-field markers in CSS (see
+  // fieldMarker.styles.test.js); the controls keep native required.
+  test('fields keep native required, and the note is localised', async () => {
+    const note = getFormFieldLabels('fr').allRequired;
+    const { container } = render(
+      <form className="mg-form--all-required" aria-label="Contact">
+        <p className="mg-form__note">{note}</p>
+        <TextInput label="Nom" required uiLang="fr" />
+        <Select label="Région" options={OPTIONS} required uiLang="fr" />
+        <Checkbox label="J'accepte" value="yes" required uiLang="fr" />
+      </form>
+    );
+    expect(screen.getByText('Tous les champs sont obligatoires.')).toHaveClass(
+      'mg-form__note'
+    );
+    expect(screen.getByRole('textbox', { name: 'Nom' })).toBeRequired();
+    expect(screen.getByRole('combobox', { name: 'Région' })).toBeRequired();
+    expect(screen.getByRole('checkbox', { name: "J'accepte" })).toBeRequired();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

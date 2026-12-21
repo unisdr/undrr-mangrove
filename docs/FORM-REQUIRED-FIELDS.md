@@ -3,7 +3,9 @@
 From Mangrove 3.0, a required field shows the word **(required)** in its label,
 as real text in the page language. This replaces the red asterisk, which had no
 legend, could not be translated and was hard to see in forced colours. Fields
-can opt in to **(optional)** instead, on forms where most fields are required.
+can opt in to **(optional)** instead, on forms where most fields are required,
+and a form where every field is required shows one note at the top instead of
+any markers.
 
 The class-only asterisk (`.mg-form-label--required`) still works through 3.x as
 a deprecated fallback, so a site that updates Mangrove's CSS without changing
@@ -13,14 +15,19 @@ release. The decision and evidence are in
 
 ## Rules for form authors
 
-- **Mark the minority.** On a form where many fields are optional, mark the
-  required ones with (required). On a form where almost every field is required,
-  mark the few optional ones with (optional) instead.
+- **Mark the minority.** Count the required fields, then:
+
+  | The form has | Show |
+  | --- | --- |
+  | A few required fields | "(required)" on each required field |
+  | Mostly required fields | "(optional)" on each optional field |
+  | Only required fields | One note at the top, "All fields are required.", and no field markers |
+
 - **Never mix (required) and (optional) on one form.** Pick one marker for the
   whole form.
-- **If every field is required, keep the (required) markers.** A sentence above
-  the form such as "All fields are required" is missed by people who jump
-  between fields, use a screen reader or zoom in.
+- **Keep native `required` on every required control,** whichever marker you
+  show. Screen readers announce it on each field, so people who jump between
+  fields or miss the note still hear it.
 - **Keep help text visible when an error shows.** The error message explains
   what went wrong; the help text still explains what to enter. Mangrove's
   components render both and connect both to the control with
@@ -64,6 +71,30 @@ and a space:
 </fieldset>
 ```
 
+### A form where every field is required
+
+Put `mg-form--all-required` on the `form` (or on any element that wraps the
+fields) and a note before the first field. The class hides every
+`(required)` marker inside it, and the deprecated asterisk, so the same field
+markup works in both kinds of form. Keep `required` on each control.
+
+```html
+<form class="mg-form--all-required" action="/contact" method="post">
+  <p class="mg-form__note">All fields are required.</p>
+  <div class="mg-form-field">
+    <label class="mg-form-label" for="name">
+      Full name <span class="mg-form-label__required" aria-hidden="true">(required)</span>
+    </label>
+    <input class="mg-form-input" type="text" id="name" name="name" required />
+  </div>
+  <!-- More fields, each with required -->
+</form>
+```
+
+Render the note in the page language. The class also hides a legend's audible
+"(required)", which is acceptable because the note covers the whole form. Do
+not use the class on a form with any optional field.
+
 Do not add `.mg-form-label--required` to a label that has the text marker. In
 browsers that support `:has()` Mangrove hides the asterisk on such a label, but
 older browsers would show both.
@@ -91,43 +122,65 @@ audible. The React components enforce this pairing for you.
 
 ## React
 
-TextInput, Textarea, Select, ComboBox and FormGroup share these props:
+TextInput, Textarea, Select, ComboBox, Checkbox and FormGroup share these
+props:
 
 | Prop | Effect |
 | --- | --- |
-| `required` | Fields: sets native `required` and shows `(required)` hidden from screen readers. FormGroup: shows an audible `(required)` in the legend. |
+| `required` | Fields and Checkbox: sets native `required` and shows `(required)` hidden from screen readers. FormGroup: shows an audible `(required)` in the legend. |
 | `optional` | Shows an audible `(optional)`. Ignored when `required` is set. |
-| `labelsLang` | Language of the marker text, such as `fr` or `fr-CA`. ComboBox defaults to its React Aria locale. |
+| `uiLang` | Language of the marker text, such as `fr` or `fr-CA`. ComboBox defaults to its React Aria locale. |
 | `labels` | Overrides, such as `{ required: '(mandatory)' }`. |
 
 ```jsx
-<TextInput label="Nom complet" required labelsLang="fr" />
-<Select label="Région" options={regions} optional labelsLang="fr" />
+<TextInput label="Nom complet" required uiLang="fr" />
+<Select label="Région" options={regions} optional uiLang="fr" />
 ```
 
-`labelsLang` is separate from `lang`. On TextInput, Textarea and Select, `lang`
+`uiLang` is separate from `lang`. On TextInput, Textarea and Select, `lang`
 still goes to the control and describes the language of its content, for
 example an English form with a field for a name in Arabic. Each field's
 published module also exports `getFormFieldLabels(lang, overrides)` and
 `DEFAULT_FORM_FIELD_LABELS`.
 
-For a group of radios or checkboxes, set `required` on FormGroup for the visible
-cue, and on each radio too when the browser should enforce a choice.
+The marker is part of the label's text, so a test that finds a required field
+with `getByLabelText('Full name')` no longer matches it. Find it by its
+accessible name, which leaves out the hidden marker:
+`getByRole('textbox', { name: 'Full name' })`.
+
+Use Checkbox's `required` for a single checkbox that must be checked, such as
+agreeing to terms. For a group of radios or checkboxes, set `required` on
+FormGroup for the visible cue instead. Radio's `required` sets native
+`required` only and shows no marker, because each radio is one option; set it
+on every radio in a group when the browser should insist on a choice.
+
+For a form where every field is required, add the class and the note yourself
+and keep `required` on each field:
+
+```jsx
+const { allRequired } = getFormFieldLabels('fr');
+
+<form className="mg-form--all-required" noValidate onSubmit={submit}>
+  <p className="mg-form__note">{allRequired}</p>
+  <TextInput label="Nom complet" required />
+  <Select label="Région" options={regions} required />
+</form>
+```
 
 ## Translations
 
 The canonical strings live in `stories/Components/Forms/_labels.js`. Copy them
 when translating the marker anywhere else, including Drupal.
 
-| Language | Required | Optional |
-| --- | --- | --- |
-| English (`en`) | (required) | (optional) |
-| Arabic (`ar`) | (مطلوب) | (اختياري) |
-| Spanish (`es`) | (obligatorio) | (opcional) |
-| French (`fr`) | (obligatoire) | (facultatif) |
-| Japanese (`ja`) | （必須） | （任意） |
-| Russian (`ru`) | (обязательно) | (необязательно) |
-| Chinese (`zh`) | （必填） | （选填） |
+| Language | Required | Optional | All required |
+| --- | --- | --- | --- |
+| English (`en`) | (required) | (optional) | All fields are required. |
+| Arabic (`ar`) | (مطلوب) | (اختياري) | جميع الحقول مطلوبة. |
+| Spanish (`es`) | (obligatorio) | (opcional) | Todos los campos son obligatorios. |
+| French (`fr`) | (obligatoire) | (facultatif) | Tous les champs sont obligatoires. |
+| Japanese (`ja`) | （必須） | （任意） | すべての項目が必須です。 |
+| Russian (`ru`) | (обязательно) | (необязательно) | Все поля обязательны для заполнения. |
+| Chinese (`zh`) | （必填） | （选填） | 所有字段均为必填项。 |
 
 The non-English strings are drafts that need native-speaker review. Translators
 own the punctuation for their script: Chinese and Japanese use full-width
@@ -241,8 +294,9 @@ no required state.
 #### Translation source
 
 The marker comes from Drupal's interface translation (`t()`), not from
-Mangrove's JavaScript catalogue. Use the English source strings `(required)`
-and `(optional)` with the context `Mangrove form field marker`. Enter the
+Mangrove's JavaScript catalogue. Use the English source strings `(required)`,
+`(optional)` and `All fields are required.` with the context
+`Mangrove form field marker`. Enter the
 translations from the table above in Drupal's interface translation screen, or
 import them in a `.po` file. When Mangrove's catalogue changes, update Drupal to
 match.
@@ -255,6 +309,39 @@ Twig debugging to confirm which template each element uses: some composite and
 custom elements have their own templates. If a webform shows a legend such as
 "\* Indicates required field", turn it off or reword it, because the asterisk
 is gone.
+
+#### A form where every field is required
+
+Add the class and the note in a form alter hook. The label templates stay the
+same: the class hides their markers. A theme's `.theme` file can implement the
+hook; list the form IDs this applies to.
+
+```php
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_form_alter().
+ */
+function mytheme_form_alter(array &$form, FormStateInterface $form_state, $form_id) {
+  $all_required = ['contact_message_feedback_form'];
+  if (in_array($form_id, $all_required, TRUE)) {
+    $form['#attributes']['class'][] = 'mg-form--all-required';
+    $form['mg_all_required_note'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => t('All fields are required.', [], ['context' => 'Mangrove form field marker']),
+      '#attributes' => ['class' => ['mg-form__note']],
+      '#weight' => -100,
+    ];
+  }
+}
+```
+
+In Webform, add `mg-form--all-required` to the form's CSS classes in the
+webform's form settings, and put the note in a processed text element at the
+top of the form. Check both on your Webform version: setting names move
+between releases. Every element must still have **Required** ticked, so the
+controls carry `required`.
 
 #### Keep `aria-hidden` paired with `required`
 
@@ -273,6 +360,8 @@ is gone.
 - A screen reader announces the label and "required" once, not "required,
   required".
 - Required radio and checkbox groups say "(required)" in the legend.
+- A form where every field is required shows the note once and no field
+  markers, and a screen reader still says "required" on each field.
 - Forms with `#states` and custom validation behave as you expect.
 
 ### Why there is no JavaScript fallback
@@ -290,6 +379,13 @@ The CSS asterisk keeps those sites working until their templates are updated.
 
 ## Display and browser support
 
+- **Contrast:** the marker uses the help-text colour (`--mg-color-neutral-500`;
+  `--mg-control-secondary-text` in ComboBox). It meets 4.5:1 in all six themes
+  on the page and on every tinted surface Mangrove puts a form on: the
+  FormGroup tint, a blue-50 section and the soft CTA washes (lowest 4.71:1).
+  On those tinted surfaces the project's perceptual measure scores it just
+  under the body-text floor; these are recorded in the contrast register.
+  Mangrove forms are not designed for dark surfaces.
 - **Forced colours:** the marker is text, so it takes the system text colour
   and stays visible. The old asterisk relied on red.
 - **Right-to-left:** the marker follows the label text. Arabic parentheses

@@ -109,7 +109,7 @@ export const Required = {
       <FormGroup
         legend={caption.radioLegend}
         required
-        labelsLang={resolveLanguage(globals).lang}
+        uiLang={resolveLanguage(globals).lang}
         {...args}
       >
         {caption.radios.map(item => (

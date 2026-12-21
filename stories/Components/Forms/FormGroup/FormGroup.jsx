@@ -25,7 +25,7 @@ export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
  * @param {boolean} [props.hideLegend=false]   Visually hide the legend (still accessible)
  * @param {boolean} [props.required=false]     Show a visible `(required)` marker in the legend. A fieldset has no required state, so the marker stays audible; set `required` on the controls too where HTML supports it
  * @param {boolean} [props.optional=false]     Show a visible `(optional)` marker in the legend. Ignored when `required` is set
- * @param {string} [props.labelsLang]          Language of the marker text, such as `fr` or `fr-CA`
+ * @param {string} [props.uiLang]          Language of the marker text, such as `fr` or `fr-CA`
  * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {string} [props.className]           Additional CSS class
  */
@@ -38,7 +38,7 @@ export function FormGroup({
   hideLegend = false,
   required = false,
   optional = false,
-  labelsLang,
+  uiLang,
   labels,
   className,
   ...rest
@@ -76,7 +76,7 @@ export function FormGroup({
         <FieldMarker
           required={required}
           optional={optional}
-          labels={getFormFieldLabels(labelsLang, labels)}
+          labels={getFormFieldLabels(uiLang, labels)}
         />
       </legend>
       {children}
@@ -101,7 +101,7 @@ FormGroup.propTypes = {
   /** Show a visible `(optional)` marker. Ignored when `required` is set. */
   optional: PropTypes.bool,
   /** Language of the marker text. */
-  labelsLang: PropTypes.string,
+  uiLang: PropTypes.string,
   /** Override the `(required)` and `(optional)` marker text. */
   labels: PropTypes.shape({
     required: PropTypes.string,

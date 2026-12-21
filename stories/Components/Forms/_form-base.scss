@@ -62,6 +62,25 @@
   content: none;
 }
 
+// A form where every field is required: one visible note at the top
+// (.mg-form__note) replaces the per-field markers. Every control keeps native
+// `required`, so screen readers still announce it on each field. The class
+// goes on the <form> or any wrapper, and also hides the deprecated asterisk.
+.mg-form--all-required {
+  .mg-form-label__required {
+    display: none;
+  }
+
+  .mg-form-label--required::after {
+    content: none;
+  }
+}
+
+.mg-form__note {
+  font-size: var(--mg-font-size-300);
+  margin: 0 0 var(--mg-spacing-100);
+}
+
 // -----------------------------------------------------------------------------
 // Text input
 // -----------------------------------------------------------------------------

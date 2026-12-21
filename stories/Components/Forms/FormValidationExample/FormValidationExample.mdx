@@ -40,8 +40,9 @@ Both modes always show inline field-level errors via each component's `error` / 
 ## Pattern anatomy
 
 ```
-<form onSubmit={handleSubmit} noValidate>
+<form className="mg-form--all-required" onSubmit={handleSubmit} noValidate>
   <FormErrorSummary errors={fieldErrors} />
+  <p className="mg-form__note">{getFormFieldLabels(uiLang).allRequired}</p>
   <TextInput id="name" required error={!!errors.name} errorText={errors.name} />
   <TextInput id="email" required error={!!errors.email} errorText={errors.email} />
   <Select id="category" required error={!!errors.category} errorText={errors.category} />
@@ -59,7 +60,7 @@ Both modes always show inline field-level errors via each component's `error` / 
 - Give every field a stable `id` that matches the corresponding entry in the `errors` array passed to `FormErrorSummary`.
 - For checkbox/radio groups, set the `id` on the **first** control in the group so the error summary link focuses it.
 - Keep error messages identical between the summary and the inline field error.
-- Every field in this example is required, so each label shows "(required)" and the interests group shows it in its legend. Pass `labelsLang` to match the form language. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs) for when to mark optional fields instead.
+- Every field in this example is required, so the form has the `mg-form--all-required` class and one note at the top, "All fields are required.", instead of a "(required)" marker on each field. Each control still has `required`, so screen readers announce it. The note text comes from `getFormFieldLabels(uiLang).allRequired`. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs).
 - Keep `helpText` visible when a field shows `errorText`.
 
 ## Validation logic

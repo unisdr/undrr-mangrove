@@ -42,6 +42,18 @@ The checkbox component lets users select or deselect individual options. Each ch
 
 <Canvas of={CheckboxStories.LabelBefore} />
 
+### Required
+
+Use `required` on a single checkbox that must be checked, such as agreeing to terms. It sets native `required` and adds "(required)" to the label, hidden from screen readers because the checkbox already announces "required". For a group of checkboxes, put `required` on the [FormGroup](?path=/docs/components-forms-formgroup--docs) instead, never on each checkbox.
+
+<Canvas of={CheckboxStories.Required} />
+
+### Optional
+
+`optional` adds an audible "(optional)" to the label. Use it only on forms where almost every field is required, and never mix it with "(required)" on one form. `uiLang` picks the marker language and `labels` overrides the text. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs).
+
+<Canvas of={CheckboxStories.Optional} />
+
 ### Checkbox group
 
 <Canvas of={CheckboxStories.CheckboxGroup} />
@@ -591,6 +603,7 @@ Keep the ring at 3:1 or more against the thumb, and the thumb at 3:1 or more aga
 
 - The label is programmatically associated with the checkbox via `htmlFor`/`id`.
 - For groups of checkboxes, wrap them in a `<FormGroup>` (renders `<fieldset>` with `<legend>`).
+- A required checkbox shows "(required)" in its label with `aria-hidden="true"`, because the native `required` state is already announced. "(optional)" is always announced.
 - Keyboard users can toggle the checkbox with Space.
 - In an option row the stretched label makes the whole row the target, at least 48 pixels tall, and the control keeps its own boundary and focus ring. Selection is never colour alone: the control shows it. In forced-colours mode a selected row has a double edge in the system highlight colour, other rows have no edge until hover or keyboard focus and a disabled row uses the system's inactive colour. The row states use `:has()`, which every [supported browser](?path=/docs/getting-started-browser-support--docs) has; without it the row still selects and only the row's own edge and tint are missing.
 - In forced-colours mode (such as Windows high contrast) a checked checkbox is filled with the system highlight colour and its tick is cut out of the fill, so the tick contrasts in every palette. A disabled checkbox uses the system's inactive colour, checked or not. Where the browser cannot cut the tick out without clipping the focus ring, the filled box alone shows the checked state. An invalid checkbox has a dashed edge, checked or not: system colours have no colour for errors, so the red edge would otherwise be repainted to match a valid one. The error message is still needed.
@@ -602,6 +615,7 @@ Keep the ring at 3:1 or more against the thumb, and the thumb at 3:1 or more aga
 
 ## Changelog
 
+- **2.7**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Added `required`, `optional`, `uiLang` and `labels` props. A required checkbox, such as agreeing to terms, sets native `required` and shows a localised "(required)" marker in its label; `optional` shows "(optional)". Checkboxes without them render as before.
 - **2.6.2**, 2026-11-13 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)): Fixed an invalid checkbox looking the same as a valid one in forced-colours mode, with or without `mg-form-check--row`. Its edge is dashed there, checked or not, because system colours have no colour for errors. Rendering outside forced-colours mode is unchanged.
 - **2.6.1**, 2026-11-13 ([#1487](https://github.com/unisdr/undrr-mangrove/pull/1487)): Fixed a checked checkbox showing no tick in forced-colours mode, with or without `mg-form-check--row`. The checked box is filled with `Highlight` and the tick is cut out of the fill; a disabled checkbox uses `GrayText`. Rendering outside forced-colours mode is unchanged.
 - **2.6**, 2026-11-13 ([#1481](https://github.com/unisdr/undrr-mangrove/issues/1481)): Added option rows: the `row` prop and the `mg-form-check--row` modifier draw a checkbox as a full-width target that shows hover, keyboard focus, selection, disabled and error on the row, with forced-colours styles. Checkboxes without it render as before. Added the "Row" and "Row states" stories.

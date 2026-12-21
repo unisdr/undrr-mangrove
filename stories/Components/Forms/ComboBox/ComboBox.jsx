@@ -59,7 +59,7 @@ const resolveLabels = createLabelResolver(
  * @param {boolean} [props.allowsCustomValue=false] Allow text that does not match an item
  * @param {boolean} [props.required=false] Require a value for form submission and show a visible `(required)` marker in the label
  * @param {boolean} [props.optional=false] Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
- * @param {string} [props.labelsLang] Language of the marker text. Defaults to the React Aria locale
+ * @param {string} [props.uiLang] Language of the marker text. Defaults to the React Aria locale
  * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {boolean} [props.disabled=false] Disable the field
  * @param {boolean} [props.error] Set an external invalid state
@@ -85,7 +85,7 @@ export function ComboBox({
   allowsCustomValue = false,
   required = false,
   optional = false,
-  labelsLang,
+  uiLang,
   labels,
   disabled = false,
   error,
@@ -98,7 +98,7 @@ export function ComboBox({
 }) {
   const { locale } = useLocale();
   const controlLabels = resolveLabels(locale);
-  const markerLabels = getFormFieldLabels(labelsLang ?? locale, labels);
+  const markerLabels = getFormFieldLabels(uiLang ?? locale, labels);
   // Native required checks the visible text. The submitted key can still be
   // empty when the form is submitted before the input loses focus.
   const requiresKey = required && !allowsCustomValue;
@@ -205,7 +205,7 @@ ComboBox.propTypes = {
   /** Show a visible `(optional)` marker. Ignored when `required` is set. */
   optional: PropTypes.bool,
   /** Language of the marker text. Defaults to the React Aria locale. */
-  labelsLang: PropTypes.string,
+  uiLang: PropTypes.string,
   /** Override the `(required)` and `(optional)` marker text. */
   labels: PropTypes.shape({
     required: PropTypes.string,

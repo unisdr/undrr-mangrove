@@ -7,6 +7,10 @@
 
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
+import { FieldMarker } from '../_FieldMarker';
+import { getFormFieldLabels } from '../_labels';
+
+export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
 
 /**
  * Checkbox component.
@@ -20,6 +24,10 @@ import PropTypes from 'prop-types';
  * @param {boolean} [props.defaultChecked]     Uncontrolled default checked state
  * @param {Function} [props.onChange]           Change handler
  * @param {boolean} [props.disabled=false]      Disable the checkbox
+ * @param {boolean} [props.required=false]      Require this checkbox to be checked, such as agreeing to terms: sets native `required` and shows a visible `(required)` marker in the label. For a group of checkboxes, set `required` on FormGroup instead
+ * @param {boolean} [props.optional=false]      Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
+ * @param {string} [props.uiLang]              Language of the marker text, such as `fr` or `fr-CA`. Separate from `lang`, which still applies to the input
+ * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {boolean} [props.error=false]        Whether the checkbox is in an error state
  * @param {string} [props.errorText]           Error message displayed below the checkbox
  * @param {'before'|'after'} [props.labelPosition='after'] Label position: 'before' or 'after'
@@ -36,6 +44,10 @@ export function Checkbox({
   defaultChecked,
   onChange,
   disabled = false,
+  required = false,
+  optional = false,
+  uiLang,
+  labels,
   error = false,
   errorText,
   labelPosition = 'after',
@@ -64,6 +76,14 @@ export function Checkbox({
       data-vf-analytics-label={analyticsLabel}
     >
       {label}
+      {/* The input carries native `required`, so the visual marker can be
+          hidden from assistive technology without loss. */}
+      <FieldMarker
+        required={required}
+        optional={optional}
+        controlExposesRequired
+        labels={getFormFieldLabels(uiLang, labels)}
+      />
     </label>
   );
 
@@ -85,6 +105,7 @@ export function Checkbox({
         defaultChecked={defaultChecked}
         onChange={onChange}
         disabled={disabled}
+        required={required}
         aria-invalid={error || undefined}
         aria-describedby={errorId}
         {...(!label ? { 'aria-label': value } : {})}
@@ -112,6 +133,17 @@ Checkbox.propTypes = {
   defaultChecked: PropTypes.bool,
   onChange: PropTypes.func,
   disabled: PropTypes.bool,
+  /** Require the checkbox to be checked and show a `(required)` marker. */
+  required: PropTypes.bool,
+  /** Show a visible `(optional)` marker. Ignored when `required` is set. */
+  optional: PropTypes.bool,
+  /** Language of the marker text. Does not set `lang` on the input. */
+  uiLang: PropTypes.string,
+  /** Override the `(required)` and `(optional)` marker text. */
+  labels: PropTypes.shape({
+    required: PropTypes.string,
+    optional: PropTypes.string,
+  }),
   error: PropTypes.bool,
   errorText: PropTypes.string,
   labelPosition: PropTypes.oneOf(['before', 'after']),

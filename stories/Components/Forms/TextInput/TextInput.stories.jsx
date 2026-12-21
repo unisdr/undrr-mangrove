@@ -105,7 +105,7 @@ export const Disabled = {
   },
 };
 
-// The marker text follows the locale toolbar through `labelsLang`.
+// The marker text follows the locale toolbar through `uiLang`.
 export const Required = {
   render: (args, { globals }) => {
     const caption = getCaptionForLocale(globals.locale);
@@ -114,7 +114,7 @@ export const Required = {
         label={caption.label}
         placeholder={caption.placeholder}
         required
-        labelsLang={resolveLanguage(globals).lang}
+        uiLang={resolveLanguage(globals).lang}
         {...args}
       />
     );
@@ -131,7 +131,7 @@ export const Optional = {
         label={caption.label}
         placeholder={caption.placeholder}
         optional
-        labelsLang={resolveLanguage(globals).lang}
+        uiLang={resolveLanguage(globals).lang}
         {...args}
       />
     );
