@@ -270,7 +270,10 @@
       "Short message",
       "Long reading",
       "Long title",
-      "Expanded Close label"
+      "Expanded Close label",
+      "Transactional: edit form",
+      "Transactional: destructive confirmation",
+      "Transactional: unsaved changes"
     ]
   },
   "components-embedcontainer": {
