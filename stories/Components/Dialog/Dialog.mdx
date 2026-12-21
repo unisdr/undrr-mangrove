@@ -112,7 +112,7 @@ There is no shipped Dialog Gutenberg block or validated editor round trip. A hos
 - The document root is scroll-locked while any Dialog instance is open. The last close restores the authored inline overflow declarations, including independent axes and priorities; unrelated inline style changes remain intact. This lock coordinates instances of this primitive; simultaneously opening unrelated overlay systems is outside its contract.
 - Long content scrolls within one viewport-bounded surface. With `ResizeObserver` support, the header and Close stay sticky only while the measured header occupies at most half the dialog viewport. From 0.2.0, the header is never sticky when the viewport is `30rem` tall or less, which includes 400% zoom on a 1280×720 screen. Constrained heights or enlarged text use a normal-flow header so it cannot cover the reading area; Close remains reachable by keyboard, and Escape still dismisses the modal. The same safe normal-flow fallback applies without `ResizeObserver`. Measurements respond to viewport, font and header-content changes without moving focus or resetting scroll. Logical properties follow RTL. The page must provide fitting content; very wide tables or fixed-width embedded media need their own accessible overflow treatment.
 - Opening and closing are immediate with no animation, so reduced motion needs no alternate transition. Borders remain explicit under forced colours. Native dialog support and top-layer focus require real-browser checks; jsdom tests cannot prove them.
-- From 0.2.0, every close dispatches a non-cancellable `mg-dialog:close` event on the root, with the reason, for example `'backdrop'` or `'escape'`. See [Close events](#close-events).
+- From 0.2.0, every close dispatches a non-cancellable `mg-dialog:close` event on the root, with the reason, for example `'backdrop'` or `'escape'`. Teardown with `mgDialogDestroy` does not. See [Close events](#close-events).
 - Destroying restores the same content nodes and original hidden states rather than cloning controls or losing their state. If focus was in the enhancement and its opener becomes hidden, focus moves to the restored disclosure summary; unrelated focus is preserved. A failure to show a modal restores and opens the disclosure.
 
 ## CSS and JavaScript references
@@ -331,7 +331,7 @@ function discard() {
 }
 ```
 
-`mgDialogClose(root)` returns `true` when the dialog is closed afterwards and `false` when a listener kept it open, or the root is not enhanced. On a reading dialog it closes straight away, with no `beforeclose`.
+`mgDialogClose(root)` returns `true` when the dialog is closed afterwards and `false` when a listener kept it open, or the root is not enhanced. On a reading dialog it closes straight away, with no `beforeclose`. Called from inside a `beforeclose` listener, it closes the dialog without dispatching `beforeclose` again.
 
 These do not dispatch `beforeclose`:
 
@@ -364,7 +364,7 @@ root.addEventListener('mg-dialog:close', event => {
 
 Native `<dialog>` turns Escape into a `cancel` event. When someone presses Escape again without interacting with the page in between, Chrome's close watcher sends a `cancel` event that cannot be cancelled, or none at all, and closes the dialog ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)). A dirty-form guard built on `cancel` alone can therefore lose work on a second Escape.
 
-Transactional mode handles the Escape `keydown` on the dialog and cancels it, so Escape never becomes a browser close request. The browser gate presses Escape repeatedly in Chromium and checks that the dialog stays open while a listener prevents it. If a widget inside the dialog has already handled Escape and called `preventDefault()`, such as an open ComboBox list, the dialog stays open. Escape during IME composition is ignored.
+Transactional mode handles the Escape `keydown` on the document while the dialog is open and cancels it, so Escape never becomes a browser close request. The browser gate presses Escape repeatedly in Chromium and checks that the dialog stays open while a listener prevents it. Listening on the document means widgets inside the dialog handle Escape first, including React components, whose listeners sit on a container above the dialog. If a widget has already handled Escape and called `preventDefault()`, such as an open ComboBox list, the dialog stays open. A widget that only calls `stopPropagation()` hides Escape from the module, so the browser treats the key as a close request, described below. Call `preventDefault()` in any widget that handles Escape. Escape during IME composition is ignored.
 
 Close requests that are not key presses, such as the Android back gesture, still arrive as `cancel`. The module cancels them and asks `beforeclose` first. When Chrome receives a repeated close request without user activation, its `cancel` event cannot be cancelled and the dialog closes. The module does not dispatch `beforeclose` for it, because no listener could keep the dialog open. The form values stay in the page and reappear when it is reopened. This path has not been tested on Android.
 
@@ -376,14 +376,14 @@ Close requests that are not key presses, such as the Android back gesture, still
 - **Returning focus.** Focus returns to the trigger after every close, as in the reading dialog.
 - **Two screens in one dialog.** Follow the [guidance above](#transactional-and-confirmation-workflows-application-level-guidance): update the heading and move focus to it.
 - **Motion and forced colours.** Opening and closing are immediate. The footer border stays visible under forced colours.
-- **Not yet verified.** jsdom tests and the Chromium gate cannot confirm screen reader output, Safari or Firefox close requests, or the Android back gesture. Check these in real browsers before relying on them.
+- **Not yet verified.** jsdom tests and the Chromium gate cannot confirm screen reader output, Safari or Firefox close requests, or the Android back gesture. The Escape handling was also checked by hand in Playwright's Firefox and WebKit builds, which are not the shipped browsers. Check these in real browsers before relying on them.
 
 ### CSS reference
 
 | Class                      | Purpose                                                                     |
 | -------------------------- | --------------------------------------------------------------------------- |
 | `mg-dialog__footer`        | Footer for actions. Wraps on narrow screens.                                |
-| `mg-dialog--transactional` | Set by the module. Applies the 16px clearance and the short-viewport rule.  |
+| `mg-dialog--transactional` | Set by the module. Applies the viewport gap on every edge.                  |
 | `mg-dialog--sticky-footer` | Set by the module while the footer fits. Internal state, not a styling API. |
 
 | Custom property            | Default       | Purpose                                                                                                                                                                                                                                   |

@@ -2321,7 +2321,7 @@ npm run build</code></pre>
     description:
       'Experimental native modal enhancement for authored disclosures, first shipped in 2.4.0 under js/dialog.js with matching CSS. Versioned CDN assets require npm publication and the shared-web-assets production deployment; verify matching paths before use. Short messages and long reading share focus return, Escape/backdrop dismissal, viewport scrolling and cleanup. Content stays available without JavaScript; server-rendered labels own translation. Opt-in data-mg-dialog="transactional" is for short edit forms and confirmations: a mg-dialog__footer for actions, no backdrop dismiss, a cancellable mg-dialog:beforeclose event before Escape, Close controls and mgDialogClose(root), and role="alertdialog" only with data-mg-dialog-destructive. Its content stays hidden without JavaScript, so link the trigger to a server-rendered page. Both modes dispatch mg-dialog:close after closing. No shipped Gutenberg block or validated editor round trip.',
     summary:
-      'Experimental native dialog, available from 2.4.0, for optional messages and long reading, with a disclosure fallback and no React dependency.',
+      'Experimental native dialog, available from 2.4.0, for messages and long reading with a disclosure fallback, plus an opt-in transactional mode for short edits and confirmations.',
     cssClasses: [
       'mg-dialog',
       'mg-dialog--sticky-header',
