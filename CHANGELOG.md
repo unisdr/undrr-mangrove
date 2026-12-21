@@ -4,7 +4,7 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
-- **ComboBox in a short Drawer.** At 400% zoom, the suggestion list stays open while the Drawer body scrolls, and every option can be reached. The Drawer and floating panel bodies are now `position: relative`, so absolutely positioned content in a drawer body is placed against the body rather than the drawer. ([#1619](https://github.com/unisdr/undrr-mangrove/pull/1619))
+- **ComboBox in a short Drawer.** At 400% zoom, the suggestion list stays open while the Drawer body scrolls, and every option can be reached. The Drawer and floating panel bodies are now `position: relative`, so absolutely positioned content in a drawer body is placed against the body rather than the drawer, scrolls with it and is clipped at its edges. ([#1619](https://github.com/unisdr/undrr-mangrove/pull/1619))
 - **ComboBox at 400% zoom.** In a short dialog, the suggestion list now opens and stays open while the dialog scrolls. Before, it closed straight away at 400% zoom, by keyboard and by pointer. This applies when you pass `popoverContainer`. While the list is open, other `scroll` listeners don't receive that dialog's scroll events. ([#1618](https://github.com/unisdr/undrr-mangrove/pull/1618))
 - **ComboBox in right-to-left pages.** The suggestion list lines up with the field and lays out its options right to left, even when React Aria's locale is left to right, for example without an `I18nProvider`. Before, it sat 44px to the side of the field and could run past a dialog's edge. ([#1617](https://github.com/unisdr/undrr-mangrove/pull/1617))
 - **ComboBox in dialogs.** In a short dialog or Drawer, the suggestion list now opens above the field or scrolls inside itself, so every option stays visible. Before, it ran past the dialog's bottom edge. This applies when you pass `popoverContainer`. ([#1614](https://github.com/unisdr/undrr-mangrove/issues/1614))
@@ -56,10 +56,7 @@ Mangrove 2.7.0 adds a searchable React ComboBox and standalone brand tokens. It 
 After the separate shared-web-assets production deployment, use the versioned stylesheet.
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
-/>
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.7.0/css/style.css" />
 ```
 
 ## 2.6.1, 2026-12-08
@@ -88,10 +85,7 @@ Mangrove 2.6.1 fixes ARISE search card URLs and makes linked Tree rows easier to
 Use matching 2.6.1 CSS and JavaScript after the shared-web-assets production deployment.
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.1/css/style.css"
-/>
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
 ```
 
 ## 2.6.0, 2026-11-26
@@ -115,10 +109,7 @@ Mangrove 2.6 introduces disclosure navigation in MegaMenu and improves article l
 Use matching 2.6.0 CSS and JavaScript after the shared-web-assets production deployment.
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.6.0/css/style.css"
-/>
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.0/css/style.css" />
 ```
 
 ## 2.5.0, 2026-11-13
@@ -271,10 +262,7 @@ Mangrove 2.3 brings existing interface translations into production components, 
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and module paths before upgrading consumers.
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.3.0/css/style.css"
-/>
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.3.0/css/style.css">
 ```
 
 ### Repository maintenance
@@ -325,10 +313,7 @@ Mangrove 2.2 improves card presentation and adds experimental content patterns f
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and newly published module paths before upgrading consumers.
 
 ```html
-<link
-  rel="stylesheet"
-  href="https://assets.undrr.org/mangrove/2.2.0/css/style.css"
-/>
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.2.0/css/style.css">
 ```
 
 ### Repository maintenance
