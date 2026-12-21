@@ -4,6 +4,7 @@ import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
 import {
+  getPhysicalPlacement,
   getPopoverBoundary,
   getPopoverFit,
   keepFocusedOptionInView,
@@ -384,5 +385,14 @@ describe('suggestion list scrolling', () => {
     focused.getBoundingClientRect = () => ({ top: 170, bottom: 210 });
     keepFocusedOptionInView(list);
     expect(list.scrollTop).toBe(50);
+  });
+});
+
+describe('suggestion list placement', () => {
+  test('opens from the field edge that matches the page direction', () => {
+    expect(getPhysicalPlacement('bottom start', 'ltr')).toBe('bottom left');
+    expect(getPhysicalPlacement('bottom start', 'rtl')).toBe('bottom right');
+    expect(getPhysicalPlacement('top start', 'rtl')).toBe('top right');
+    expect(getPhysicalPlacement('top end', 'rtl')).toBe('top left');
   });
 });
