@@ -91,9 +91,6 @@ color:
   form-focus: { $value: '{color.interactive}' }
   mega-content-bg: { $value: '{color.white}', $format: literal }
   hero: { $value: '{=brand.primary}' }
-  hero-title:
-    $value: 'oklch(68.5% 0.169 237.323)'
-    $format: literal
   hero--tertiary: { $value: '{=brand.ink}' }
   hero-button-secondary-background:
     $value: '{=brand.primary}'
