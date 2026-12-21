@@ -120,7 +120,9 @@ export function ComboBox({
   //
   // This listener is added on mount, before React Aria adds its own when the
   // list opens, so it runs first and can keep the list open. It only stops
-  // scroll events from a box that holds both the field and the list.
+  // scroll events, while the list is open, from a box that holds the list's
+  // containing block, which in turn holds the field. Stopping them also hides
+  // them from every other scroll listener; see the docs page.
   useEffect(() => {
     const view = fieldRef.current?.ownerDocument.defaultView;
     if (!view) return undefined;

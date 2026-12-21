@@ -360,8 +360,59 @@ describe('suggestion list scrolling', () => {
     expect(scrollCarriesPopover(document, field, list)).toBe(false);
     // No open list, or a list positioned against an outside element.
     expect(scrollCarriesPopover(dialog, field, null)).toBe(false);
-    Object.defineProperty(list, 'offsetParent', { value: document.body });
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.body,
+      configurable: true,
+    });
     expect(scrollCarriesPopover(dialog, field, list)).toBe(false);
+  });
+
+  test('closes the list when the page scrolls inside <body>', () => {
+    // Some pages make <body> the scroller. A list portalled to a static
+    // <body> reports it as offsetParent, but is positioned against the
+    // viewport, so it would be left behind.
+    document.body.innerHTML = `
+      <div class="field"></div>
+      <div class="list"></div>`;
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.body,
+      configurable: true,
+    });
+    expect(scrollCarriesPopover(document.body, field, list)).toBe(false);
+    document.body.style.position = 'relative';
+    expect(scrollCarriesPopover(document.body, field, list)).toBe(true);
+    document.body.style.position = '';
+  });
+
+  test('closes the list when its containing block does not hold the field', () => {
+    // A positioned host beside the field, for example a fixed toolbar inside
+    // the scroller, does not move with the field.
+    document.body.innerHTML = `
+      <div class="scroller">
+        <div class="field"></div>
+        <div class="host" style="position: fixed"><div class="list"></div></div>
+      </div>`;
+    const scroller = document.querySelector('.scroller');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.querySelector('.host'),
+    });
+    expect(scrollCarriesPopover(scroller, field, list)).toBe(false);
+  });
+
+  test('removes its scroll listener when it unmounts', () => {
+    const add = jest.spyOn(window, 'addEventListener');
+    const remove = jest.spyOn(window, 'removeEventListener');
+    const { unmount } = render(<ComboBox label="Hazard" items={items} />);
+    const added = add.mock.calls.filter(([type]) => type === 'scroll');
+    expect(added).toHaveLength(1);
+    unmount();
+    expect(remove).toHaveBeenCalledWith('scroll', added[0][1], true);
+    add.mockRestore();
+    remove.mockRestore();
   });
 
   test('scrolls the list back to its focused option', () => {

@@ -81,10 +81,11 @@ export function getPopoverFit(container, field, popover) {
  * Tells whether scrolling `target` carries the open list along with the
  * field, so the list stays where it belongs and does not need to close.
  *
- * That is true when `target` holds the field and also the list's containing
- * block, such as a modal `<dialog>` that hosts the list through
- * `popoverContainer`. It is false for the page itself and for a scrolling box
- * whose list is positioned against something outside it.
+ * That is true when the list's containing block holds the field and `target`
+ * holds the containing block, such as a modal `<dialog>` that hosts the list
+ * through `popoverContainer`. It is false for the page itself, for a scrolling
+ * box whose list is positioned against something outside it, and for a list
+ * positioned against something that does not hold the field.
  *
  * @param {EventTarget} target Element that scrolled
  * @param {Element} [field] Element the list is anchored to
@@ -93,14 +94,23 @@ export function getPopoverFit(container, field, popover) {
  */
 export function scrollCarriesPopover(target, field, popover) {
   const anchor = popover?.offsetParent;
-  return Boolean(
-    anchor &&
-    field &&
-    target?.nodeType === 1 &&
-    !popover.contains(target) &&
-    target.contains(field) &&
-    target.contains(anchor)
-  );
+  if (
+    !anchor ||
+    !field ||
+    target?.nodeType !== 1 ||
+    popover.contains(target) ||
+    !anchor.contains(field) ||
+    !target.contains(anchor)
+  ) {
+    return false;
+  }
+  // offsetParent falls back to <body>, or to a table cell, when nothing
+  // positions the list. The list is then positioned against the viewport or
+  // a box further out, and does not scroll with them.
+  if (!anchor.matches('body, table, td, th')) return true;
+  const { position } =
+    anchor.ownerDocument.defaultView.getComputedStyle(anchor);
+  return Boolean(position) && position !== 'static';
 }
 
 /**
