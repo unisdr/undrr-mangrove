@@ -7,6 +7,18 @@ const engine = process.env.SEARCH_BROWSER || 'chromium';
 const forcedColors = process.env.SEARCH_FORCED_COLORS || 'none';
 assert(['chromium', 'webkit'].includes(engine));
 const browser = await { chromium, webkit }[engine].launch();
+// Arabic re-points the font roles at Noto Arabic faces that load on first
+// use. When Noto Sans Arabic arrives, the story description above Filters
+// gains a line and the button drops about 25px. A tap aimed before the swap
+// sends its touch events to the button but Chromium's synthesised click to
+// the description, so the drawer never opens. Playwright's hit-target check
+// covers the touch events only, so wait for the fonts that layout requested.
+const fontsSettled = page =>
+  page.evaluate(async () => {
+    // Reading layout starts any font loads the current DOM needs.
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  });
 const themes = [
   'Global UNDRR Theme',
   'PreventionWeb Theme',
@@ -197,13 +209,21 @@ try {
           expected => document.documentElement.dir === expected,
           locale === 'arabic' ? 'rtl' : 'ltr'
         );
-        if (mobile)
-          await input(
-            page.getByRole('button', { name: 'Filters', exact: true })
-          );
         const surface = page.locator(
           mobile ? '.mg-search__drawer' : '.mg-search__sidebar'
         );
+        const filters = page.getByRole('button', {
+          name: 'Filters',
+          exact: true,
+        });
+        await (mobile ? filters : surface).waitFor();
+        await fontsSettled(page);
+        if (mobile) {
+          await input(filters);
+          // The drawer title asks for another face (Noto Kufi Arabic).
+          await surface.waitFor();
+          await fontsSettled(page);
+        }
         const type = surface
           .locator('[data-facet-key="type"]')
           .getByRole('button');

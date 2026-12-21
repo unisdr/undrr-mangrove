@@ -1,10 +1,16 @@
 /**
- * Dialog: native modal reading surface with an authored disclosure fallback.
+ * Dialog: native modal reading surface with an authored disclosure fallback,
+ * plus an opt-in transactional (edit or confirm) mode with a footer.
  * https://github.com/PreventionWeb/undrr-mangrove/blob/main/stories/Components/Dialog/Dialog.mdx
  */
 @use "../../assets/scss/mixins" as *;
 
 .mg-dialog {
+  // Override hook for the transactional mode's gap from every viewport edge.
+  // 16px by default; no spacing step equals 16px. Set it on .mg-dialog in a
+  // scoped rule. The reading dialog keeps its own spacing.
+  --mg-dialog-viewport-gap: 1rem;
+
   box-sizing: border-box;
   position: fixed;
   inline-size: min(40rem, calc(100% - var(--mg-spacing-400)));
@@ -70,13 +76,59 @@
     min-inline-size: 44px;
   }
 
+  // Transactional mode only. The reading dialog above is unchanged.
+  &--transactional {
+    // The same gap on every side. Max inline size overrides the UA default.
+    inline-size: min(40rem, calc(100% - 2 * var(--mg-dialog-viewport-gap)));
+    max-inline-size: calc(100% - 2 * var(--mg-dialog-viewport-gap));
+    max-block-size: calc(100% - 2 * var(--mg-dialog-viewport-gap));
+  }
+
+  &__footer {
+    z-index: 1;
+    inset-block-end: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mg-spacing-100);
+    padding: var(--mg-spacing-200);
+    background: rgb(var(--mg-color-white));
+    border-block-start: 1px solid rgb(var(--mg-color-neutral-300));
+
+    > * {
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &--sticky-footer &__footer {
+    position: sticky;
+  }
+
+  // Short viewports, including 400% zoom on 1280x720, scroll every dialog as
+  // one surface even before the enhancer measures (WCAG 1.4.10 reflow).
+  @media (height <= 30rem) {
+    &--sticky-header &__header,
+    &--sticky-footer &__footer {
+      position: static;
+    }
+  }
+
   @media (forced-colors: active) {
     border-color: CanvasText;
 
-    &__header {
+    &__header,
+    &__footer {
       border-color: CanvasText;
     }
   }
+}
+
+// Transactional content has no disclosure fallback. Keep it hidden until the
+// enhancement opens it, even if a host rule overrides the hidden attribute.
+[data-mg-dialog-content][hidden] {
+  display: none;
 }
 
 // Button presentation can override the user-agent hidden rule. Preserve the

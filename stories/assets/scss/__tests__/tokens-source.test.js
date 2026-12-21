@@ -140,6 +140,73 @@ describe('design-token generator', () => {
     expect(delta).toContain('#006968 is 6.52:1');
   });
 
+  test('every brand emits each token in the same shape as the base', () => {
+    // One stylesheet serves every brand, so a component paints a token the
+    // same way whichever theme is active. If the base emits channels and a
+    // brand emits a complete colour, rgb(var(--x)) becomes rgb(rgb(...)) and
+    // the browser drops the declaration; the reverse drops var(--x) used as a
+    // colour. DELTA did the first with --mg-color-hero--tertiary, so
+    // .mg-cta--tertiary and the tertiary HubHeader lost their dark surface and
+    // kept their white text (#1606). Aliases are followed through the brand's
+    // own overrides, because a var() is only as good as what it points at.
+    const declarations = contents => {
+      const out = {};
+      const code = contents.replace(/\/\/[^\n]*/g, '');
+      for (const m of code.matchAll(/^\s+(--mg-[a-z0-9-]+): (.+);$/gm))
+        out[m[1]] = m[2];
+      return out;
+    };
+    const shape = (value, tokens, seen = new Set()) => {
+      const alias = value.match(/^var\((--mg-[a-z0-9-]+)\)$/);
+      if (alias) {
+        if (seen.has(alias[1]) || !(alias[1] in tokens)) return 'unresolved';
+        seen.add(alias[1]);
+        return shape(tokens[alias[1]], tokens, seen);
+      }
+      if (/^\d+ \d+ \d+$/.test(value)) return 'channels';
+      // `none` and `transparent` are complete values too: tab.scss paints
+      // var(--mg-color-tabbar-background) through the `background` shorthand.
+      if (
+        /^(?:rgb|rgba|hsl|oklch|oklab|lab|lch|color-mix|color)\(|^#|^(?:none|transparent|currentcolor)$/i.test(
+          value
+        )
+      )
+        return 'colour';
+      return 'other';
+    };
+
+    // Known mismatches, each a live bug waiting on a decision. An entry here
+    // must still mismatch, so fixing one fails this test until it is removed.
+    const KNOWN = new Set();
+
+    const partials = build();
+    const base = declarations(
+      partials.get('stories/assets/scss/generated/_tokens-mangrove.scss')
+    );
+    const mismatches = [];
+    for (const [file, contents] of partials) {
+      const brand = path.basename(file).match(/^_tokens-(.+)\.scss$/)[1];
+      if (brand === 'mangrove') continue;
+      const own = declarations(contents);
+      const merged = { ...base, ...own };
+      for (const name of Object.keys(own)) {
+        if (!(name in base)) continue;
+        const expected = shape(base[name], base);
+        const actual = shape(own[name], merged);
+        if (expected !== actual)
+          mismatches.push(
+            `${brand} ${name}: ${own[name]} is ${actual}, base is ${expected}`
+          );
+      }
+    }
+
+    const key = line => line.slice(0, line.indexOf(':'));
+    expect(mismatches.filter(line => !KNOWN.has(key(line)))).toEqual([]);
+    expect([...KNOWN].filter(k => !mismatches.some(l => key(l) === k))).toEqual(
+      []
+    );
+  });
+
   test('no hand-written Sass re-hardcodes a generated brand value', () => {
     const literals = [];
     for (const contents of build().values()) {
