@@ -309,6 +309,11 @@ lower values: `-1` is the lightest of the five-stop ramps, and `-50` the
 lightest of the map ramp. DELTA's `chart-magnitude-1` to `-5` follow the same
 order.
 
+**Changed in 3.0:** the blue and magenta ramps were reversed. In 2.x, `-1` was
+the darkest stop. The colours are the same, so swap `-1` and `-5`, and `-2` and
+`-4`. See the
+[3.0 upgrade notes](https://github.com/unisdr/undrr-mangrove/blob/release/3.0/docs/RELEASE-3.0.md#sequential-chart-colours-run-light-to-dark).
+
 <Ramp
   label="Blue (DELTA cerulean) — 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-blue-${i}`)}

@@ -43,6 +43,10 @@ To contribute to the library:
 - [Agent prompts](AGENTS.md): specialist audit and review prompts
 - [DESIGN-SYSTEM-RESEARCH.md](DESIGN-SYSTEM-RESEARCH.md)
 
+## Upcoming release notes
+
+- [RELEASE-3.0.md](RELEASE-3.0.md): draft 3.0 upgrade notes, collected per breaking change
+
 ## Historical release notes
 
 - [RELEASE-2.0.md](RELEASE-2.0.md)

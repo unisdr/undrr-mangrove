@@ -95,6 +95,10 @@
  * relative luminance, which is what makes the ordering survive greyscale
  * printing and all three dichromacies.
  *
+ * BREAKING IN 3.0: the blue and magenta ramps were reversed. In 2.x, stop 1
+ * was the darkest; the colours are unchanged, so -1 and -5 swap, -2 and -4
+ * swap and -3 stays. See docs/RELEASE-3.0.md.
+ *
  * The two 5-stop ramps use the colours of DELTA's shipped chart schemes, in
  * reverse order: DELTA's application lists them darkest first. They are
  * FIVE stops. If a chart needs more classes, bin the data to five or use the
