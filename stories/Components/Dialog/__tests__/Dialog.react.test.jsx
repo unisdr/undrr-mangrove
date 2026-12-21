@@ -1,7 +1,10 @@
 import React, { StrictMode, useState } from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { axe } from 'jest-axe';
 import Dialog, { getDialogLabels } from '../Dialog';
+import { mgDialog } from '../../../assets/js/dialog';
 
 let showModal;
 let close;
@@ -369,6 +372,35 @@ describe('veto', () => {
     }
   });
 
+  test('a parent close is not reported back when the native close event is queued', async () => {
+    // Browsers queue the close event, so it arrives after the prop change.
+    HTMLDialogElement.prototype.close = function queuedClose() {
+      if (!this.open) return;
+      this.open = false;
+      setTimeout(() => this.dispatchEvent(new Event('close')));
+    };
+    const block = event => event.preventDefault();
+    document.addEventListener('mg-dialog:beforeclose', block);
+    try {
+      const onOpenChange = jest.fn();
+      const onClose = jest.fn();
+      const { container, getByRole } = render(
+        <Controlled initial onOpenChange={onOpenChange} onClose={onClose} />
+      );
+      act(() => {
+        fireEvent.click(
+          getByRole('button', { name: 'Parent close', hidden: true })
+        );
+      });
+      await act(() => new Promise(resolve => setTimeout(resolve, 5)));
+      expect(dialog(container).open).toBe(false);
+      expect(onClose).toHaveBeenCalledWith('native', expect.any(Event));
+      expect(onOpenChange).not.toHaveBeenCalled();
+    } finally {
+      document.removeEventListener('mg-dialog:beforeclose', block);
+    }
+  });
+
   test('Escape that a child widget handled leaves the dialog open', () => {
     const onBeforeClose = jest.fn();
     const { container } = render(
@@ -461,6 +493,95 @@ describe('lifecycle', () => {
     expect(locked()).toBe(true);
   });
 
+  test('an uncontrolled dialog opened by its trigger stays open after a mode change', () => {
+    const onOpenChange = jest.fn();
+    const onClose = jest.fn();
+    const props = {
+      title: 'Edit',
+      trigger: 'Open',
+      footer,
+      onOpenChange,
+      onClose,
+    };
+    const { container, rerender, getByRole } = render(<Dialog {...props} />);
+    fireEvent.click(getByRole('button', { name: 'Open' }));
+    expect(dialog(container).open).toBe(true);
+    rerender(<Dialog {...props} mode="transactional" />);
+    expect(dialog(container)).toHaveClass('mg-dialog--transactional');
+    expect(dialog(container).open).toBe(true);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    // Focus returns to the trigger of the new markup.
+    fireEvent.click(getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(getByRole('button', { name: 'Open' }));
+  });
+
+  test('a re-enhanced dialog still returns focus to the parent opener', () => {
+    function Parent() {
+      const [open, setOpen] = useState(false);
+      const [mode, setMode] = useState('reading');
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Opener
+          </button>
+          <button type="button" onClick={() => setMode('transactional')}>
+            Switch mode
+          </button>
+          <Dialog
+            title="Edit"
+            footer={footer}
+            mode={mode}
+            open={open}
+            onOpenChange={setOpen}
+          />
+        </>
+      );
+    }
+    const { container, getByRole } = render(<Parent />);
+    const opener = getByRole('button', { name: 'Opener' });
+    opener.focus();
+    fireEvent.click(opener);
+    act(() => {
+      getByRole('button', { name: 'Switch mode', hidden: true }).click();
+    });
+    expect(dialog(container)).toHaveClass('mg-dialog--transactional');
+    expect(dialog(container).contains(document.activeElement)).toBe(true);
+    fireEvent.click(getByRole('button', { name: 'Cancel' }));
+    expect(dialog(container).open).toBe(false);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  test('StrictMode keeps the focus return target of a dialog open at mount', () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const { container } = render(
+      <StrictMode>
+        <Dialog title="Read" footer={footer} defaultOpen />
+      </StrictMode>
+    );
+    expect(dialog(container).open).toBe(true);
+    fireEvent.click(container.querySelector('[data-mg-dialog-close]'));
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  test('warns when no close control lets the dialog enhance', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { container } = render(
+        <Dialog mode="transactional" title="Edit" closeButton={false} open />
+      );
+      expect(dialog(container)).toBeNull();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('data-mg-dialog-close')
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   test('content updates render inside the open dialog', () => {
     const { container, rerender } = render(
       <Dialog title="Edit" open>
@@ -475,6 +596,39 @@ describe('lifecycle', () => {
     expect(dialog(container)).toHaveAccessibleName('Edited');
     expect(dialog(container)).toHaveTextContent('Second');
     expect(dialog(container).open).toBe(true);
+  });
+});
+
+describe('server rendering', () => {
+  test('server markup hydrates even when the module scans the page first', async () => {
+    const element = (
+      <Dialog mode="transactional" title="Edit" footer={footer} />
+    );
+    const html = renderToString(element);
+    // The root is marked on the client, so the module's own document scan
+    // (it runs when the bundle is imported) cannot rewrite it before React
+    // hydrates. The content stays hidden without JavaScript.
+    expect(html).not.toContain('data-mg-dialog=');
+    expect(html).toContain('data-mg-dialog-content="" hidden=""');
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    document.body.append(host);
+    mgDialog();
+    const errors = [];
+    let root;
+    await act(async () => {
+      root = hydrateRoot(host, element, {
+        onRecoverableError: error => errors.push(error),
+      });
+    });
+    expect(errors).toEqual([]);
+    expect(host.querySelector('[data-mg-dialog]')).toHaveAttribute(
+      'data-mg-dialog',
+      'transactional'
+    );
+    expect(host.querySelectorAll('dialog')).toHaveLength(1);
+    act(() => root.unmount());
+    host.remove();
   });
 });
 

@@ -32,13 +32,21 @@ const HIDDEN_TRIGGER = { display: 'none' };
 const dialogOf = root =>
   root ? root.querySelector(':scope > dialog') : undefined;
 
+/** Whether this browser can show a native modal dialog at all. */
+const hasModal = root =>
+  typeof root.ownerDocument.createElement('dialog').showModal === 'function';
+
 /**
  * Remounted (through its key) when a prop changes the enhanced structure,
- * because the module reads the markup once, when it enhances it.
+ * because the module reads the markup once, when it enhances it. State that
+ * must survive that remount (the uncontrolled open state and where focus
+ * returns) lives in `Dialog`.
  */
 function DialogRoot({
-  open,
-  defaultOpen,
+  desired,
+  setUncontrolledOpen,
+  carry,
+  controlled,
   onOpenChange,
   onBeforeClose,
   onClose,
@@ -62,17 +70,24 @@ function DialogRoot({
   const titleId = `${useId()}title`;
   const descriptionId = `${titleId}-description`;
   const rootRef = useRef(null);
-  const controlled = open !== undefined;
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(
-    Boolean(defaultOpen)
-  );
-  const desired = controlled ? Boolean(open) : uncontrolledOpen;
+  const transactional = mode === 'transactional';
 
-  // Latest callbacks for the long-lived native listeners.
+  // Latest props for the long-lived native listeners. Updated in the first
+  // layout effect, so a render React discards never reaches them.
   const latest = useRef(null);
-  latest.current = { onOpenChange, onBeforeClose, onClose, controlled };
+  useLayoutEffect(() => {
+    latest.current = {
+      onOpenChange,
+      onBeforeClose,
+      onClose,
+      controlled,
+      desired,
+    };
+  });
   // Set while this wrapper closes the dialog for a prop change.
   const parentClosing = useRef(false);
+  // Where focus returns after a close; undefined means the trigger.
+  const opener = useRef(undefined);
 
   const report = next => {
     if (!latest.current.controlled) setUncontrolledOpen(next);
@@ -83,14 +98,24 @@ function DialogRoot({
   // effects run before paint and, on unmount, before React removes the root.
   useLayoutEffect(() => {
     const root = rootRef.current;
+    // Set here rather than rendered, so server-rendered markup is not
+    // enhanced by the module's own document scan before React hydrates it.
+    root.setAttribute('data-mg-dialog', transactional ? 'transactional' : '');
     mgDialog(root);
+    if (!dialogOf(root) && hasModal(root)) {
+      console.warn(
+        'Dialog: the dialog could not be enhanced and cannot open. Keep the header Close button or add a footer control marked data-mg-dialog-close.'
+      );
+    }
     const beforeClose = event => {
       // A close the parent asked for through `open` is authoritative.
       if (parentClosing.current) return;
       latest.current.onBeforeClose?.(event);
     };
     const closed = event => {
-      if (!parentClosing.current) report(false);
+      // A close the parent already asked for is not reported back, even when
+      // the native close event arrives after the prop change.
+      if (!parentClosing.current && latest.current.desired) report(false);
       latest.current.onClose?.(event.detail?.reason, event);
     };
     root.addEventListener('mg-dialog:beforeclose', beforeClose);
@@ -98,6 +123,11 @@ function DialogRoot({
     return () => {
       root.removeEventListener('mg-dialog:beforeclose', beforeClose);
       root.removeEventListener('mg-dialog:close', closed);
+      // A structural change (or StrictMode) mounts again: reopen it there,
+      // returning focus to the same element.
+      carry.current = dialogOf(root)?.open
+        ? { returnFocus: opener.current }
+        : undefined;
       // Teardown is silent: no beforeclose, no close event, no onClose.
       mgDialogDestroy(root);
     };
@@ -108,10 +138,24 @@ function DialogRoot({
   useLayoutEffect(() => {
     const root = rootRef.current;
     const dialog = dialogOf(root);
+    const carried = carry.current;
+    carry.current = undefined;
     if (!dialog) return;
     if (desired && !dialog.open) {
-      // Focus returns to the element focused now, usually the parent's button.
-      mgDialogOpen(root);
+      // Focus returns to the element focused now, usually the parent's
+      // button, or across a remount to the element recorded before it.
+      const doc = root.ownerDocument;
+      const candidate = carried ? carried.returnFocus : doc.activeElement;
+      opener.current =
+        candidate?.isConnected &&
+        candidate !== doc.body &&
+        !root.contains(candidate)
+          ? candidate
+          : undefined;
+      mgDialogOpen(root, {
+        returnFocus:
+          opener.current || root.querySelector('[data-mg-dialog-trigger]'),
+      });
     } else if (!desired && dialog.open) {
       parentClosing.current = true;
       let closed;
@@ -127,10 +171,11 @@ function DialogRoot({
 
   // The built-in trigger opened the dialog: report it.
   const triggerClick = () => {
-    if (dialogOf(rootRef.current)?.open) report(true);
+    if (!dialogOf(rootRef.current)?.open) return;
+    opener.current = undefined;
+    report(true);
   };
 
-  const transactional = mode === 'transactional';
   const header = (
     <header className="mg-dialog__header">
       <h2
@@ -189,7 +234,6 @@ function DialogRoot({
       ref={rootRef}
       id={id}
       className={className}
-      data-mg-dialog={transactional ? 'transactional' : ''}
       data-mg-dialog-destructive={transactional && destructive ? '' : undefined}
       {...getLanguageProps(lang, dir)}
     >
@@ -282,14 +326,22 @@ export function Dialog({
     Boolean(footer),
     Boolean(formProps),
   ].join();
+  const controlled = open !== undefined;
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(
+    Boolean(defaultOpen)
+  );
+  // Handed from an enhancement being torn down to the next one.
+  const carry = useRef(undefined);
   return (
     <DialogRoot
       key={structure}
       {...{
+        desired: controlled ? Boolean(open) : uncontrolledOpen,
+        setUncontrolledOpen,
+        carry,
+        controlled,
         title,
         children,
-        open,
-        defaultOpen,
         onOpenChange,
         onBeforeClose,
         onClose,
