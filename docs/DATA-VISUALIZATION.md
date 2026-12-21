@@ -59,6 +59,15 @@ Choose the palette to match the structure of the data, never for visual decorati
 
 All `--mg-dataviz-*` colour tokens are bare space-separated sRGB channel triplets (`0 79 145`) and **must** be wrapped in `rgb(var(--mg-dataviz-...))` (or `rgb(var(--mg-dataviz-...) / 0.2)` for alpha); bare `var(--mg-dataviz-...)` fails silently in CSS. Use `--mg-dataviz-on-categorical-1` to `-7` and `--mg-sendai-on-target-a` to `-g` for text drawn over fills (for example, Slot 2 / Target C requires dark text).
 
+### Shared chart roles for multi-theme applications
+
+If the same chart code runs under more than one theme, use the shared roles instead of palette slots. Every theme defines them:
+
+- `--mg-semantic-chart-category-1` to `-3`: the first three series, in a fixed order.
+- `--mg-semantic-chart-magnitude-1` to `-5`: ordered values, lightest to darkest.
+
+These hold complete colours, so write `var(--mg-semantic-chart-magnitude-1)` without `rgb()`. In Mangrove's themes they point at `--mg-dataviz-categorical-1` to `-3` and `--mg-dataviz-sequential-blue-1` to `-5`. Delta 2027 sets its own colours. They are CSS-only: Mangrove's exported DTCG token files do not include them. When a chart needs more than three series, use the categorical palette directly and follow the rules above.
+
 See [Data visualisation colours](https://mangrove.undrr.org/?path=/docs/design-decisions-data-visualisation-colours--docs) for token values, CVD distances and WCAG contrast ratios, and [Legend](https://mangrove.undrr.org/?path=/docs/components-dataviz-legend--docs) for rendering continuous, stepped and categorical keys.
 
 ### Contrast, colour-vision deficiency and forced colours
