@@ -1,6 +1,12 @@
 import React from 'react';
 import { render, fireEvent, cleanup } from '@testing-library/react';
-import meta, { ExpandedCloseLabel, LongTitle } from '../Dialog.stories';
+import meta, {
+  DestructiveConfirmation,
+  EditForm,
+  ExpandedCloseLabel,
+  LongTitle,
+  UnsavedChanges,
+} from '../Dialog.stories';
 import { renderStoryToHtml } from '../../../../.storybook/docsSourceRender';
 import { LANGUAGE_CODES } from '../../../../.storybook/language';
 
@@ -134,4 +140,80 @@ test('HTML source mode emits reusable authored fallback markup and stable IDs fo
     'Fermer la fenêtre de dialogue'
   );
   expect(source.querySelector('dialog')).toBeNull();
+});
+
+const story = (exported, locale = 'english') =>
+  exported.render({}, { globals: { locale } });
+
+test('the unsaved-changes example holds Cancel and Escape behind an inline discard bar', () => {
+  const { container, getByRole } = render(story(UnsavedChanges));
+  const root = container.querySelector('[data-mg-dialog]');
+  fireEvent.click(container.querySelector('[data-mg-dialog-trigger]'));
+  const dialog = container.querySelector('dialog');
+  const name = getByRole('textbox', { name: 'Full name' });
+  expect(document.activeElement).toBe(name);
+  // A clean form closes straight away.
+  fireEvent.click(getByRole('button', { name: 'Cancel' }));
+  expect(dialog.open).toBe(false);
+  fireEvent.click(container.querySelector('[data-mg-dialog-trigger]'));
+  fireEvent.input(name, { target: { value: 'Amina D.' } });
+  fireEvent.click(getByRole('button', { name: 'Cancel' }));
+  expect(dialog.open).toBe(true);
+  const keep = getByRole('button', { name: 'Keep editing' });
+  expect(getByRole('group', { name: 'Discard your unsaved changes?' })).toBe(
+    keep.parentElement
+  );
+  expect(document.activeElement).toBe(keep);
+  fireEvent.keyDown(keep, { key: 'Escape' });
+  expect(dialog.open).toBe(true);
+  fireEvent.click(keep);
+  expect(document.activeElement).toBe(name);
+  fireEvent.click(getByRole('button', { name: 'Close' }));
+  fireEvent.click(getByRole('button', { name: 'Discard changes' }));
+  expect(dialog.open).toBe(false);
+  expect(name.value).toBe('Amina Diallo');
+  expect(root.querySelector('[role="group"]')).toHaveAttribute('hidden');
+});
+
+test('the destructive example is an alertdialog that starts on Cancel', () => {
+  const { container, getByRole } = render(story(DestructiveConfirmation));
+  fireEvent.click(container.querySelector('[data-mg-dialog-trigger]'));
+  const dialog = container.querySelector('dialog');
+  expect(dialog).toHaveAttribute('role', 'alertdialog');
+  expect(dialog).toHaveAccessibleName('Delete “Flood risk workshop”?');
+  expect(dialog).toHaveAccessibleDescription(
+    'This permanently deletes the event and its 3 registrations. You cannot undo this.'
+  );
+  expect(document.activeElement).toBe(getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(getByRole('button', { name: 'Delete event' }));
+  expect(dialog.open).toBe(false);
+  expect(getByRole('status')).toHaveTextContent('Event deleted.');
+});
+
+test('HTML source mode emits no-JS-safe transactional markup with a fallback link', async () => {
+  const html = await renderStoryToHtml({
+    originalStoryFn: EditForm.render,
+    args: {},
+    globals: { locale: 'english' },
+    title: 'Components/Dialog',
+  });
+  const source = document.createElement('div');
+  source.innerHTML = html;
+  expect(source.querySelector('[data-mg-dialog]')).toHaveAttribute(
+    'data-mg-dialog',
+    'transactional'
+  );
+  expect(source.querySelector('[data-mg-dialog-trigger]')).toHaveAttribute(
+    'href',
+    '/settings/instance/edit'
+  );
+  expect(source.querySelector('[data-mg-dialog-content]')).toHaveAttribute(
+    'hidden'
+  );
+  expect(source.querySelector('details')).toBeNull();
+  expect(source.querySelector('dialog')).toBeNull();
+  expect(source.querySelector('form')).toHaveAttribute(
+    'action',
+    '/settings/instance/edit'
+  );
 });

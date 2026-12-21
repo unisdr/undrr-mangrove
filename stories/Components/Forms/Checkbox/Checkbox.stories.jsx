@@ -8,6 +8,7 @@ import {
   PendingSwitchRow,
   simulateSave,
 } from './_switchPending';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 const getCaptionForLocale = locale => {
   switch (locale) {
@@ -167,6 +168,38 @@ export const Default = {
   render: (args, { globals: { locale } }) => {
     const caption = getCaptionForLocale(locale);
     return <Checkbox label={caption.label} value={caption.value} {...args} />;
+  },
+};
+
+// A single checkbox that must be checked, such as agreeing to terms. The
+// marker follows the locale toolbar through `uiLang`.
+export const Required = {
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
+    return (
+      <Checkbox
+        label={caption.label}
+        value={caption.value}
+        required
+        uiLang={resolveLanguage(globals).lang}
+        {...args}
+      />
+    );
+  },
+};
+
+export const Optional = {
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
+    return (
+      <Checkbox
+        label={caption.label}
+        value={caption.value}
+        optional
+        uiLang={resolveLanguage(globals).lang}
+        {...args}
+      />
+    );
   },
 };
 

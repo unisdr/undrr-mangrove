@@ -15,7 +15,9 @@ const copy = {
     subscribe: 'Subscribe',
     explore: 'Explore our newsletters',
     help: 'Weekly updates. Unsubscribe at any time.',
-    topics: 'Your interests (optional)',
+    // Unmarked: the form marks its one required field, and never mixes
+    // (required) and (optional).
+    topics: 'Your interests',
     options: [
       'Early warning',
       'Climate resilience',
@@ -45,7 +47,7 @@ const copy = {
     subscribe: 'اشترك',
     explore: 'استكشف نشراتنا الإخبارية',
     help: 'تحديثات أسبوعية. يمكنك إلغاء الاشتراك في أي وقت.',
-    topics: 'اهتماماتك (اختياري)',
+    topics: 'اهتماماتك',
     options: [
       'الإنذار المبكر',
       'القدرة على الصمود أمام تغير المناخ',
@@ -177,6 +179,7 @@ function Promotion({
             {layout === 'compact' ? (
               <FormAction
                 label={text.email}
+                uiLang={locale === 'arabic' ? 'ar' : 'en'}
                 helpText={text.help}
                 errorText={invalid ? text.invalid : undefined}
                 control={control}
@@ -191,6 +194,7 @@ function Promotion({
                   label={text.email}
                   autoComplete="email"
                   required
+                  uiLang={locale === 'arabic' ? 'ar' : 'en'}
                   value={email}
                   onChange={event => setEmail(event.target.value)}
                   error={invalid}
@@ -280,7 +284,9 @@ export const CompactSignup = {
     await userEvent.click(canvas.getByRole('button', { name: text.subscribe }));
     await expect(canvas.getByText(text.invalid)).toBeVisible();
     await userEvent.type(
-      canvas.getByLabelText(text.email),
+      // The label also holds the hidden "(required)" marker, so find the
+      // field by its accessible name.
+      canvas.getByRole('textbox', { name: text.email }),
       'reader@example.org'
     );
     await userEvent.click(canvas.getByRole('button', { name: text.subscribe }));

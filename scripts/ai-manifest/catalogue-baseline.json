@@ -270,7 +270,10 @@
       "Short message",
       "Long reading",
       "Long title",
-      "Expanded Close label"
+      "Expanded Close label",
+      "Transactional: edit form",
+      "Transactional: destructive confirmation",
+      "Transactional: unsaved changes"
     ]
   },
   "components-embedcontainer": {
@@ -370,13 +373,19 @@
       "id": "string | optional | no default | described",
       "label": "string | optional | no default | described",
       "labelPosition": "'before' | 'after' | optional | default='after' | described",
+      "labels": "{ required: string, optional: string } | optional | no default | described",
       "name": "string | optional | no default | described",
       "onChange": "func | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
+      "required": "bool | optional | default=false | described",
       "row": "bool | optional | default=false | described",
+      "uiLang": "string | optional | no default | described",
       "value": "string | optional | no default | described"
     },
     "examples": [
       "Default",
+      "Required",
+      "Optional",
       "Checked",
       "Disabled",
       "Label Before",
@@ -407,20 +416,25 @@
       "inputValue": "string | optional | no default | described",
       "items": "{ id: string | number, label: string }[] | optional | default=[] | described",
       "label": "string | required | no default | described",
+      "labels": "{ required: string, optional: string } | optional | no default | described",
       "name": "string | optional | no default | described",
       "onInputChange": "func | optional | no default | described",
       "onSelectionChange": "func | optional | no default | described",
       "openButtonLabel": "string | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
       "placeholder": "string | optional | no default | described",
       "popoverContainer": "object | optional | no default | described",
       "required": "bool | optional | default=false | described",
-      "selectedKey": "string | number | optional | no default | described"
+      "selectedKey": "string | number | optional | no default | described",
+      "uiLang": "string | optional | no default | described"
     },
     "examples": [
       "Default",
       "Custom Value",
       "Invalid",
       "Disabled",
+      "Required",
+      "Optional",
       "In Drawer",
       "Controlled"
     ]
@@ -435,11 +449,15 @@
       "helpText": "string | optional | no default | described",
       "hideLabel": "bool | optional | default=false | described",
       "label": "string | optional | no default | described",
-      "stackOnMobile": "bool | optional | default=false | described"
+      "labels": "{ required: string, optional: string } | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
+      "stackOnMobile": "bool | optional | default=false | described",
+      "uiLang": "string | optional | no default | described"
     },
     "examples": [
       "Search",
       "Subscribe",
+      "Required",
       "Select and continue",
       "Stacked on mobile",
       "RTL"
@@ -464,11 +482,16 @@
       "error": "bool | optional | default=false | described",
       "errorText": "string | optional | no default | described",
       "hideLegend": "bool | optional | default=false | described",
-      "legend": "string | required | no default | described"
+      "labels": "{ required: string, optional: string } | optional | no default | described",
+      "legend": "string | required | no default | described",
+      "optional": "bool | optional | default=false | described",
+      "required": "bool | optional | default=false | described",
+      "uiLang": "string | optional | no default | described"
     },
     "examples": [
       "Checkbox group",
       "Radio group",
+      "Required",
       "Disabled",
       "Error State",
       "Hidden Legend"
@@ -488,6 +511,7 @@
       "labelPosition": "'before' | 'after' | optional | default='after' | described",
       "name": "string | optional | no default | described",
       "onChange": "func | optional | no default | described",
+      "required": "bool | optional | default=false | described",
       "row": "bool | optional | default=false | described",
       "value": "string | optional | no default | described"
     },
@@ -559,11 +583,14 @@
       "hideLabel": "bool | optional | default=false | described",
       "id": "string | optional | no default | described",
       "label": "string | optional | no default | described",
+      "labels": "{ required: string, optional: string } | optional | no default | described",
       "name": "string | optional | no default | described",
       "onChange": "func | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
       "options": "{ value: string, label: string, disabled: bool }[] | optional | default=[] | undescribed",
       "placeholder": "string | optional | no default | described",
       "required": "bool | optional | default=false | described",
+      "uiLang": "string | optional | no default | described",
       "value": "string | optional | no default | described"
     },
     "examples": [
@@ -572,6 +599,7 @@
       "Error State",
       "Disabled",
       "Required",
+      "Optional",
       "With Disabled Option"
     ]
   },
@@ -587,11 +615,14 @@
       "hideLabel": "bool | optional | default=false | described",
       "id": "string | optional | no default | described",
       "label": "string | optional | no default | described",
+      "labels": "{ required: string, optional: string } | optional | no default | described",
       "name": "string | optional | no default | described",
       "onChange": "func | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
       "placeholder": "string | optional | no default | described",
       "required": "bool | optional | default=false | described",
       "type": "'text' | 'email' | 'password' | 'number' | 'tel' | 'search' | 'date' | 'url' | optional | default='text' | described",
+      "uiLang": "string | optional | no default | described",
       "value": "string | optional | no default | described"
     },
     "examples": [
@@ -600,6 +631,7 @@
       "Error State",
       "Disabled",
       "Required",
+      "Optional",
       "Date",
       "Number",
       "Telephone",
@@ -619,11 +651,14 @@
       "hideLabel": "bool | optional | default=false | described",
       "id": "string | optional | no default | described",
       "label": "string | optional | no default | described",
+      "labels": "{ required: string, optional: string } | optional | no default | described",
       "name": "string | optional | no default | described",
       "onChange": "func | optional | no default | described",
+      "optional": "bool | optional | default=false | described",
       "placeholder": "string | optional | no default | described",
       "required": "bool | optional | default=false | described",
       "rows": "number | optional | default=4 | described",
+      "uiLang": "string | optional | no default | described",
       "value": "string | optional | no default | described"
     },
     "examples": [
@@ -631,7 +666,8 @@
       "With Help Text",
       "Error State",
       "Disabled",
-      "Required"
+      "Required",
+      "Optional"
     ]
   },
   "components-fullwidth": {

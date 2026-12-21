@@ -11,6 +11,14 @@ The runtime catalogue contract covers CopyButton, ShareButtons, ServiceNotice,
 Snackbar, Drawer, Gallery, ScrollContainer, Tab, MegaMenu, OnThisPageNav and
 SyndicationSearchWidget, together with UserFeedback, QuizQuestion and QuizScore.
 
+The form fields (TextInput, Textarea, Select, ComboBox, Checkbox, FormGroup and
+FormAction) share one catalogue for their "(required)" and "(optional)"
+markers and the "All fields are required." note in
+`stories/Components/Forms/_labels.js`. They select it with `uiLang` rather
+than `lang`, because a field's `lang` describes the language of its content.
+ComboBox defaults to its React Aria locale. Drupal templates translate the same
+English strings with `t()`; see [Required and optional fields](FORM-REQUIRED-FIELDS.md).
+
 Publication remains component-specific. Snackbar has no standalone published
 webpack bundle, and OnThisPageNav's React wrapper is used by Storybook; its
 production integration is the vanilla module. Their source components use the

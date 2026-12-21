@@ -29,7 +29,7 @@ test('validates email, simulates confirmation, and restores focus for another ad
   render(CompactSignup.render({ response: 'success' }, context));
   fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
   expect(screen.getByText('Enter a valid email address.')).toBeVisible();
-  const email = screen.getByLabelText('Email address');
+  const email = screen.getByRole('textbox', { name: 'Email address' });
   expect(email).toHaveFocus();
   fireEvent.change(email, { target: { value: 'reader@example.org' } });
   fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
@@ -45,19 +45,21 @@ test('validates email, simulates confirmation, and restores focus for another ad
   fireEvent.click(
     screen.getByRole('button', { name: 'Use another email address' })
   );
-  expect(screen.getByLabelText('Email address')).toHaveValue('');
-  expect(screen.getByLabelText('Email address')).toHaveFocus();
+  expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveValue(
+    ''
+  );
+  expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveFocus();
 });
 
 test('preserves address and preferences after a simulated service error', async () => {
   render(ServiceError.render({ response: 'error' }, context));
-  fireEvent.change(screen.getByLabelText('Email address'), {
+  fireEvent.change(screen.getByRole('textbox', { name: 'Email address' }), {
     target: { value: 'reader@example.org' },
   });
   fireEvent.click(screen.getByLabelText('Early warning'));
   fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
   await screen.findByRole('alert');
-  expect(screen.getByLabelText('Email address')).toHaveValue(
+  expect(screen.getByRole('textbox', { name: 'Email address' })).toHaveValue(
     'reader@example.org'
   );
   expect(screen.getByLabelText('Early warning')).toBeChecked();

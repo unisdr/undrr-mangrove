@@ -230,24 +230,11 @@
         }
       }
     },
-    "hero-title": {
-      "$type": "color",
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.685, 0.169, 237.323]
-      },
-      "$extensions": {
-        "org.undrr.mangrove": {
-          "format": "literal"
-        }
-      }
-    },
     "hero--tertiary": {
       "$type": "color",
       "$value": "{brand.ink}",
       "$extensions": {
         "org.undrr.mangrove": {
-          "format": "srgb-rgb-function",
           "resolve": "literal"
         }
       }

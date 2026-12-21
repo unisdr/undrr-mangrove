@@ -203,16 +203,19 @@ describe('ComboBox', () => {
       />
     );
     const input = screen.getByRole('combobox', { name: 'Hazard type' });
+    const label = document.querySelector('.mg-combobox__label');
     expect(input).toHaveAttribute('id', 'hazard-type');
-    expect(screen.getByText('Hazard type')).toHaveAttribute('for', input.id);
+    expect(label).toHaveAttribute('for', input.id);
     expect(input).toHaveValue('Flood');
     expect(input).toBeRequired();
-    expect(screen.getByText('Hazard type')).toHaveClass(
-      'mg-combobox__label--required'
+    expect(label).not.toHaveClass('mg-combobox__label--required');
+    expect(label.querySelector('.mg-form-label__required')).toHaveAttribute(
+      'aria-hidden',
+      'true'
     );
     expect(input).toHaveAttribute('aria-describedby');
     expect(screen.getByText('Choose one hazard')).toBeVisible();
-    expect(screen.getByText('Hazard type')).toHaveClass('mg-u-sr-only');
+    expect(label).toHaveClass('mg-u-sr-only');
   });
 
   test('Escape closes suggestions before their containing Drawer', async () => {

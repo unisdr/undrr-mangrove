@@ -31,11 +31,76 @@
     color: rgb(var(--mg-color-neutral-400));
   }
 
+  // Visible required and optional markers: real, localised text rendered
+  // inside the label or legend. Hide `(required)` with aria-hidden="true"
+  // only when the control carries native `required` or aria-required="true".
+  // The marker classes also work inside a legend or the ComboBox label.
+  // neutral-600, like .mg-form-help: neutral-500 passes WCAG 2 but is under
+  // the perceptual body-text floor on the tinted surfaces forms sit on.
+  &__required,
+  &__optional {
+    color: rgb(var(--mg-color-neutral-600));
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  // Deprecated through 3.x: the class-only asterisk, kept so server-rendered
+  // labels that have not adopted the text marker still show a cue. Remove the
+  // class when you add .mg-form-label__required.
   &--required::after {
     color: rgb(var(--mg-color-red-900));
     content: " *";
     content: " *" / "";
   }
+}
+
+// A label that carries the text marker shows only the text marker. In a
+// browser without :has() this rule is dropped and both cues show, so new
+// markup should not keep the deprecated class.
+.mg-form-label--required:has(
+    .mg-form-label__required,
+    .mg-form-label__optional
+  )::after {
+  content: none;
+}
+
+// A disabled label or legend is greyed out, and so is its marker.
+.mg-form-label--disabled,
+.mg-form-group--disabled .mg-form-group__legend {
+  .mg-form-label__required,
+  .mg-form-label__optional {
+    color: inherit;
+  }
+}
+
+// A form where every field is required: one visible note at the top
+// (.mg-form__note) replaces the per-field markers. Every control keeps native
+// `required`, so screen readers still announce it on each field. The class
+// goes on the <form> or any wrapper, and also hides the deprecated asterisk.
+// A marker that is not aria-hidden (a legend, or a control validated without
+// `required`) is the only programmatic cue, so it is hidden visually only.
+.mg-form--all-required {
+  .mg-form-label__required[aria-hidden="true"] {
+    display: none;
+  }
+
+  .mg-form-label__required:not([aria-hidden="true"]) {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .mg-form-label--required::after {
+    content: none;
+  }
+}
+
+.mg-form__note {
+  font-size: var(--mg-font-size-300);
+  margin: 0 0 var(--mg-spacing-100);
 }
 
 // -----------------------------------------------------------------------------
@@ -894,8 +959,10 @@ $mg-switch-travel: "#{$mg-switch-track-inline} - #{$mg-switch-thumb-size} - 2 * 
 // -----------------------------------------------------------------------------
 // Help text
 // -----------------------------------------------------------------------------
+// neutral-600 clears both contrast measures on the page, the FormGroup tint,
+// a blue-50 section and the soft CTA washes (tokens-contract.test.js).
 .mg-form-help {
-  color: rgb(var(--mg-color-neutral-500));
+  color: rgb(var(--mg-color-neutral-600));
   font-size: var(--mg-font-size-200);
   margin-bottom: 0;
   margin-top: var(--mg-spacing-25);
