@@ -140,29 +140,78 @@ describe('design-token generator', () => {
     expect(delta).toContain('#006968 is 6.52:1');
   });
 
-  test('hero surface colours are channel triplets in every brand', () => {
-    // Components paint these with rgb(var(--mg-color-hero--tertiary)), so a
-    // brand that emits a complete colour makes rgb(rgb(...)), which the
-    // browser drops. DELTA did exactly this: .mg-cta--tertiary and the
-    // tertiary HubHeader lost their dark surface and kept their white text.
-    const surfaces = [
-      'hero',
-      'hero--secondary',
-      'hero--tertiary',
-      'hero--quaternary',
-    ];
-    const wrong = [];
-    for (const [file, contents] of build()) {
-      for (const name of surfaces) {
-        const match = contents.match(
-          new RegExp(`^\\s+--mg-color-${name}: (.+);$`, 'm')
-        );
-        if (match && !/^\d+ \d+ \d+$|^var\(--mg-[a-z0-9-]+\)$/.test(match[1])) {
-          wrong.push(`${path.basename(file)}: --mg-color-${name}: ${match[1]}`);
-        }
+  test('every brand emits each token in the same shape as the base', () => {
+    // One stylesheet serves every brand, so a component paints a token the
+    // same way whichever theme is active. If the base emits channels and a
+    // brand emits a complete colour, rgb(var(--x)) becomes rgb(rgb(...)) and
+    // the browser drops the declaration; the reverse drops var(--x) used as a
+    // colour. DELTA did the first with --mg-color-hero--tertiary, so
+    // .mg-cta--tertiary and the tertiary HubHeader lost their dark surface and
+    // kept their white text (#1606). Aliases are followed through the brand's
+    // own overrides, because a var() is only as good as what it points at.
+    const declarations = contents => {
+      const out = {};
+      const code = contents.replace(/\/\/[^\n]*/g, '');
+      for (const m of code.matchAll(/^\s+(--mg-[a-z0-9-]+): (.+);$/gm))
+        out[m[1]] = m[2];
+      return out;
+    };
+    const shape = (value, tokens, seen = new Set()) => {
+      const alias = value.match(/^var\((--mg-[a-z0-9-]+)\)$/);
+      if (alias) {
+        if (seen.has(alias[1]) || !(alias[1] in tokens)) return 'unresolved';
+        seen.add(alias[1]);
+        return shape(tokens[alias[1]], tokens, seen);
+      }
+      if (/^\d+ \d+ \d+$/.test(value)) return 'channels';
+      // `none` and `transparent` are complete values too: tab.scss paints
+      // var(--mg-color-tabbar-background) through the `background` shorthand.
+      if (
+        /^(?:rgb|rgba|hsl|oklch|oklab|lab|lch|color-mix|color)\(|^#|^(?:none|transparent|currentcolor)$/i.test(
+          value
+        )
+      )
+        return 'colour';
+      return 'other';
+    };
+
+    // Known mismatches, each a live bug waiting on a decision. An entry here
+    // must still mismatch, so fixing one fails this test until it is removed.
+    //
+    // DELTA's hero title is an oklch() sky blue, but hero.scss paints it with
+    // rgb(var(--mg-color-hero-title)). The browser drops that, so the title
+    // has rendered in the hero's inherited white since 2.0. Emitting channels
+    // would turn it sky blue at 3.07:1 (recorded as a perceptual exception in
+    // tokens-contract.test.js); dropping the override keeps today's white.
+    // Either is a visible design decision, so it is not made here.
+    const KNOWN = new Set(['delta --mg-color-hero-title']);
+
+    const partials = build();
+    const base = declarations(
+      partials.get('stories/assets/scss/generated/_tokens-mangrove.scss')
+    );
+    const mismatches = [];
+    for (const [file, contents] of partials) {
+      const brand = path.basename(file).match(/^_tokens-(.+)\.scss$/)[1];
+      if (brand === 'mangrove') continue;
+      const own = declarations(contents);
+      const merged = { ...base, ...own };
+      for (const name of Object.keys(own)) {
+        if (!(name in base)) continue;
+        const expected = shape(base[name], base);
+        const actual = shape(own[name], merged);
+        if (expected !== actual)
+          mismatches.push(
+            `${brand} ${name}: ${own[name]} is ${actual}, base is ${expected}`
+          );
       }
     }
-    expect(wrong).toEqual([]);
+
+    const key = line => line.slice(0, line.indexOf(':'));
+    expect(mismatches.filter(line => !KNOWN.has(key(line)))).toEqual([]);
+    expect([...KNOWN].filter(k => !mismatches.some(l => key(l) === k))).toEqual(
+      []
+    );
   });
 
   test('no hand-written Sass re-hardcodes a generated brand value', () => {
