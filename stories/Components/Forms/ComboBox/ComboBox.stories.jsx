@@ -181,6 +181,110 @@ export const InShortDialogRightToLeft = {
   },
 };
 
+// Waits for the browser to run its scroll steps, which is when React Aria
+// closes a list whose field scrolled.
+const nextFrames = (view, count = 3) =>
+  new Promise(resolve => {
+    const step = left =>
+      left ? view.requestAnimationFrame(() => step(left - 1)) : resolve();
+    step(count);
+  });
+
+// True when the middle of an option is inside the list and the dialog, so
+// it is on screen and not clipped by either.
+const isOptionVisible = (option, dialog) => {
+  const box = option.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const hit = option.ownerDocument.elementFromPoint(x, y);
+  const outer = dialog.getBoundingClientRect();
+  return (
+    option.contains(hit) &&
+    y >= outer.top + dialog.clientTop &&
+    y <= outer.top + dialog.clientTop + dialog.clientHeight
+  );
+};
+
+// 320 by 180 CSS pixels is a 1280 by 720 window at 400% zoom (WCAG 1.4.10).
+const ZOOM_400 = {
+  zoom400: {
+    name: '400% zoom (320 × 180)',
+    styles: { width: '320px', height: '180px' },
+    type: 'mobile',
+  },
+};
+
+// At 400% zoom the dialog is too short for the field and two options. The
+// list extends the dialog's scroll area, and the dialog scrolls when the
+// field takes focus or an option is scrolled into view. The list stays open.
+export const InShortDialogAtHighZoom = {
+  name: 'In short dialog at 400% zoom',
+  args: { items: moreHazards },
+  render: args => InShortDialog.render(args),
+  parameters: { viewport: { options: ZOOM_400 } },
+  globals: { viewport: { value: 'zoom400', isRotated: false } },
+  play: async ({ canvasElement, args }) => {
+    const view = canvasElement.ownerDocument.defaultView;
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
+    const dialog = canvasElement.querySelector('dialog');
+    const input = within(dialog).getByRole('combobox');
+
+    // Keyboard: focus the field, open the list, and reach every option in
+    // turn. Each step waits for the previous one, so the loop awaits.
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    /* eslint-disable no-await-in-loop */
+    for (const item of args.items) {
+      await waitFor(() => {
+        const id = input.getAttribute('aria-activedescendant');
+        const option = id && canvasElement.ownerDocument.getElementById(id);
+        expect(option).toHaveTextContent(item.label);
+        expect(isOptionVisible(option, dialog)).toBe(true);
+      });
+      await nextFrames(view);
+      expect(input).toHaveAttribute('aria-expanded', 'true');
+      if (item !== args.items.at(-1)) await userEvent.keyboard('{ArrowDown}');
+    }
+    /* eslint-enable no-await-in-loop */
+    await userEvent.keyboard('{Enter}');
+    expect(input).toHaveValue(args.items.at(-1).label);
+
+    // Pointer: open the list, then scroll the dialog, as someone does to see
+    // the rest of the list. The list moves with the field and stays open.
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: /Show suggested hazards/ })
+    );
+    const listbox = await within(dialog).findByRole('listbox');
+    const popover = listbox.closest('.mg-combobox__popover');
+    const field = dialog.querySelector('.mg-combobox__control');
+    const gap = () =>
+      popover.getBoundingClientRect().top - field.getBoundingClientRect().top;
+    // React Aria and the fit can move the list for a few frames after it
+    // opens. Measure once it holds still.
+    let last;
+    await waitFor(async () => {
+      await nextFrames(view, 1);
+      const current = gap();
+      const settled = current === last;
+      last = current;
+      expect(settled).toBe(true);
+    });
+    const before = { gap: last, scrollTop: dialog.scrollTop };
+    dialog.scrollTop = before.scrollTop > 0 ? 0 : dialog.scrollHeight;
+    expect(dialog.scrollTop).not.toBe(before.scrollTop);
+    await nextFrames(view);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(Math.abs(gap() - before.gap)).toBeLessThanOrEqual(1);
+    const lastOption = within(listbox).getAllByRole('option').at(-1);
+    lastOption.scrollIntoView({ block: 'nearest' });
+    await nextFrames(view);
+    expect(isOptionVisible(lastOption, dialog)).toBe(true);
+    await userEvent.click(lastOption);
+    expect(input).toHaveValue(args.items.at(-1).label);
+  },
+};
+
 export const Controlled = {
   render: args => {
     const [inputValue, setInputValue] = useState('');

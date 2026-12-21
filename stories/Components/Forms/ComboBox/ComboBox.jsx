@@ -1,5 +1,11 @@
 /** A React-only Combobox using Mangrove's control roles and React Aria behaviour. */
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import PropTypes from 'prop-types';
 import {
   Button,
@@ -17,7 +23,9 @@ import { createLabelResolver } from '../../../../src/i18n';
 import {
   getPhysicalPlacement,
   getPopoverFit,
+  keepFocusedOptionInView,
   POPOVER_OFFSET,
+  scrollCarriesPopover,
 } from './popoverFit';
 
 const EMPTY_ITEMS = [];
@@ -94,13 +102,42 @@ export function ComboBox({
   const { locale } = useLocale();
   const labels = resolveLabels(locale);
   const fieldRef = useRef(null);
+  const popoverRef = useRef(null);
   const [popover, setPopover] = useState(null);
   const [isOpen, setOpen] = useState(false);
   const [fit, setFit] = useState(null);
   const [direction, setDirection] = useState(null);
+  const popoverNode = useCallback(node => {
+    popoverRef.current = node;
+    setPopover(node);
+  }, []);
+  // React Aria closes the list when an ancestor of the field scrolls, because
+  // a list portalled to the body would be left behind. A list hosted inside
+  // that ancestor, such as a modal <dialog>, moves with the field instead. In
+  // a short dialog, for example at 400% zoom, that ancestor scrolls as soon as
+  // the field takes focus or the first option is scrolled into view, so the
+  // list closed before anyone could use it.
+  //
+  // This listener is added on mount, before React Aria adds its own when the
+  // list opens, so it runs first and can keep the list open. It only stops
+  // scroll events, while the list is open, from a box that holds the list's
+  // containing block, which in turn holds the field. Stopping them also hides
+  // them from every other scroll listener; see the docs page.
+  useEffect(() => {
+    const view = fieldRef.current?.ownerDocument.defaultView;
+    if (!view) return undefined;
+    const onScroll = event => {
+      if (
+        scrollCarriesPopover(event.target, fieldRef.current, popoverRef.current)
+      ) {
+        event.stopImmediatePropagation();
+      }
+    };
+    view.addEventListener('scroll', onScroll, true);
+    return () => view.removeEventListener('scroll', onScroll, true);
+  }, []);
   // Fit the list to a clipping ancestor, such as a modal <dialog>, once it
-  // has rendered, and again when it or the window resizes. Scrolling that
-  // ancestor closes the list, so scroll needs no handler.
+  // has rendered, and again when it or the window resizes.
   useLayoutEffect(() => {
     if (!isOpen || !popover) {
       setFit(null);
@@ -119,6 +156,9 @@ export function ComboBox({
           ? current
           : next
       );
+      // React Aria scrolls the focused option into view a frame after the
+      // list opens. Resizing or moving the list later can hide it again.
+      keepFocusedOptionInView(popover);
     };
     update();
     const view = popover.ownerDocument.defaultView;
@@ -187,7 +227,7 @@ export function ComboBox({
       </div>
       <Popover
         className="mg-combobox__popover"
-        ref={setPopover}
+        ref={popoverNode}
         offset={POPOVER_OFFSET}
         UNSTABLE_portalContainer={popoverContainer}
         // Anchor the list to the whole field, input and button. React Aria

@@ -78,6 +78,61 @@ export function getPopoverFit(container, field, popover) {
 }
 
 /**
+ * Tells whether scrolling `target` carries the open list along with the
+ * field, so the list stays where it belongs and does not need to close.
+ *
+ * That is true when the list's containing block holds the field and `target`
+ * holds the containing block, such as a modal `<dialog>` that hosts the list
+ * through `popoverContainer`. It is false for the page itself, for a scrolling
+ * box whose list is positioned against something outside it, and for a list
+ * positioned against something that does not hold the field.
+ *
+ * @param {EventTarget} target Element that scrolled
+ * @param {Element} [field] Element the list is anchored to
+ * @param {HTMLElement} [popover] Open list
+ * @returns {boolean} True when the list moves with the field
+ */
+export function scrollCarriesPopover(target, field, popover) {
+  const anchor = popover?.offsetParent;
+  if (
+    !anchor ||
+    !field ||
+    target?.nodeType !== 1 ||
+    popover.contains(target) ||
+    !anchor.contains(field) ||
+    !target.contains(anchor)
+  ) {
+    return false;
+  }
+  // offsetParent falls back to <body>, or to a table cell, when nothing
+  // positions the list. The list is then positioned against the viewport or
+  // a box further out, and does not scroll with them.
+  if (!anchor.matches('body, table, td, th')) return true;
+  const { position } =
+    anchor.ownerDocument.defaultView.getComputedStyle(anchor);
+  return Boolean(position) && position !== 'static';
+}
+
+/**
+ * Scrolls the list, and only the list, so its focused option is in view.
+ *
+ * React Aria scrolls the focused option into view one frame after the list
+ * opens. A refit can then move or shorten the list, which leaves that option
+ * scrolled out of sight.
+ *
+ * @param {HTMLElement} [popover] Open list
+ */
+export function keepFocusedOptionInView(popover) {
+  const option = popover?.querySelector('[role="option"][data-focused]');
+  if (!option) return;
+  const top = popover.getBoundingClientRect().top + popover.clientTop;
+  const bottom = top + popover.clientHeight;
+  const box = option.getBoundingClientRect();
+  if (box.top < top) popover.scrollTop -= top - box.top;
+  else if (box.bottom > bottom) popover.scrollTop += box.bottom - bottom;
+}
+
+/**
  * Turns a logical placement, such as `bottom start`, into a physical one for
  * the field's own writing direction.
  *
