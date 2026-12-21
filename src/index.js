@@ -58,6 +58,11 @@ export {
   Notice,
   default as NoticeDefault,
 } from '../stories/Components/Notice/Notice';
+export {
+  Dialog,
+  DEFAULT_DIALOG_LABELS,
+  default as DialogDefault,
+} from '../stories/Components/Dialog/Dialog';
 export { SkipLink } from '../stories/Utilities/SkipLink/SkipLink';
 export { default as ProgressBar } from '../stories/Components/ProgressBar/ProgressBar';
 export {
@@ -85,6 +90,7 @@ export { getShareButtonsLabels } from '../stories/Components/Buttons/ShareButton
 export { getServiceNoticeLabels } from '../stories/Components/ServiceNotice/_labels';
 export { getSnackbarLabels } from '../stories/Components/Snackbar/_labels';
 export { getDrawerLabels } from '../stories/Components/Navigation/Drawer/_labels';
+export { getDialogLabels } from '../stories/Components/Dialog/_labels';
 export { getGalleryLabels } from '../stories/Components/Gallery/_labels';
 export { getScrollContainerLabels } from '../stories/Components/ScrollContainer/_labels';
 export { getTabLabels } from '../stories/Components/Tab/_labels';
