@@ -7,7 +7,7 @@
 
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
-import { FieldMarker } from '../_FieldMarker';
+import { FieldMarker, isAriaRequired } from '../_FieldMarker';
 import { getFormFieldLabels } from '../_labels';
 
 export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
@@ -76,10 +76,11 @@ export function Checkbox({
       data-vf-analytics-label={analyticsLabel}
     >
       {label}
-      {/* The input carries native `required`, so the visual marker can be
-          hidden from assistive technology without loss. */}
+      {/* The input carries native `required`, or the `aria-required="true"`
+          it was given, so the visual marker can be hidden from assistive
+          technology without loss. */}
       <FieldMarker
-        required={required}
+        required={required || isAriaRequired(rest['aria-required'])}
         optional={optional}
         controlExposesRequired
         labels={getFormFieldLabels(uiLang, labels)}

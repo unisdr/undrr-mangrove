@@ -110,6 +110,28 @@ describe.each(FIELDS)(
   }
 );
 
+// The fields that pass other props through to their native control.
+describe.each(FIELDS.filter(([name]) => name !== 'ComboBox'))(
+  '%s required state passed through as aria-required',
+  (_, renderField, role) => {
+    test('aria-required="true" without required still shows a hidden marker', () => {
+      const { container } = render(renderField({ 'aria-required': 'true' }));
+      const control = screen.getByRole(role, { name: 'Full name' });
+      expect(control).toHaveAttribute('aria-required', 'true');
+      const marker = container.querySelector('.mg-form-label__required');
+      expect(marker).toHaveTextContent('(required)');
+      expect(marker).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    test('aria-required cannot remove native required from a required field', () => {
+      render(renderField({ required: true, 'aria-required': false }));
+      expect(screen.getByRole(role, { name: 'Full name' })).toHaveAttribute(
+        'required'
+      );
+    });
+  }
+);
+
 describe('field marker language is separate from the control language', () => {
   test.each([
     ['TextInput', TextInput, 'textbox'],

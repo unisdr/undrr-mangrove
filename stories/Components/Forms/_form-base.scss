@@ -64,13 +64,33 @@
   content: none;
 }
 
+// A disabled label or legend is greyed out, and so is its marker.
+.mg-form-label--disabled,
+.mg-form-group--disabled .mg-form-group__legend {
+  .mg-form-label__required,
+  .mg-form-label__optional {
+    color: inherit;
+  }
+}
+
 // A form where every field is required: one visible note at the top
 // (.mg-form__note) replaces the per-field markers. Every control keeps native
 // `required`, so screen readers still announce it on each field. The class
 // goes on the <form> or any wrapper, and also hides the deprecated asterisk.
+// A marker that is not aria-hidden (a legend, or a control validated without
+// `required`) is the only programmatic cue, so it is hidden visually only.
 .mg-form--all-required {
-  .mg-form-label__required {
+  .mg-form-label__required[aria-hidden="true"] {
     display: none;
+  }
+
+  .mg-form-label__required:not([aria-hidden="true"]) {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
   }
 
   .mg-form-label--required::after {

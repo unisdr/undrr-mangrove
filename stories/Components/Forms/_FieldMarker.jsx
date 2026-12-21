@@ -12,6 +12,16 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 /**
+ * Whether an `aria-required` value passed through to a control marks it
+ * required. A field given `aria-required="true"` instead of `required` still
+ * shows the marker, hidden because the control exposes the state itself.
+ *
+ * @param {*} value The `aria-required` prop
+ * @returns {boolean}
+ */
+export const isAriaRequired = value => value === true || value === 'true';
+
+/**
  * @param {Object} props
  * @param {boolean} [props.required=false] The field must be completed
  * @param {boolean} [props.optional=false] Mark the field as optional (ignored when required)

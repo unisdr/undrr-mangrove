@@ -51,8 +51,18 @@
 // A form where every field is required shows one note instead of markers.
 // Repeated here because the token-only package has no form base styles.
 .mg-form--all-required {
-  .mg-combobox .mg-form-label__required {
+  .mg-combobox .mg-form-label__required[aria-hidden="true"] {
     display: none;
+  }
+
+  // Not aria-hidden: the only programmatic cue, so hide it visually only.
+  .mg-combobox .mg-form-label__required:not([aria-hidden="true"]) {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
   }
 
   .mg-combobox__label--required::after {

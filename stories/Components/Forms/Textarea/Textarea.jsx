@@ -7,7 +7,7 @@
 
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
-import { FieldMarker } from '../_FieldMarker';
+import { FieldMarker, isAriaRequired } from '../_FieldMarker';
 import { getFormFieldLabels } from '../_labels';
 
 export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
@@ -65,8 +65,10 @@ export function Textarea({
   const helpId = helpText ? `${textareaId}-help` : undefined;
   const errorId = error && errorText ? `${textareaId}-error` : undefined;
   const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined;
-  // The control always carries native `required` when `required` is set, so
-  // the visual marker can be hidden from assistive technology without loss.
+  // The control carries native `required`, or the `aria-required="true"` it
+  // was given, whenever the marker shows, so the marker can be hidden from
+  // assistive technology without loss.
+  const showRequired = required || isAriaRequired(rest['aria-required']);
   const markerLabels = getFormFieldLabels(uiLang, labels);
 
   const textareaClassName = [
@@ -95,7 +97,7 @@ export function Textarea({
         >
           {label}
           <FieldMarker
-            required={required}
+            required={showRequired}
             optional={optional}
             controlExposesRequired
             labels={markerLabels}
