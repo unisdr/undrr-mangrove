@@ -52,6 +52,7 @@ The select component wraps a native `<select>` dropdown with consistent styling,
 ## Accessibility
 
 - The label is programmatically associated with the select via `htmlFor`/`id`.
+- When `required` is true, the visual `*` indicator on `.mg-form-label--required::after` carries an empty CSS text alternative (`content: " *" / ""`) so screen readers do not announce "star" alongside the native `required` state.
 - Help text and error text are linked via `aria-describedby`.
 - Error state sets `aria-invalid="true"` and wraps the error message in `role="alert"`.
 - Uses native `<select>` for full keyboard and screen reader support.
@@ -65,6 +66,7 @@ The select component wraps a native `<select>` dropdown with consistent styling,
 
 ## Changelog
 
+- **2.2.2**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Added an empty CSS alt-text fallback on `.mg-form-label--required::after` (`content: " *" / ""`) so screen readers do not announce "star" alongside the native `required` attribute; visual appearance is unchanged.
 - **2.2.1**, 2026-11-13 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)): Fixed two problems in forced-colours mode: the arrow was close to invisible in a dark palette, and an invalid select looked the same as a valid one. The browser now draws the arrow in the forced text colour, and an invalid select has a dashed edge. Rendering outside forced-colours mode is unchanged.
 - **2.2**, 2026-11-12 ([undrr/web-backlog#3320](https://gitlab.com/undrr/web-backlog/-/work_items/3320)): Added an optional `analyticsLabel` prop, which sets the same `data-vf-analytics-label` on the select and its label. Selects without it render as before.
 - **2.1.1**, 2026-09-08 ([#1092](https://github.com/unisdr/undrr-mangrove/issues/1092)): Arabic typography no longer applies to a select whose own language is not Arabic.

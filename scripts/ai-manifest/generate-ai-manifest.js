@@ -144,6 +144,7 @@ const THEME_CSS = {
   mcr2030: `${CDN_BASE}/css/style-mcr.css`,
   irp: `${CDN_BASE}/css/style-irp.css`,
   delta: `${CDN_BASE}/css/style-delta.css`,
+  arise: `${CDN_BASE}/css/style-arise.css`,
   all: `${CDN_BASE}/css/style-all.css`,
 };
 
@@ -861,6 +862,10 @@ const replaceVersion = obj =>
 
 const curatedData = replaceVersion(htmlExamples);
 const themeCss = replaceVersion(THEME_CSS);
+// ARISE is available in this preview before its first CDN release.
+const previewArise =
+  pkg.version.startsWith('2.7.') || pkg.version.includes('-');
+if (previewArise) themeCss.arise = './css/style-arise.css';
 const requiredScripts = replaceVersion(REQUIRED_SCRIPTS);
 const requiredStylesheets = replaceVersion(REQUIRED_STYLESHEETS);
 const logos = replaceVersion(LOGOS);
@@ -962,16 +967,10 @@ const storybookIdToWebpackName = Object.fromEntries(
   Object.entries(COMPONENT_IDS).map(([name, id]) => [id, name])
 );
 
-// Manual overrides for components whose Storybook function name differs from
-// the name of the bundle they ship in.
-const NPM_NAME_OVERRIDES = {
-  ShowOffSnackbar: 'Snackbar', // Storybook demo wrapper name vs component name
-};
-
 /**
  * Build an import statement that resolves from the published package, or an
  * empty string when the component ships in no bundle. Tries the Storybook
- * name first, then the COMPONENT_IDS reverse lookup, then NPM_NAME_OVERRIDES.
+ * name first, then the COMPONENT_IDS reverse lookup.
  *
  * The specifier is the subpath, `@undrr/undrr-mangrove/components/Name.js`,
  * because the package root does not resolve (unisdr/undrr-mangrove#1252). The
@@ -982,7 +981,6 @@ function buildImportStatement(componentName, componentId) {
   const candidates = [
     componentName,
     storybookIdToWebpackName[componentId],
-    NPM_NAME_OVERRIDES[componentName],
   ].filter(Boolean);
   const bundle = candidates.find(n => bundleExports.has(n));
   if (!bundle) return '';
@@ -2421,7 +2419,7 @@ async function main() {
       cssPrefix: 'mg-',
       namingConvention:
         'BEM (e.g., mg-card__title, mg-card__icon--bordered). Buttons are the exception: mg-button-primary, mg-button-secondary and mg-button-outline are single-dash, not BEM modifiers.',
-      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
       locales: ['en', 'ar', 'my', 'ja'],
       rtlSupport: true,
       semanticHtml: true,
@@ -2448,7 +2446,9 @@ async function main() {
       changelogUrl: `${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md`,
       quickstart: {
         css: `<link rel="stylesheet" href="${themeCss.undrr}" />`,
-        cssThemes: themeCss,
+        cssThemes: previewArise
+          ? { ...themeCss, arise: '../css/style-arise.css' }
+          : themeCss,
       },
       requiredAssets: {
         _note:
@@ -2568,7 +2568,7 @@ Content families organize full-page, teaser and card presentations. Read content
 - Release changelog (machine-readable): ${DOCS_BASE}releases.json
 - Project changelog (markdown): ${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md
 - v2.0 Release notes: ${DOCS_BASE}?path=/docs/getting-started-release-notes-v2-0--docs
-- Icons inventory: ${DOCS_BASE}ai-components/components-icons.json
+- Icons inventory: ${index.library.iconsUrl}
 - Theme token dictionary: ${DOCS_BASE}tokens.json (theme tokens only; component custom properties are documented per component)
 - Editorial manual for UNDRR web content (news, publications, blogs, events) as well as UI copy and component docs: capitalization, punctuation, numbers, abbreviations, italics, spelling, UNDRR terminology, disability inclusive and gender-inclusive language, each rule credited to its United Nations system or UNDRR source in the doc itself: ${DOCS_BASE}llms-editorial-manual.txt
 - UNDRR editorial guides for writing news, events, publications and blogs: https://assets.undrr.org/docs/editorial-guides/README.md
@@ -2598,7 +2598,7 @@ Icons gallery:
 ${DOCS_BASE}?path=/docs/components-icons--docs
 
 Static icon inventory (machine-readable):
-${DOCS_BASE}ai-components/components-icons.json
+${index.library.iconsUrl}
 
 ### Choose the shortest discovery path
 
@@ -2618,6 +2618,7 @@ ${vanillaCount} of the ${indexEntries.length} components work as plain HTML with
    - MCR2030: ${themeCss.mcr2030}
    - IRP: ${themeCss.irp}
    - DELTA: ${themeCss.delta}
+   - ARISE: ${themeCss.arise}
    - All themes in one bundle: ${themeCss.all}
 
    Each single-theme bundle carries only its own tokens. style.css contains no
@@ -2672,7 +2673,7 @@ For trusted rendered editorial HTML, use \`mg-content\` on the actual body field
 
 ### Visual decisions and card composition
 
-Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all five themes, optional content and supported CMS markup. Design review is not user research.
+Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all themes, optional content and supported CMS markup. Design review is not user research.
 
 - Photo cards have edge images and inset content; text-only cards retain their enclosure. Without labels, the title uses one content inset rather than stacked metadata spacing.
 - Publication teasers preserve complete natural-ratio covers with a square hairline and default to an unboxed caption/listing. Theme their surface with the five \`--mg-card-publication-*\` tokens in \`tokens.json\`; do not assume general card surface overrides also style publications. Gutenberg's book shape is \`mg-card mg-card__book\`, without \`mg-card__vc\`.
@@ -2691,7 +2692,7 @@ Where they come from:
 
 - Compiled theme token dictionary: ${DOCS_BASE}tokens.json — theme tokens only; see its \`scope\` field
 - \`tokens/mangrove.yaml\` — the brand-neutral base: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.yaml
-- \`tokens/undrr.yaml\`, \`preventionweb.yaml\`, \`irp.yaml\`, \`mcr.yaml\`, \`delta.yaml\` — brand layers merged over the base, same directory.
+- \`tokens/undrr.yaml\`, \`preventionweb.yaml\`, \`irp.yaml\`, \`mcr.yaml\`, \`delta.yaml\`, \`arise.yaml\` — brand layers merged over the base, same directory.
 - \`stories/assets/scss/_tokens-data-viz.scss\` — the chart and map palette: ${PUBLIC_REPO_RAW_MAIN}stories/assets/scss/_tokens-data-viz.scss
 
 Those YAML files carry a \`$description\` on the tokens that need one, which is the reasoning behind the value. For automated and tooling integrations, fetch the machine-readable \`${DOCS_BASE}tokens.json\` dictionary which includes token types, formats, descriptions, and rgb() wrapping requirements.
@@ -2727,7 +2728,7 @@ Breakpoints (\`$mg-breakpoint-*\`) and \`$mg-tabs-border-bottom\` remain SCSS-on
 
 - CSS prefix: mg-
 - Naming: BEM (e.g., mg-card__title, mg-button--primary)
-- Themes: undrr, preventionweb, irp, mcr2030, delta
+- Themes: undrr, preventionweb, irp, mcr2030, delta, arise
 - Locales: en, ar, my, ja (RTL supported)
 - Semantic HTML, WCAG accessible
 
@@ -2774,7 +2775,7 @@ The Storybook includes a Brand section for non-technical users (content editors,
 - **Component gallery** (${DOCS_BASE}?path=/docs/brand-component-gallery--docs): Curated catalog of ~40 components in 9 categories (page structure, hero, content cards, interactive, data viz, typography, layout helpers, loading and progress, platform features). Each row links to the full component docs. Useful first stop when navigating what exists.
 
 Theme key facts:
-- Five themed properties with resolved primary colors: UNDRR (blue #004f91), PreventionWeb (teal #0a6969), MCR2030 (purple #591a61), IRP (bright blue #0f78bf), DELTA Resilience (navy #132e48).
+- UNDRR, DELTA Resilience and ARISE use blue #004f91 for primary actions. ARISE uses burgundy #921d2c for its hero, tags and secondary buttons. PreventionWeb uses teal #0a6969, MCR2030 purple #591a61 and IRP bright blue #0f78bf for primary actions.
 - Neutrals are shared across all themes — only brand/accent colors change per property.
 
 Brand characteristics (UNDRR voice): Knowledgeable, Approachable, Collaborative.
@@ -2794,10 +2795,11 @@ Typography:
 Photo sizes (credit/source required on every image):
 - Hero 1440x540 (16:6), News 1164x665 (16:9), Publication 176x235 (3:4), Thumbnail 176x176 (1:1).
 
-Logos (hosted on CDN for hotlinking or download):
+Logo sources:
 - UNDRR: https://assets.undrr.org/logos/undrr/undrr-logo-blue.svg (blue, white, square variants)
 - PreventionWeb: https://assets.undrr.org/logos/pw/pw-logo.svg
 - IRP: https://assets.undrr.org/logos/irp/irp-logo.svg
+- ARISE (white on a dark background): https://assets.undrr.org/logos/arise/arise-logo-white.svg
 - MCR2030 and DELTA: not yet on CDN
 - Safety zone equals the width of the "U" in UNDRR. Do not place on busy backgrounds. Use inverse (white) variant on dark backgrounds.
 
@@ -2887,6 +2889,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
         componentIndex: `${DOCS_BASE}ai-components/index.json`,
         contentPatterns: `${DOCS_BASE}content-patterns.json`,
         utilities: `${DOCS_BASE}ai-components/utilities.json`,
+        icons: index.library.iconsUrl,
         tokens: `${DOCS_BASE}tokens.json`,
         editorialManual: `${DOCS_BASE}llms-editorial-manual.txt`,
         ...Object.fromEntries(
@@ -2925,7 +2928,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
       conventions: {
         cssPrefix: 'mg-',
         naming: 'BEM',
-        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
         locales: ['en', 'ar', 'my', 'ja'],
         breakpoints: {
           mobile: '480px',

@@ -1,14 +1,9 @@
 /**
  * Mangrove-owned PropTypes extraction for the AI catalogue.
  *
- * Storybook 11's docgen server reads props through the TypeScript compiler.
- * Mangrove components are JavaScript and document props with PropTypes and
- * JSDoc, which that engine does not read: enums become `string` or `any`,
- * descriptions disappear and destructured props without defaults are marked
- * required. The published catalogue is a consumer contract, so props come
- * from react-docgen, used directly as a library rather than through
- * Storybook's deprecated builder-docgen integration. Storybook still decides
- * which file and export each component is; this module only reads it.
+ * Storybook 11 reads typed JSDoc and TypeScript. For components with
+ * PropTypes, read the same export with react-docgen to preserve the published
+ * type shapes and descriptions and check them against the Storybook output.
  *
  * The resolver and handler set match what Storybook 10 used, so the output
  * keeps the shape the generator already consumes.
