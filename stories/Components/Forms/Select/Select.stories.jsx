@@ -1,4 +1,5 @@
 import { Select } from './Select';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 const getCaptionForLocale = locale => {
   switch (locale) {
@@ -106,15 +107,35 @@ export const Disabled = {
   },
 };
 
+// The marker text follows the locale toolbar through `uiLang`.
 export const Required = {
-  render: (args, { globals: { locale } }) => {
-    const caption = getCaptionForLocale(locale);
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
     return (
       <Select
         label={caption.label}
         options={caption.options}
         placeholder={caption.placeholder}
         required
+        uiLang={resolveLanguage(globals).lang}
+        {...args}
+      />
+    );
+  },
+};
+
+// Opt in on mostly mandatory forms only: never mix (required) and
+// (optional) on one form.
+export const Optional = {
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
+    return (
+      <Select
+        label={caption.label}
+        options={caption.options}
+        placeholder={caption.placeholder}
+        optional
+        uiLang={resolveLanguage(globals).lang}
         {...args}
       />
     );

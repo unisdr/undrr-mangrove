@@ -43,6 +43,8 @@ export const DOC_PAGE_IDS = {
   'docs/EDITORIAL-MANUAL.md': 'contributing-editorial-manual--docs',
   'docs/FIGMA-INTEGRATION.md':
     'getting-started-integration-figma-and-mangrove--docs',
+  'docs/FORM-REQUIRED-FIELDS.md':
+    'design-decisions-required-and-optional-fields--docs',
   'docs/HYDRATION-AUTHORING.md':
     'contributing-build-a-component-hydration--docs',
   'docs/HYDRATION.md': 'getting-started-integration-hydration-guide--docs',

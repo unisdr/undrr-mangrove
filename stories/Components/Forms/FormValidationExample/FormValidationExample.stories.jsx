@@ -1,11 +1,12 @@
 import React, { useCallback, useState } from 'react';
 import { FormErrorSummary } from '../FormErrorSummary/FormErrorSummary';
-import { TextInput } from '../TextInput/TextInput';
+import { TextInput, getFormFieldLabels } from '../TextInput/TextInput';
 import { Textarea } from '../Textarea/Textarea';
 import { Select } from '../Select/Select';
 import { FormGroup } from '../FormGroup/FormGroup';
 import { Checkbox } from '../Checkbox/Checkbox';
 import Snackbar from '../../Snackbar/Snackbar';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 const getCaptionForLocale = locale => {
   switch (locale) {
@@ -102,7 +103,7 @@ const getCaptionForLocale = locale => {
   }
 };
 
-function FormValidationDemo({ locale, errorDisplay = 'block' }) {
+function FormValidationDemo({ locale, lang, errorDisplay = 'block' }) {
   const caption = getCaptionForLocale(locale);
 
   const [values, setValues] = useState({
@@ -206,10 +207,18 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
 
   return (
     <>
-      <form onSubmit={handleSubmit} noValidate>
+      {/* Every field is required, so one note replaces the per-field
+          markers. Each control still carries native required. */}
+      <form
+        className="mg-form--all-required"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {errorDisplay === 'block' && (
           <FormErrorSummary title={caption.summaryTitle} errors={fieldErrors} />
         )}
+
+        <p className="mg-form__note">{getFormFieldLabels(lang).allRequired}</p>
 
         <TextInput
           id="name"
@@ -218,6 +227,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
           value={values.name}
           onChange={e => handleChange('name', e.target.value)}
           required
+          uiLang={lang}
           error={!!errors.name}
           errorText={errors.name}
         />
@@ -230,6 +240,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
           value={values.email}
           onChange={e => handleChange('email', e.target.value)}
           required
+          uiLang={lang}
           error={!!errors.email}
           errorText={errors.email}
         />
@@ -242,6 +253,7 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
           value={values.category}
           onChange={e => handleChange('category', e.target.value)}
           required
+          uiLang={lang}
           error={!!errors.category}
           errorText={errors.category}
         />
@@ -253,12 +265,15 @@ function FormValidationDemo({ locale, errorDisplay = 'block' }) {
           value={values.message}
           onChange={e => handleChange('message', e.target.value)}
           required
+          uiLang={lang}
           error={!!errors.message}
           errorText={errors.message}
         />
 
         <FormGroup
           legend={caption.interestsLegend}
+          required
+          uiLang={lang}
           error={!!errors.interests}
           errorText={errors.interests}
         >
@@ -316,7 +331,11 @@ export const Default = {
   args: {
     errorDisplay: 'block',
   },
-  render: (args, { globals: { locale } }) => (
-    <FormValidationDemo locale={locale} errorDisplay={args.errorDisplay} />
+  render: (args, { globals }) => (
+    <FormValidationDemo
+      locale={globals.locale}
+      lang={resolveLanguage(globals).lang}
+      errorDisplay={args.errorDisplay}
+    />
   ),
 };

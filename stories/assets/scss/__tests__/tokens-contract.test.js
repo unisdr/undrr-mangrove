@@ -1034,7 +1034,7 @@ const COMPONENT_PAIRS = [
     fg: '--mg-color-red-900',
     bg: [],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-form-error, and .mg-form-label--required::after',
+    why: 'SC 1.4.3 — .mg-form-error, and the deprecated .mg-form-label--required::after',
   },
   {
     name: 'error summary text on its tinted panel',
@@ -1045,10 +1045,106 @@ const COMPONENT_PAIRS = [
   },
   {
     name: 'form help text',
-    fg: '--mg-color-neutral-500',
+    fg: '--mg-color-neutral-600',
     bg: [],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-form-help',
+    why: 'SC 1.4.3 — .mg-form-help, and the .mg-form-label__required and __optional markers',
+  },
+  // --- Help text and field markers: _form-base.scss, combo-box.scss -------
+  //
+  // .mg-form-help and the (required) and (optional) text share neutral-600.
+  // Measured on every surface Mangrove composes forms onto: the page (the row
+  // above), the FormGroup tint, the blue-50 section and the soft CTA washes. A
+  // strong CTA puts its form on a white panel, so it is the page case. All
+  // pass both measures. neutral-500, the previous colour, passed WCAG 2 (4.71:1
+  // or more) but scored 58.4 to 62.8 perceptually on every tinted surface. The
+  // soft tertiary wash is left out: DELTA's --mg-color-hero--tertiary is a full
+  // rgb() colour, so rgb(var(...) / 0.08) is invalid there and the surface is
+  // white.
+  {
+    name: 'help text and field markers in a FormGroup',
+    fg: '--mg-color-neutral-600',
+    bg: ['rgb(var(--mg-color-neutral-50) / 0.65)'],
+    min: 4.5,
+    why: 'SC 1.4.3 — .mg-form-help and a .mg-form-group__legend marker, on the group tint',
+  },
+  {
+    name: 'help text and field markers on a blue-50 section',
+    fg: '--mg-color-neutral-600',
+    bg: ['--mg-color-blue-50'],
+    min: 4.5,
+    why: 'SC 1.4.3 — a form on .mg-u-background-color--blue-50, as NewsletterPromotion uses',
+  },
+  {
+    name: 'help text and field markers in a FormGroup on a blue-50 section',
+    fg: '--mg-color-neutral-600',
+    bg: ['rgb(var(--mg-color-neutral-50) / 0.65)', '--mg-color-blue-50'],
+    min: 4.5,
+    why: 'SC 1.4.3 — a FormGroup inside that section',
+  },
+  {
+    name: 'help text and field markers on a soft primary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: ['rgb(var(--mg-color-hero) / 0.08)', '--mg-color-neutral-0'],
+    min: 4.5,
+    why: 'SC 1.4.3 — a form composed into a soft .mg-cta--primary',
+  },
+  {
+    name: 'help text and field markers in a FormGroup on a soft primary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: [
+      'rgb(var(--mg-color-neutral-50) / 0.65)',
+      'rgb(var(--mg-color-hero) / 0.08)',
+      '--mg-color-neutral-0',
+    ],
+    min: 4.5,
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
+  },
+  {
+    name: 'help text and field markers on a soft secondary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: ['rgb(var(--mg-color-hero--secondary) / 0.08)', '--mg-color-neutral-0'],
+    min: 4.5,
+    why: 'SC 1.4.3 — a form composed into a soft .mg-cta--secondary',
+  },
+  {
+    name: 'help text and field markers in a FormGroup on a soft secondary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: [
+      'rgb(var(--mg-color-neutral-50) / 0.65)',
+      'rgb(var(--mg-color-hero--secondary) / 0.08)',
+      '--mg-color-neutral-0',
+    ],
+    min: 4.5,
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
+  },
+  {
+    name: 'help text and field markers on a soft quaternary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: [
+      'rgb(var(--mg-color-hero--quaternary) / 0.08)',
+      '--mg-color-neutral-0',
+    ],
+    min: 4.5,
+    why: 'SC 1.4.3 — a form composed into a soft .mg-cta--quaternary',
+  },
+  {
+    name: 'help text and field markers in a FormGroup on a soft quaternary CTA',
+    fg: '--mg-color-neutral-600',
+    bg: [
+      'rgb(var(--mg-color-neutral-50) / 0.65)',
+      'rgb(var(--mg-color-hero--quaternary) / 0.08)',
+      '--mg-color-neutral-0',
+    ],
+    min: 4.5,
+    why: 'SC 1.4.3 — a FormGroup on that CTA',
+  },
+  {
+    name: 'ComboBox help text and field markers',
+    fg: '--mg-color-neutral-600',
+    bg: [],
+    min: 4.5,
+    why: 'SC 1.4.3 — .mg-combobox markers and .mg-form-help use --mg-control-secondary-text, which is neutral-600',
   },
   {
     name: 'focus ring against the page',

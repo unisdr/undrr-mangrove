@@ -42,12 +42,32 @@ The textarea component is a resizable multi-line input with label, help text, an
 
 ### Required
 
+A required textarea shows "(required)" in its label, in the language set by `uiLang`.
+
 <Canvas of={TextareaStories.Required} />
+
+### Optional
+
+Use `optional` on forms where almost every field is required. Never mix "(required)" and "(optional)" on one form, and use neither when every field is required.
+
+<Canvas of={TextareaStories.Optional} />
+
+## Required and optional fields
+
+- **Mark the minority.** On a form with a few required fields, mark those with `required`. On a mostly mandatory form, mark the optional fields with `optional` instead. On a form where every field is required, show one "All fields are required." note and no markers: add `mg-form--all-required` to the form and keep `required` on each field.
+- **Never mix (required) and (optional) on one form.**
+- **Keep `helpText` with `errorText`.** Both stay visible and both are linked to the textarea, so the help still explains what to enter.
+- `required` sets native `required` on the textarea and adds `<span class="mg-form-label__required" aria-hidden="true">(required)</span>` to the label. The span is hidden from screen readers only because the textarea already announces "required".
+- `optional` adds `<span class="mg-form-label__optional">(optional)</span>`, which screen readers announce. It is ignored when `required` is set.
+- `uiLang` picks the marker language (`ar`, `en`, `es`, `fr`, `ja`, `ru`, `zh`); `labels` overrides the text. `lang` still applies to the textarea itself.
+- In hand-written HTML or Drupal templates, render the marker on the server and follow the `aria-hidden` rule in [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs). The class-only `.mg-form-label--required` asterisk is deprecated through 3.x.
 
 ## Accessibility
 
 - The label is programmatically associated with the textarea via `htmlFor`/`id`.
-- When `required` is true, the visual `*` indicator on `.mg-form-label--required::after` carries an empty CSS text alternative (`content: " *" / ""`) so screen readers do not announce "star" alongside the native `required` state.
+- When `required` is true, the label shows "(required)" as text. The marker has `aria-hidden="true"` because the native `required` state is already announced, so screen readers say "required" once.
+- "(optional)" is always announced, because HTML has no optional state.
+- The marker is text, so it stays visible in forced colours, mirrors correctly in right-to-left layouts and does not break across lines when zoomed.
 - Help text and error text are linked via `aria-describedby`.
 - Error state sets `aria-invalid="true"` and wraps the error message in `role="alert"`.
 - The textarea is resizable vertically by default.
@@ -60,6 +80,7 @@ The textarea component is a resizable multi-line input with label, help text, an
 
 ## Changelog
 
+- **3.0**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590), [#1605](https://github.com/unisdr/undrr-mangrove/pull/1605)): **Breaking:** A required textarea now shows a localised "(required)" text marker in its label instead of the red asterisk, and the label no longer gets `mg-form-label--required`. Added `optional`, `uiLang` and `labels` props. A field given `aria-required="true"` instead of `required` shows the same marker. Hand-written labels with only the class still show the asterisk, deprecated through 3.x. Help text (`.mg-form-help`) and the markers use the darker `neutral-600` grey instead of `neutral-500`, so they stay readable on tinted form surfaces such as FormGroup and a blue-50 section.
 - **2.2.2**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Added an empty CSS alt-text fallback on `.mg-form-label--required::after` (`content: " *" / ""`) so screen readers do not announce "star" alongside the native `required` attribute; visual appearance is unchanged.
 - **2.2.1**, 2026-11-13 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)): Fixed an invalid textarea looking the same as a valid one in forced-colours mode. Its edge is dashed there, because system colours have no colour for errors. Rendering outside forced-colours mode is unchanged.
 - **2.2**, 2026-11-12 ([undrr/web-backlog#3320](https://gitlab.com/undrr/web-backlog/-/work_items/3320)): Added an optional `analyticsLabel` prop, which sets the same `data-vf-analytics-label` on the textarea and its label. Textareas without it render as before.

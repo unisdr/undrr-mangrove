@@ -2,6 +2,7 @@ import React from 'react';
 import { FormGroup } from './FormGroup';
 import { Checkbox } from '../Checkbox/Checkbox';
 import { Radio } from '../Radio/Radio';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 const getCaptionForLocale = locale => {
   switch (locale) {
@@ -92,6 +93,32 @@ export const RadioGroupStory = {
             label={item.label}
             value={item.value}
             name="priority"
+          />
+        ))}
+      </FormGroup>
+    );
+  },
+};
+
+// The legend marker stays audible because a fieldset has no required state.
+// Each radio also carries native `required`.
+export const Required = {
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
+    return (
+      <FormGroup
+        legend={caption.radioLegend}
+        required
+        uiLang={resolveLanguage(globals).lang}
+        {...args}
+      >
+        {caption.radios.map(item => (
+          <Radio
+            key={item.value}
+            label={item.label}
+            value={item.value}
+            name="priority-required"
+            required
           />
         ))}
       </FormGroup>

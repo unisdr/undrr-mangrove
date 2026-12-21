@@ -1,4 +1,5 @@
 import { FormAction } from './FormAction';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 export default {
   title: 'Components/Forms/Form action',
@@ -46,6 +47,35 @@ export const Subscribe = {
             Subscribe
           </button>
         }
+      />
+    </form>
+  ),
+};
+
+// A required control gets the same "(required)" marker as TextInput, in the
+// language set by uiLang, which follows the locale toolbar here.
+export const Required = {
+  render: (args, { globals }) => (
+    <form onSubmit={event => event.preventDefault()}>
+      <FormAction
+        label="Email address"
+        uiLang={resolveLanguage(globals).lang}
+        control={
+          <input
+            className="mg-form-input"
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="name@example.org"
+            required
+          />
+        }
+        action={
+          <button className="mg-button mg-button-primary" type="submit">
+            Subscribe
+          </button>
+        }
+        {...args}
       />
     </form>
   ),

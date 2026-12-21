@@ -1753,12 +1753,14 @@ npm run build</code></pre>
 
   // --- Forms (auto-rendered) ---
   'components-forms-text-input': {
+    summary:
+      'Text input field with label, help text, a localised (required) or (optional) label marker, and error state.',
     description:
-      'Text input field with label, help text, required indicator, and error state.',
+      'Text input field with label, help text, required marker and error state. A required field shows a localised "(required)" text marker inside its label: <span class="mg-form-label__required" aria-hidden="true">(required)</span>. Add aria-hidden="true" only when the control has native required or aria-required="true"; otherwise leave the marker audible. Opt in to <span class="mg-form-label__optional">(optional)</span> on mostly mandatory forms; it is never aria-hidden. Never mix (required) and (optional) on one form. When every field is required, add mg-form--all-required to the form (it hides the markers) and one <p class="mg-form__note">All fields are required.</p> before the first field; keep native required on each control. The class-only .mg-form-label--required asterisk is deprecated through 3.x. React: required, optional, uiLang and labels props.',
   },
   'components-forms-select': {
     description:
-      'Dropdown select field with label, placeholder, help text, and error state.',
+      'Dropdown select field with label, placeholder, help text, and error state. Uses the same (required) and (optional) label marker contract as Text input.',
   },
   'components-forms-combobox': {
     summary:
@@ -1768,7 +1770,8 @@ npm run build</code></pre>
     cssClasses: [
       'mg-combobox',
       'mg-combobox__label',
-      'mg-combobox__label--required',
+      'mg-form-label__required',
+      'mg-form-label__optional',
       'mg-combobox__control',
       'mg-combobox__input',
       'mg-combobox__trigger',
@@ -1782,7 +1785,7 @@ npm run build</code></pre>
     summary:
       'Styled checkbox with label and an optional full-width option row, plus the CSS-only .mg-switch toggle. Error, disabled and pending states, and a vanilla helper for switches that save a setting.',
     description:
-      'Styled checkbox with label. Error and disabled states available. Add mg-form-check--row to the wrapper (the row prop in React) to draw the option as a full-width row at least 48px tall: the label is stretched over the row so the whole row selects, and the row shows hover, keyboard focus (:has(:focus-visible)), the checked state, disabled and forced colours; the same modifier works on radios, and on a label.mg-form-check--row that wraps the input with the text in span.mg-form-check__label. Use rows when options are sentences or the choice is the main task on screen, not in dense forms. Also documents the CSS-only .mg-switch toggle (role="switch"), including a pending state set with aria-busy="true" on the input or .mg-switch--pending on the label. The switch has an error state, set the same way as on any other control: aria-invalid="true" on the input (preferred, and the only form assistive technology sees), or mg-switch__input--error on the input, or mg-switch--error on the label, each giving the track a red boundary; put the message in a sibling p.mg-form-error with role="alert" OUTSIDE the label (inside it would join the switch\'s accessible name) and join the two with aria-describedby, exactly as with a text input, so FormErrorSummary can link to the switch by id. The error state does not move the thumb: use it for "the thing this switch controls failed", and the pending helper when the save itself failed and the switch must revert. The switch is sized and coloured with the --mg-switch-* custom properties in this entry, set on the switch or any ancestor, and never by overriding the thumb transform, which also breaks RTL. The thumb travel, its RTL counterpart and the pending ring all derive from the size properties, so setting those is enough in both directions. .mg-switch--small sets --mg-switch-size: 1.125rem and a tighter row gap, and re-declares no length inside the switch; prefer it to a size of your own for a toolbar, table row or panel header. Do not paint a switch state with box-shadow or outline on the track: the focus ring owns both, and a consumer rule of equal specificity replaces its separator band. For a switch that saves a setting, load the dependency-free js/switch-pending.js module (no React): it announces "Saving…", "Still saving…" and the outcome in a role="status" region, ignores presses while saving, sets aria-busy a frame after the change, honours only the latest request, and times out (10s) and reverts on failure. Use mgSwitchPending(input, { save }) where save(checked, signal) returns a Promise, or mark switches with data-mg-switch-pending and answer one document-level mg-switch:save listener. Both defaults can be switched off: revert: false keeps the position the user asked for and sets aria-invalid="true" instead (which also turns on the error state above, so supply the .mg-form-error message too), and timeout: 0 or Infinity removes the deadline. mgSwitchAnnouncer(element, { status, labels }) exports the announcements on their own, for apps that run their own save.',
+      'Styled checkbox with label. Error and disabled states available. A single checkbox that must be checked (such as agreeing to terms) takes the same (required) label marker as Text input: native required on the input and <span class="mg-form-label__required" aria-hidden="true">(required)</span> in the label (React: required, optional, uiLang and labels props). For a group, mark the FormGroup legend instead. Add mg-form-check--row to the wrapper (the row prop in React) to draw the option as a full-width row at least 48px tall: the label is stretched over the row so the whole row selects, and the row shows hover, keyboard focus (:has(:focus-visible)), the checked state, disabled and forced colours; the same modifier works on radios, and on a label.mg-form-check--row that wraps the input with the text in span.mg-form-check__label. Use rows when options are sentences or the choice is the main task on screen, not in dense forms. Also documents the CSS-only .mg-switch toggle (role="switch"), including a pending state set with aria-busy="true" on the input or .mg-switch--pending on the label. The switch has an error state, set the same way as on any other control: aria-invalid="true" on the input (preferred, and the only form assistive technology sees), or mg-switch__input--error on the input, or mg-switch--error on the label, each giving the track a red boundary; put the message in a sibling p.mg-form-error with role="alert" OUTSIDE the label (inside it would join the switch\'s accessible name) and join the two with aria-describedby, exactly as with a text input, so FormErrorSummary can link to the switch by id. The error state does not move the thumb: use it for "the thing this switch controls failed", and the pending helper when the save itself failed and the switch must revert. The switch is sized and coloured with the --mg-switch-* custom properties in this entry, set on the switch or any ancestor, and never by overriding the thumb transform, which also breaks RTL. The thumb travel, its RTL counterpart and the pending ring all derive from the size properties, so setting those is enough in both directions. .mg-switch--small sets --mg-switch-size: 1.125rem and a tighter row gap, and re-declares no length inside the switch; prefer it to a size of your own for a toolbar, table row or panel header. Do not paint a switch state with box-shadow or outline on the track: the focus ring owns both, and a consumer rule of equal specificity replaces its separator band. For a switch that saves a setting, load the dependency-free js/switch-pending.js module (no React): it announces "Saving…", "Still saving…" and the outcome in a role="status" region, ignores presses while saving, sets aria-busy a frame after the change, honours only the latest request, and times out (10s) and reverts on failure. Use mgSwitchPending(input, { save }) where save(checked, signal) returns a Promise, or mark switches with data-mg-switch-pending and answer one document-level mg-switch:save listener. Both defaults can be switched off: revert: false keeps the position the user asked for and sets aria-invalid="true" instead (which also turns on the error state above, so supply the .mg-form-error message too), and timeout: 0 or Infinity removes the deadline. mgSwitchAnnouncer(element, { status, labels }) exports the announcements on their own, for apps that run their own save.',
     vanillaModule: {
       note: 'Plain ES module: no React, no hydrate.js, no import map. renderedHtml switches toggle but do not save. Marked switches are enhanced on load; an explicit mgSwitchPending or mgSwitchPendingInit call takes over those switches with its options. Without a save function, each change dispatches a cancelable mg-switch:save event; a listener must call event.detail.respondWith(promise) synchronously (wrap awaited work in an async function and pass its promise), or call event.preventDefault() synchronously and respondWith later. Otherwise the switch reverts with a console warning. Call mgSwitchPendingDestroy(scope), or abort the { signal } passed to mgSwitchPendingInit, before removing switches. Exports: mgSwitchPending(input, { save, status, timeout, revert, labels, signal }) returning { destroy() }, mgSwitchPendingInit(scope, options) returning the new helpers, mgSwitchPendingDestroy(scope), and mgSwitchAnnouncer(element, { status, labels }). The announcer is the announcements without the save state machine, for an app that owns the switch position and its own requests: it adds no listeners and sets no attributes, and returns { status, labels, label(), announce(text), pending(), stillSaving(force), settled(checked), failed(), destroy() }, where announce() takes a string with {label} or a function (labelText, input). mgSwitchPending runs the same announcer.',
       selector: '[data-mg-switch-pending]',
@@ -1931,17 +1934,19 @@ npm run build</code></pre>
   },
   'components-forms-textarea': {
     description:
-      'Multi-line text input with label, help text, and error state.',
+      'Multi-line text input with label, help text, and error state. Uses the same (required) and (optional) label marker contract as Text input.',
   },
   'components-forms-formgroup': {
+    summary:
+      'Fieldset wrapper with a legend for related controls, with error, disabled and required states.',
     description:
-      'Fieldset wrapper for grouping related form controls with a legend. Error and disabled states.',
+      'Fieldset wrapper for grouping related form controls with a legend. Error and disabled states. The required prop puts an audible (required) marker in the legend (no aria-hidden: a fieldset has no required state); optional puts (optional) there.',
   },
   'components-forms-form-action': {
     summary:
       'Joins one form field to one high-priority action as a continuous control, for search, subscribe, apply and other compact submission flows.',
     description:
-      'Joins one form field to one high-priority action as a continuous control for search, subscribe, apply, check, redeem, or compact submission flows. Keep the field and button as separate semantic controls. Do not use for unrelated actions, destructive actions, multi-step forms, or multiple fields sharing one submit button. Add mg-form-action--stack-mobile when a long or translated action needs the full mobile width.',
+      'Joins one form field to one high-priority action as a continuous control for search, subscribe, apply, check, redeem, or compact submission flows. Keep the field and button as separate semantic controls. Do not use for unrelated actions, destructive actions, multi-step forms, or multiple fields sharing one submit button. Add mg-form-action--stack-mobile when a long or translated action needs the full mobile width. A required control gets the same (required) label marker as Text input: <span class="mg-form-label__required" aria-hidden="true">(required)</span>, aria-hidden only when the control has native required or aria-required="true" (React: the marker follows required or aria-required on the control, with optional, uiLang and labels props).',
     cssClasses: [
       'mg-form-action',
       'mg-form-action--stack-mobile',
@@ -1952,7 +1957,7 @@ npm run build</code></pre>
       {
         name: 'Joined email subscription',
         html: `<form class="mg-form-field" action="/subscribe" method="post">
-  <label class="mg-form-label" for="subscription-email">Email address</label>
+  <label class="mg-form-label" for="subscription-email">Email address <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
   <div class="mg-form-action">
     <input class="mg-form-input mg-form-action__control" id="subscription-email" name="email" type="email" autocomplete="email" required>
     <button class="mg-button mg-button-primary mg-form-action__action" type="submit">Subscribe</button>
@@ -2905,12 +2910,12 @@ npm run build</code></pre>
 
     <form action="/contact" method="post">
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="full-name">Full name</label>
+        <label class="mg-form-label" for="full-name">Full name <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <input class="mg-form-input" type="text" id="full-name" name="full_name" autocomplete="name" required />
       </div>
 
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="email">Email address</label>
+        <label class="mg-form-label" for="email">Email address <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <input class="mg-form-input" type="email" id="email" name="email" autocomplete="email" aria-describedby="email-help" required />
         <p class="mg-form-help" id="email-help">This address is only used to respond to your inquiry.</p>
       </div>
@@ -2944,14 +2949,14 @@ npm run build</code></pre>
       </fieldset>
 
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="message">Message</label>
+        <label class="mg-form-label" for="message">Message <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <textarea class="mg-form-textarea" id="message" name="message" rows="6" aria-describedby="message-help" required></textarea>
         <p class="mg-form-help" id="message-help">Max 2000 characters.</p>
       </div>
 
       <div class="mg-form-check">
         <input class="mg-form-check__input mg-form-check__input--checkbox" type="checkbox" id="privacy" name="privacy" required />
-        <label class="mg-form-check__label" for="privacy">I agree to the <a href="/privacy">privacy policy</a></label>
+        <label class="mg-form-check__label" for="privacy">I agree to the <a href="/privacy">privacy policy</a> <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
       </div>
 
       <div style="margin-top: 2rem;">

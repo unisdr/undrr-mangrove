@@ -43,6 +43,15 @@ export const Disabled = {
   args: { disabled: true },
 };
 
+// The marker follows the locale toolbar through the React Aria locale.
+export const Required = {
+  args: { required: true },
+};
+
+export const Optional = {
+  args: { optional: true },
+};
+
 export const InDrawer = {
   render: args => {
     const [open, setOpen] = useState(false);
