@@ -16,6 +16,7 @@ The `Drawer` component provides an accessible off-canvas drawer and floating pan
 - **Accessibility**: `role="dialog"` named by the title, `aria-modal` while a backdrop drawer is open, focus moves to the close button on open, Tab stays inside a modal drawer, focus returns to the trigger on close, and Escape closes it. In React, a nested popup can call `event.preventDefault()` when it handles Escape. Focus then stays in the drawer until the next unhandled Escape. A closed drawer is `inert` and hidden, so its controls cannot be reached.
 - **Content safety**: string `children` and `footer` render as plain text. Server-rendered markup goes through `bodyHtml` / `footerHtml`, which are sanitised with DOMPurify.
 - **Translations**: the close button label comes from `labels.closeLabel`.
+- **Popups in the body**: the body is `position: relative`, so an absolutely positioned popup inside it, such as a ComboBox list hosted there with `popoverContainer`, scrolls with the body and is clipped by it.
 
 ## Storybook variations
 
@@ -292,6 +293,8 @@ explains language matching, fallback, direction and hydration precedence.
 for consumers needing the same strings outside React.
 
 ## Changelog
+
+- **1.2.2**, 2026-12-21 ([#1619](https://github.com/unisdr/undrr-mangrove/pull/1619)): The drawer and floating panel bodies are `position: relative`. A popup hosted in the body, such as a ComboBox list, now scrolls with the body instead of staying where it opened, so scrolling the body no longer closes it. Absolutely positioned content inside the body is now placed against the body, not the drawer, so it scrolls with the body and is clipped at its edges.
 
 - **1.2.1**, 2026-12-16 ([#1088](https://github.com/unisdr/undrr-mangrove/pull/1088)) — React drawers and floating panels stay open when a nested control consumes Escape with `preventDefault()`.
 

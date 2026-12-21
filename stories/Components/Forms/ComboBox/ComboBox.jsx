@@ -152,7 +152,8 @@ export function ComboBox({
       const next = getPopoverFit(popoverContainer, fieldRef.current, popover);
       setFit(current =>
         current?.placement === next?.placement &&
-        current?.maxHeight === next?.maxHeight
+        current?.maxHeight === next?.maxHeight &&
+        current?.extendsBoundary === next?.extendsBoundary
           ? current
           : next
       );
@@ -226,7 +227,20 @@ export function ComboBox({
         </Button>
       </div>
       <Popover
-        className="mg-combobox__popover"
+        // React Aria caps the list's height at the viewport space beside the
+        // field, so it cannot extend a short box's scroll area. The modifier
+        // replaces that cap with the fitted height, and React Aria writes
+        // max-height straight onto the node, so it needs a custom property.
+        className={
+          fit?.extendsBoundary
+            ? 'mg-combobox__popover mg-combobox__popover--extends-scroll-area'
+            : 'mg-combobox__popover'
+        }
+        style={
+          fit?.extendsBoundary
+            ? { '--mg-combobox-popover-max-block-size': `${fit.maxHeight}px` }
+            : undefined
+        }
         ref={popoverNode}
         offset={POPOVER_OFFSET}
         UNSTABLE_portalContainer={popoverContainer}
@@ -235,7 +249,11 @@ export function ComboBox({
         // but React Aria's locale is not, it then lines the list up with the
         // input's left edge, 44px in from the field's, where the button is.
         triggerRef={fieldRef}
-        {...(fit && { ...fit, shouldFlip: false })}
+        {...(fit && {
+          placement: fit.placement,
+          maxHeight: fit.maxHeight,
+          shouldFlip: false,
+        })}
         {...(direction && {
           placement: getPhysicalPlacement(
             fit?.placement || 'bottom start',

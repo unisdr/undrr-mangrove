@@ -46,7 +46,12 @@
     }
   }
 
+  // The body is the positioning parent of its content, so an absolutely
+  // positioned popup, such as a ComboBox list, scrolls with the body and is
+  // clipped by it. Positioned against the drawer, the list stayed put while
+  // the body scrolled, and React Aria closed it.
   &__body {
+    position: relative;
     padding: var(--mg-spacing-200);
     overflow-y: auto;
   }

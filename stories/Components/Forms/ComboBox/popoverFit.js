@@ -45,7 +45,11 @@ export const POPOVER_OFFSET = 8;
  * @param {Element} [container] Host element for the suggestion list portal
  * @param {Element} [field] Element the list is anchored to
  * @param {Element} [popover] Rendered list, used for its natural height
- * @returns {{placement: string, maxHeight: number} | null} Null when nothing clips the list or neither side has room
+ * @returns {{placement: string, maxHeight: number, extendsBoundary?: boolean} | null}
+ *   Null when nothing clips the list, or when neither side has room and the
+ *   list is positioned outside the clipping ancestor. `extendsBoundary` means
+ *   the list extends the ancestor's scroll area, above or below the field,
+ *   and `maxHeight` must override React Aria's viewport cap.
  */
 export function getPopoverFit(container, field, popover) {
   const boundary = getPopoverBoundary(container);
@@ -70,7 +74,48 @@ export function getPopoverFit(container, field, popover) {
   // zoom: let the list extend the boundary's scroll area instead.
   const option = popover.querySelector('[role="option"]');
   const minimum = Math.min(wanted, 2 * (option?.offsetHeight || 0));
-  if (Math.max(above, below) < minimum) return null;
+  if (Math.max(above, below) < minimum) {
+    // Positioned against something outside the boundary, the list is not
+    // clipped by it, and React Aria fits it to the viewport as before.
+    const parent = getPositionedParent(popover);
+    if (!parent || !boundary.contains(parent)) return null;
+    // Positioned inside the boundary, the list can only be seen where the
+    // boundary can scroll to. Above the field that is the content above it,
+    // which runs out at the top of a Drawer body or a dialog that is not
+    // scrolled. Below, the list extends the scroll area.
+    const reachable = Math.floor(
+      anchor.top - (rect.top + boundary.clientTop) + boundary.scrollTop - gap
+    );
+    // React Aria caps the list at the viewport space beside the field when
+    // it opens, which can be less than one option. Instead, keep the list
+    // short enough that the field and the list fit in the box together, so
+    // the field stays in view while the arrow keys move through the list,
+    // but always tall enough for one option.
+    const { paddingTop, paddingBottom } = view.getComputedStyle(popover);
+    const oneOption = Math.ceil(
+      (option?.offsetHeight || 0) +
+        wanted -
+        popover.scrollHeight +
+        (parseFloat(paddingTop) || 0) +
+        (parseFloat(paddingBottom) || 0)
+    );
+    const beside = Math.max(
+      Math.floor(boundary.clientHeight - anchor.height - POPOVER_OFFSET),
+      oneOption
+    );
+    if (reachable >= minimum) {
+      return {
+        placement: 'top start',
+        maxHeight: Math.min(reachable, beside),
+        extendsBoundary: true,
+      };
+    }
+    return {
+      placement: 'bottom start',
+      maxHeight: beside,
+      extendsBoundary: true,
+    };
+  }
   if (wanted <= below || below >= above) {
     return { placement: 'bottom start', maxHeight: Math.max(below, 0) };
   }
@@ -93,24 +138,34 @@ export function getPopoverFit(container, field, popover) {
  * @returns {boolean} True when the list moves with the field
  */
 export function scrollCarriesPopover(target, field, popover) {
-  const anchor = popover?.offsetParent;
-  if (
-    !anchor ||
-    !field ||
-    target?.nodeType !== 1 ||
-    popover.contains(target) ||
-    !anchor.contains(field) ||
-    !target.contains(anchor)
-  ) {
-    return false;
-  }
+  const anchor = getPositionedParent(popover);
+  return Boolean(
+    anchor &&
+    field &&
+    target?.nodeType === 1 &&
+    !popover.contains(target) &&
+    anchor.contains(field) &&
+    target.contains(anchor)
+  );
+}
+
+/**
+ * Finds the element the open list is positioned against, its containing
+ * block.
+ *
+ * @param {HTMLElement} [popover] Open list
+ * @returns {Element | null} The positioned ancestor, or null for the viewport
+ */
+function getPositionedParent(popover) {
+  const parent = popover?.offsetParent;
+  if (!parent) return null;
   // offsetParent falls back to <body>, or to a table cell, when nothing
   // positions the list. The list is then positioned against the viewport or
   // a box further out, and does not scroll with them.
-  if (!anchor.matches('body, table, td, th')) return true;
+  if (!parent.matches('body, table, td, th')) return parent;
   const { position } =
-    anchor.ownerDocument.defaultView.getComputedStyle(anchor);
-  return Boolean(position) && position !== 'static';
+    parent.ownerDocument.defaultView.getComputedStyle(parent);
+  return position && position !== 'static' ? parent : null;
 }
 
 /**
