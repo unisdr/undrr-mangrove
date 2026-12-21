@@ -170,6 +170,21 @@ export const StackedAsFaq = {
     />
   ),
   name: 'Stacked as FAQ',
+  play: async ({ canvasElement }) => {
+    // Limit document-wide search and selection changes to the browser suite.
+    if (import.meta.env.MODE !== 'test') return;
+    const panel = canvasElement.querySelector('[hidden="until-found"]');
+    await expect(panel).not.toBeNull();
+    await expect(getComputedStyle(panel).display).not.toBe('none');
+    await expect(panel.offsetHeight).toBe(0);
+    try {
+      await expect(
+        window.find('voluntary, non-binding', false, false, true)
+      ).toBe(true);
+    } finally {
+      window.getSelection()?.removeAllRanges();
+    }
+  },
 };
 
 export const StackedSingleOpen = {

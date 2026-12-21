@@ -1,0 +1,14 @@
+// ARISE theme — runtime CSS custom property overrides.
+// Applied when .mg-theme-arise is present on <body> or a wrapping element.
+// ---------------------------------------------------------------------
+// Every token in this block is generated from tokens/arise.yaml, merged over
+// tokens/mangrove.yaml and tokens/undrr.yaml.
+@use "generated/tokens-arise" as *;
+@use "tokens-tabs" as *;
+@use "control-tokens" as *;
+
+.mg-theme-arise {
+  @include mg-tokens-tabs;
+  @include mg-tokens-arise;
+  @include mg-control-tokens;
+}
