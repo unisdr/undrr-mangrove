@@ -6,6 +6,11 @@
 @use "../../assets/scss/mixins" as *;
 
 .mg-dialog {
+  // Override hook for the transactional mode's gap from every viewport edge.
+  // 16px by default; no spacing step equals 16px. Set it on .mg-dialog in a
+  // scoped rule. The reading dialog keeps its own spacing.
+  --mg-dialog-viewport-gap: 1rem;
+
   box-sizing: border-box;
   position: fixed;
   inline-size: min(40rem, calc(100% - var(--mg-spacing-400)));
@@ -73,11 +78,10 @@
 
   // Transactional mode only. The reading dialog above is unchanged.
   &--transactional {
-    // 16px clearance on every side. No spacing step equals 16px, and rem
-    // keeps the clearance proportional when text is enlarged.
-    inline-size: min(40rem, calc(100% - 2rem));
-    max-inline-size: calc(100% - 2rem);
-    max-block-size: calc(100% - 2rem);
+    // The same gap on every side. Max inline size overrides the UA default.
+    inline-size: min(40rem, calc(100% - 2 * var(--mg-dialog-viewport-gap)));
+    max-inline-size: calc(100% - 2 * var(--mg-dialog-viewport-gap));
+    max-block-size: calc(100% - 2 * var(--mg-dialog-viewport-gap));
   }
 
   &__footer {
@@ -102,11 +106,11 @@
     position: sticky;
   }
 
-  // Short viewports, including 400% zoom on 1280x720, scroll the dialog as
+  // Short viewports, including 400% zoom on 1280x720, scroll every dialog as
   // one surface even before the enhancer measures (WCAG 1.4.10 reflow).
   @media (height <= 30rem) {
-    &--transactional#{&}--sticky-header &__header,
-    &--transactional#{&}--sticky-footer &__footer {
+    &--sticky-header &__header,
+    &--sticky-footer &__footer {
       position: static;
     }
   }

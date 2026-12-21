@@ -6,6 +6,18 @@ const CLOSE = Symbol.for('@undrr/mangrove/dialog-close');
 import { lockDialogScroll } from './dialog-scroll-lock.js';
 const SELECTOR = '[data-mg-dialog]';
 const BEFORE_CLOSE = 'mg-dialog:beforeclose';
+const CLOSED = 'mg-dialog:close';
+
+// Announce a completed close. `native` covers routes the module did not start,
+// such as a method="dialog" form or a direct close() call.
+function announceClose(root, { reason = 'native', source } = {}) {
+  root.dispatchEvent(
+    new CustomEvent(CLOSED, {
+      bubbles: true,
+      detail: { reason, ...(source ? { source } : {}) },
+    })
+  );
+}
 
 function elements(scope) {
   return [
@@ -89,12 +101,17 @@ export function mgDialog(scope = document) {
     let release;
     let opener;
     let pointerOutside = false;
+    let closing;
+    let silent = false;
     const finish = event => {
       if (event && dialog.open) return;
       if (!release) return;
       release();
       release = undefined;
       if (opener?.isConnected) opener.focus({ preventScroll: true });
+      const detail = closing;
+      closing = undefined;
+      if (!silent) announceClose(root, detail);
     };
     const open = () => {
       // Native close events are queued: settle a prior close before reopening.
@@ -116,9 +133,17 @@ export function mgDialog(scope = document) {
       const initial = dialog.querySelector('[data-mg-dialog-initial-focus]');
       (initial || close).focus({ preventScroll: true });
     };
-    const dismiss = () => {
-      if (dialog.open) dialog.close();
+    const dismiss = (reason, source) => {
+      if (dialog.open) {
+        closing = { reason, source };
+        dialog.close();
+      }
       finish();
+    };
+    const closeClick = event => dismiss('close-button', event.currentTarget);
+    // Native Escape and other close requests close a reading dialog directly.
+    const cancel = () => {
+      closing = { reason: 'escape' };
     };
     const outside = event => {
       const rect = dialog.getBoundingClientRect();
@@ -134,27 +159,31 @@ export function mgDialog(scope = document) {
       pointerOutside = outside(event);
     };
     const click = event => {
-      if (pointerOutside && outside(event)) dismiss();
+      if (pointerOutside && outside(event)) dismiss('backdrop');
       pointerOutside = false;
     };
     trigger.addEventListener('click', open);
     for (const button of closeButtons)
-      button.addEventListener('click', dismiss);
+      button.addEventListener('click', closeClick);
+    dialog.addEventListener('cancel', cancel);
     dialog.addEventListener('close', finish);
     dialog.addEventListener('pointerdown', pointerdown);
     dialog.addEventListener('click', click);
     root[CLOSE] = () => {
-      dismiss();
+      dismiss('programmatic');
       return true;
     };
     root[KEY] = () => {
       const restoreFocus =
         dialog.contains(doc.activeElement) || doc.activeElement === trigger;
       observer?.disconnect();
+      // Teardown is not a user close, so it announces nothing.
+      silent = true;
       dismiss();
       trigger.removeEventListener('click', open);
       for (const button of closeButtons)
-        button.removeEventListener('click', dismiss);
+        button.removeEventListener('click', closeClick);
+      dialog.removeEventListener('cancel', cancel);
       dialog.removeEventListener('close', finish);
       dialog.removeEventListener('pointerdown', pointerdown);
       dialog.removeEventListener('click', click);
@@ -247,12 +276,17 @@ function transactional(root) {
   trigger.setAttribute('aria-haspopup', 'dialog');
   let release;
   let opener;
+  let closing;
+  let silent = false;
   const finish = event => {
     if (event && dialog.open) return;
     if (!release) return;
     release();
     release = undefined;
     if (opener?.isConnected) opener.focus({ preventScroll: true });
+    const detail = closing;
+    closing = undefined;
+    if (!silent) announceClose(root, detail);
   };
   const initialFocus = () => {
     const authored = dialog.querySelector('[data-mg-dialog-initial-focus]');
@@ -315,6 +349,7 @@ function transactional(root) {
       })
     );
     if (!allowed || !dialog.open) return !dialog.open;
+    closing = { reason, source };
     dialog.close();
     finish();
     return true;
@@ -332,7 +367,10 @@ function transactional(root) {
   // non-cancellable cancel for a repeated request without user activation;
   // the dialog then closes regardless, so do not ask a question it ignores.
   const cancel = event => {
-    if (!event.cancelable) return;
+    if (!event.cancelable) {
+      closing = { reason: 'escape' };
+      return;
+    }
     event.preventDefault();
     requestClose('escape');
   };
@@ -347,7 +385,8 @@ function transactional(root) {
     const restoreFocus =
       dialog.contains(doc.activeElement) || doc.activeElement === trigger;
     observer?.disconnect();
-    // Teardown is not a user dismissal, so it does not ask beforeclose.
+    // Teardown is not a user dismissal: no beforeclose and no close event.
+    silent = true;
     if (dialog.open) dialog.close();
     finish();
     trigger.removeEventListener('click', open);

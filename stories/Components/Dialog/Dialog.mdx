@@ -110,19 +110,20 @@ There is no shipped Dialog Gutenberg block or validated editor round trip. A hos
 - The title’s dual-band focus ring sits outside its text box, within the header padding, so the coloured band does not overlap glyphs.
 - Focus goes to `data-mg-dialog-initial-focus` when supplied, otherwise Close. A reading heading needs `tabindex="-1"`. Focus returns to the opening control when it remains connected. Removing that opener requires the host to select a sensible next focus target.
 - The document root is scroll-locked while any Dialog instance is open. The last close restores the authored inline overflow declarations, including independent axes and priorities; unrelated inline style changes remain intact. This lock coordinates instances of this primitive; simultaneously opening unrelated overlay systems is outside its contract.
-- Long content scrolls within one viewport-bounded surface. With `ResizeObserver` support, the header and Close stay sticky only while the measured header occupies at most half the dialog viewport. Constrained heights or enlarged text use a normal-flow header so it cannot cover the reading area; Close remains reachable by keyboard, and Escape still dismisses the modal. The same safe normal-flow fallback applies without `ResizeObserver`. Measurements respond to viewport, font and header-content changes without moving focus or resetting scroll. Logical properties follow RTL. The page must provide fitting content; very wide tables or fixed-width embedded media need their own accessible overflow treatment.
+- Long content scrolls within one viewport-bounded surface. With `ResizeObserver` support, the header and Close stay sticky only while the measured header occupies at most half the dialog viewport. From 0.2.0, the header is never sticky when the viewport is `30rem` tall or less, which includes 400% zoom on a 1280×720 screen. Constrained heights or enlarged text use a normal-flow header so it cannot cover the reading area; Close remains reachable by keyboard, and Escape still dismisses the modal. The same safe normal-flow fallback applies without `ResizeObserver`. Measurements respond to viewport, font and header-content changes without moving focus or resetting scroll. Logical properties follow RTL. The page must provide fitting content; very wide tables or fixed-width embedded media need their own accessible overflow treatment.
 - Opening and closing are immediate with no animation, so reduced motion needs no alternate transition. Borders remain explicit under forced colours. Native dialog support and top-layer focus require real-browser checks; jsdom tests cannot prove them.
+- From 0.2.0, every close dispatches a non-cancellable `mg-dialog:close` event on the root, with the reason, for example `'backdrop'` or `'escape'`. See [Close events](#close-events).
 - Destroying restores the same content nodes and original hidden states rather than cloning controls or losing their state. If focus was in the enhancement and its opener becomes hidden, focus moves to the restored disclosure summary; unrelated focus is preserved. A failure to show a modal restores and opens the disclosure.
 
 ## CSS and JavaScript references
 
-The shared geometry and theme colour roles come from `dialog.scss`. The header wraps its Close control when the title and translated label need more room; both remain readable without collapsing the title column. The automatically managed `mg-dialog--sticky-header` class is internal enhancement state, not an authored styling API. The backdrop reads the existing complete-colour `--mg-color-modal-scrim` token directly, matching the citation dialog surface contract. There are no new public component properties; ordinary theme tokens supply colour, spacing, radius and typography. Use a narrowly scoped wrapper for report expression and preserve the bounded scrolling, readable contrast and focus states.
+The shared geometry and theme colour roles come from `dialog.scss`. The header wraps its Close control when the title and translated label need more room; both remain readable without collapsing the title column. The automatically managed `mg-dialog--sticky-header` class is internal enhancement state, not an authored styling API. The backdrop reads the existing complete-colour `--mg-color-modal-scrim` token directly, matching the citation dialog surface contract. The reading dialog has no public component properties of its own; ordinary theme tokens supply colour, spacing, radius and typography. Transactional mode adds one override hook, [`--mg-dialog-viewport-gap`](#css-reference). Use a narrowly scoped wrapper for report expression and preserve the bounded scrolling, readable contrast and focus states.
 
 The module exports `mgDialog`, `mgDialogDestroy` and `mgDialogClose` (added in component version 0.2.0). It does not refactor Drawer, ShareButtons or CiteThis, whose existing APIs remain independent.
 
 ## Transactional mode
 
-Transactional mode is for a short edit form or a confirmation, such as **Cancel** and **Save changes**, or **Cancel** and **Delete event**. It is opt-in: set `data-mg-dialog="transactional"` on the root. Any other value, including the empty attribute, is the reading dialog described above, and its markup and behaviour are unchanged.
+Transactional mode is for a short edit form or a confirmation, such as **Cancel** and **Save changes**, or **Cancel** and **Delete event**. It is opt-in: set `data-mg-dialog="transactional"` on the root. Any other value, including the empty attribute, is the reading dialog described above.
 
 <Canvas of={Stories.EditForm} story={{ inline: false, height: '600px' }} />
 <Canvas
@@ -152,8 +153,8 @@ These examples are in English only. The locale toolbar changes their direction b
 - **No backdrop dismiss.** Pressing outside the dialog does nothing, so a stray click cannot lose a half-finished edit. Escape, **Close** and **Cancel** still close it.
 - **Cancellable close.** Escape, every `data-mg-dialog-close` control and `mgDialogClose(root)` dispatch `mg-dialog:beforeclose` first. Call `event.preventDefault()` to keep the dialog open.
 - **Destructive confirmations only** use `role="alertdialog"`. Edit dialogs keep the native `dialog` role.
-- **16px clearance** from every viewport edge.
-- **Header and footer pin together, or not at all.** They stay pinned only while together they use at most half the dialog height, and never when the viewport is under `30rem` tall. Otherwise the whole dialog scrolls as one surface (WCAG 1.4.10). At 400% zoom on a 1280×720 screen, the content keeps its height and the footer actions stay reachable.
+- **16px clearance** from every viewport edge by default. Override it with `--mg-dialog-viewport-gap`.
+- **Header and footer pin together, or not at all.** They stay pinned only while together they use at most half the dialog height, and never when the viewport is `30rem` tall or less. The reading dialog's header follows the same `30rem` rule. Otherwise the whole dialog scrolls as one surface (WCAG 1.4.10). At 400% zoom on a 1280×720 screen, the content keeps its height and the footer actions stay reachable.
 - **No disclosure fallback.** See [Without JavaScript](#without-javascript).
 
 ### Markup
@@ -289,7 +290,16 @@ A transactional dialog cannot fall back to an open `<details>`: a form or a conf
 
 If `showModal()` fails, the module restores the authored markup, and a link trigger then follows its link.
 
-### The `mg-dialog:beforeclose` event
+### Close events
+
+Transactional mode uses two events, both dispatched on the root element. They bubble, so you can listen on the root or on `document`.
+
+| Event                   | When                                                                 | Cancellable                                   | Modes                     |
+| ----------------------- | -------------------------------------------------------------------- | --------------------------------------------- | ------------------------- |
+| `mg-dialog:beforeclose` | Before Escape, a `data-mg-dialog-close` control or `mgDialogClose()` | Yes. `preventDefault()` keeps the dialog open | Transactional only        |
+| `mg-dialog:close`       | After the dialog has closed                                          | No                                            | Transactional and reading |
+
+#### `mg-dialog:beforeclose`
 
 The module dispatches a `CustomEvent` named `mg-dialog:beforeclose` on the root element before every dismissal. It bubbles and is cancellable.
 
@@ -321,7 +331,7 @@ function discard() {
 }
 ```
 
-`mgDialogClose(root)` returns `true` when the dialog is closed afterwards and `false` when a listener kept it open, or the root is not enhanced. On a reading dialog it closes straight away, with no event.
+`mgDialogClose(root)` returns `true` when the dialog is closed afterwards and `false` when a listener kept it open, or the root is not enhanced. On a reading dialog it closes straight away, with no `beforeclose`.
 
 These do not dispatch `beforeclose`:
 
@@ -329,7 +339,26 @@ These do not dispatch `beforeclose`:
 - `mgDialogDestroy(scope)`, which tears the enhancement down.
 - Calling `close()` on the `<dialog>` element yourself. Use `mgDialogClose(root)` instead.
 
-The dialog keeps its content in the page when it closes, so form values remain until the application resets them.
+#### `mg-dialog:close`
+
+The module dispatches `mg-dialog:close` on the root once the dialog has closed, the scroll lock is released and focus is back on the trigger. It is not cancellable. Both modes dispatch it, so the reading dialog gains this event too.
+
+| `event.detail` | Value                                                                                                                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reason`       | The same values as `beforeclose`: `'escape'`, `'close-button'` or `'programmatic'`. A reading dialog can also report `'backdrop'`. `'native'` means the dialog closed by a route the module did not start, such as a `method="dialog"` form or a direct `close()` call. |
+| `source`       | The `data-mg-dialog-close` control, when `reason` is `'close-button'`.                                                                                                                                                                                                  |
+
+It is not dispatched when `beforeclose` was cancelled, when the dialog never opened, or when `mgDialogDestroy(scope)` tears down an open dialog.
+
+The dialog keeps its content in the page when it closes, so form values remain until the application resets them. Reset the form here when every close, not only Discard, should start the next edit afresh:
+
+```js
+root.addEventListener('mg-dialog:close', event => {
+  if (event.detail.reason === 'programmatic') return; // Saved: the app already updated the form.
+  root.querySelector('form').reset();
+  dirty = false;
+});
+```
 
 ### Escape and the browser close watcher
 
@@ -357,9 +386,16 @@ Close requests that are not key presses, such as the Android back gesture, still
 | `mg-dialog--transactional` | Set by the module. Applies the 16px clearance and the short-viewport rule.  |
 | `mg-dialog--sticky-footer` | Set by the module while the footer fits. Internal state, not a styling API. |
 
+| Custom property            | Default       | Purpose                                                                                                                                                                                                                                   |
+| -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--mg-dialog-viewport-gap` | `1rem` (16px) | Gap between a transactional dialog and every viewport edge. It is declared on `.mg-dialog`, so set it there in a scoped rule, for example `.my-app .mg-dialog { --mg-dialog-viewport-gap: 0.5rem; }`. The reading dialog does not use it. |
+
 ## Changelog
 
-- **0.2.0**, 2026-12-21 ([#1604](https://github.com/unisdr/undrr-mangrove/pull/1604)): Added an opt-in transactional mode with `data-mg-dialog="transactional"`. It adds a footer for actions, ignores backdrop presses and dispatches a cancellable `mg-dialog:beforeclose` event for Escape, Close controls and the new `mgDialogClose(root)`. `data-mg-dialog-destructive` sets `role="alertdialog"` and starts focus on Cancel. Header and footer stop pinning on short viewports, so the dialog scrolls as one surface at 400% zoom. Without JavaScript, the content stays hidden and the trigger can link to a server-rendered page. The reading dialog is unchanged. A new browser gate, `yarn test:dialog-browser`, checks repeated Escape presses, backdrop behaviour and reflow in Chromium.
+- **0.2.0**, 2026-12-21 ([#1604](https://github.com/unisdr/undrr-mangrove/pull/1604)): Added an opt-in transactional mode with `data-mg-dialog="transactional"`. It adds a footer for actions, ignores backdrop presses and dispatches a cancellable `mg-dialog:beforeclose` event for Escape, Close controls and the new `mgDialogClose(root)`. `data-mg-dialog-destructive` sets `role="alertdialog"` and starts focus on Cancel. Header and footer stop pinning on short viewports, so the dialog scrolls as one surface at 400% zoom. The viewport gap defaults to 16px and is overridable with `--mg-dialog-viewport-gap`. Without JavaScript, the content stays hidden and the trigger can link to a server-rendered page.
+  - **Visible change to the reading dialog:** its sticky header now stops being sticky when the viewport is `30rem` tall or less, including 400% zoom on a 1280×720 screen. Nothing else about its markup or dismissal changes.
+  - Both modes dispatch a non-cancellable `mg-dialog:close` event on the root after the dialog closes, with `detail.reason` (and `detail.source` for Close controls). Use it to reset a form.
+  - A new browser gate, `yarn test:dialog-browser`, checks repeated Escape presses, backdrop behaviour, close events and reflow in Chromium.
 - **0.1.2**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Documentation only. Added application-level guidance for transactional and confirmation dialogs (inline footer discard confirmation over stacked modals, blocked-delete copy with a single Close button and focus plus `aria-labelledby` updates in two-screen single dialogs) while leaving `dialog.js` and the reading primitive defaults unchanged.
 - **0.1.1**, 2026-11-12 ([undrr/web-backlog#3314](https://gitlab.com/undrr/web-backlog/-/work_items/3314)): The scroll lock moved into `js/dialog-scroll-lock.js`, which `js/dialog.js` imports and the search download modal shares, so the two do not undo each other's lock. Sites that copy `js/dialog.js` must copy both files. Dialog behaviour is unchanged.
 - **0.1.0**, 2026-10-29 ([#1435](https://github.com/unisdr/undrr-mangrove/pull/1435)): Added an experimental native dialog enhancement with authored disclosure fallback, short-message and long-reading examples, cleanup and lifecycle tests. Red-team checks cover queued close/reopen, trigger focus return, independent overflow axes/priorities, restored disclosure focus, multiple Close controls and safe fallback for unsupported nested roots. The title uses an outward focus ring to preserve text contrast when focused. Contribution review adds responsive expanded-label header geometry, the shared modal scrim role, locale-driven authored fixtures, generated copyable HTML, and an explicit unreleased local-build metadata recipe. Follow-up is tracked in [#1432](https://github.com/unisdr/undrr-mangrove/issues/1432).

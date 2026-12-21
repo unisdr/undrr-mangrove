@@ -28,6 +28,30 @@ async function open(page, story, { rtl = false } = {}) {
 
 const isOpen = page => page.locator('dialog').evaluate(dialog => dialog.open);
 
+// Record mg-dialog:close reasons; native close events are asynchronous.
+const recordCloses = page =>
+  page.evaluate(() => {
+    window.mgCloses = [];
+    document.addEventListener('mg-dialog:close', event =>
+      window.mgCloses.push(event.detail.reason)
+    );
+  });
+const closes = page =>
+  page
+    .waitForFunction(() => window.mgCloses)
+    .then(() => page.evaluate(() => window.mgCloses));
+
+// Computed header and footer positions of the open dialog.
+const chrome = page =>
+  page.locator('dialog').evaluate(dialog => ({
+    sticky: dialog.classList.contains('mg-dialog--sticky-header'),
+    header: getComputedStyle(dialog.querySelector('.mg-dialog__header'))
+      .position,
+    footer: dialog.querySelector('.mg-dialog__footer')
+      ? getComputedStyle(dialog.querySelector('.mg-dialog__footer')).position
+      : null,
+  }));
+
 try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
@@ -35,6 +59,7 @@ try {
 
   // Repeated trusted Escape presses never bypass a blocking listener.
   await open(page, 'unsaved-changes');
+  await recordCloses(page);
   await page.getByRole('textbox', { name: 'Full name' }).fill('Amina D.');
   for (let press = 0; press < 3; press += 1) {
     await page.keyboard.press('Escape');
@@ -53,6 +78,8 @@ try {
   assert.equal(await isOpen(page), true, 'Repeated Escape closed the dialog');
   await page.getByRole('button', { name: 'Discard changes' }).click();
   assert.equal(await isOpen(page), false);
+  // Cancelled attempts announce nothing; the discard closes programmatically.
+  assert.deepEqual(await closes(page), ['programmatic']);
   assert.equal(
     await page.evaluate(() => document.activeElement.textContent.trim()),
     'Edit contact details'
@@ -60,22 +87,28 @@ try {
 
   // No backdrop dismiss in transactional mode; a clean Escape closes it.
   await open(page, 'edit-form');
+  await recordCloses(page);
   await page.mouse.click(4, 4);
   assert.equal(await isOpen(page), true, 'Backdrop closed transactional');
   await page.keyboard.press('Escape');
   assert.equal(await isOpen(page), false, 'Clean Escape did not close');
+  assert.deepEqual(await closes(page), ['escape']);
 
   // The reading dialog keeps backdrop and Escape dismissal.
   await open(page, 'long-reading');
+  await recordCloses(page);
   assert.equal(
     await page.locator('dialog').getAttribute('class'),
     'mg-dialog mg-dialog--sticky-header'
   );
+  assert.equal((await chrome(page)).header, 'sticky');
   await page.mouse.click(4, 4);
   assert.equal(await isOpen(page), false, 'Backdrop did not close reading');
   await page.locator('[data-mg-dialog-trigger]').click();
   await page.keyboard.press('Escape');
   assert.equal(await isOpen(page), false, 'Escape did not close reading');
+  await page.waitForFunction(() => window.mgCloses.length === 2);
+  assert.deepEqual(await closes(page), ['backdrop', 'escape']);
 
   // Destructive confirmation: alertdialog starting on Cancel.
   await open(page, 'destructive-confirmation');
@@ -104,6 +137,23 @@ try {
   }));
   assert.deepEqual(roomy, { header: 'sticky', footer: 'sticky' });
   await page.close();
+
+  // 1280x400 is under 30rem tall. The measured rule would still pin the
+  // chrome (the sticky class stays), but the media query unpins it, in the
+  // reading dialog as well as the transactional one.
+  const short = await browser.newPage({
+    viewport: { width: 1280, height: 400 },
+  });
+  for (const story of ['long-reading', 'edit-form']) {
+    await open(short, story);
+    const result = await chrome(short);
+    // The long reading header is small enough for the measured rule.
+    if (story === 'long-reading')
+      assert.equal(result.sticky, true, `${story}: measured rule unpinned`);
+    assert.equal(result.header, 'static', `${story}: header pinned`);
+    if (result.footer) assert.equal(result.footer, 'static');
+  }
+  await short.close();
 
   // 400% zoom on 1280x720 is a 320x180 CSS px viewport.
   for (const rtl of [false, true]) {
@@ -145,6 +195,8 @@ try {
         if (rect.bottom > innerHeight || rect.top < 0)
           throw new Error('Focused Save is outside the viewport');
       });
+    await open(zoomed, 'long-reading', { rtl });
+    assert.equal((await chrome(zoomed)).header, 'static');
     await zoomed.close();
   }
   console.log('Dialog browser gate passed');

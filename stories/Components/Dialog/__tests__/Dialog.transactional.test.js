@@ -61,6 +61,15 @@ const record = ({ block = false } = {}) => {
   });
   return events;
 };
+const closed = () => {
+  const events = [];
+  root().addEventListener('mg-dialog:close', event => events.push(event));
+  return events;
+};
+const reasons = events =>
+  events.map(({ detail }) =>
+    detail.source ? [detail.reason, detail.source] : detail.reason
+  );
 const click = (element, init = {}) => {
   const event = new MouseEvent('click', {
     bubbles: true,
@@ -376,7 +385,167 @@ describe('backdrop', () => {
   });
 });
 
-describe('reading mode is unchanged', () => {
+describe('close event', () => {
+  test.each([
+    ['escape', () => escape(), null],
+    ['close-button', () => closes()[1].click(), 1],
+    ['programmatic', () => mgDialogClose(root()), null],
+  ])(
+    'transactional %s fires one non-cancellable close after the dialog closed',
+    (reason, act, button) => {
+      mgDialog();
+      trigger().focus();
+      click(trigger());
+      const events = [];
+      root().addEventListener('mg-dialog:close', event => {
+        events.push({
+          event,
+          open: dialog().open,
+          focus: document.activeElement,
+          lock: document.documentElement.style.overflow,
+        });
+      });
+      act();
+      expect(events).toHaveLength(1);
+      const [{ event, open, focus, lock }] = events;
+      expect(event.cancelable).toBe(false);
+      expect(event.bubbles).toBe(true);
+      expect(event.detail.reason).toBe(reason);
+      if (button !== null) expect(event.detail.source).toBe(closes()[button]);
+      else expect(event.detail).not.toHaveProperty('source');
+      // The dialog is closed, the lock released and focus returned first.
+      expect(open).toBe(false);
+      expect(lock).toBe('');
+      expect(focus).toBe(trigger());
+    }
+  );
+
+  test('no close event when beforeclose is cancelled', () => {
+    mgDialog();
+    click(trigger());
+    record({ block: true });
+    const events = closed();
+    escape();
+    closes()[0].click();
+    mgDialogClose(root());
+    expect(events).toHaveLength(0);
+  });
+
+  test('no close event when the dialog never opened', () => {
+    mgDialog();
+    const events = closed();
+    expect(mgDialogClose(root())).toBe(true);
+    dialog().dispatchEvent(new Event('close'));
+    mgDialogDestroy();
+    expect(events).toHaveLength(0);
+  });
+
+  test('destroying an open dialog does not announce a close', () => {
+    mgDialog();
+    click(trigger());
+    const events = closed();
+    mgDialogDestroy();
+    expect(events).toHaveLength(0);
+  });
+
+  test('a non-cancellable native cancel closes with reason escape', () => {
+    mgDialog();
+    click(trigger());
+    const events = closed();
+    dialog().dispatchEvent(new Event('cancel', { cancelable: false }));
+    dialog().close();
+    expect(reasons(events)).toEqual(['escape']);
+  });
+
+  test('a close the module did not start is reported as native', () => {
+    mgDialog();
+    click(trigger());
+    const events = closed();
+    dialog().close();
+    expect(reasons(events)).toEqual(['native']);
+  });
+
+  test('a form reset in the close listener clears the edit for the next open', () => {
+    mgDialog();
+    click(trigger());
+    root().addEventListener('mg-dialog:close', () =>
+      root().querySelector('form').reset()
+    );
+    document.getElementById('edit-name').value = 'Edited';
+    closes()[1].click();
+    click(trigger());
+    expect(document.getElementById('edit-name').value).toBe('Delta');
+  });
+
+  test('a queued close followed by an immediate reopen still announces once', () => {
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    mgDialog();
+    click(trigger());
+    const events = closed();
+    mgDialogClose(root());
+    click(trigger());
+    dialog().dispatchEvent(new Event('close'));
+    expect(reasons(events)).toEqual(['programmatic']);
+  });
+
+  describe('reading mode', () => {
+    beforeEach(() => {
+      document.body.innerHTML = reading();
+    });
+
+    test.each([
+      ['close-button', () => closes()[0].click()],
+      ['programmatic', () => mgDialogClose(root())],
+      [
+        'escape',
+        () => {
+          dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+          dialog().close();
+        },
+      ],
+      [
+        'backdrop',
+        () => {
+          dialog().getBoundingClientRect = () => ({
+            left: 10,
+            top: 10,
+            right: 100,
+            bottom: 100,
+          });
+          for (const type of ['pointerdown', 'click'])
+            dialog().dispatchEvent(
+              new MouseEvent(type, { bubbles: true, clientX: 0, clientY: 0 })
+            );
+        },
+      ],
+    ])('%s fires one close event after closing', (reason, act) => {
+      mgDialog();
+      trigger().click();
+      const events = closed();
+      act();
+      expect(dialog().open).toBe(false);
+      expect(events.map(event => event.detail.reason)).toEqual([reason]);
+      expect(events[0].cancelable).toBe(false);
+      if (reason === 'close-button')
+        expect(events[0].detail.source).toBe(closes()[0]);
+    });
+
+    test('destroying an open reading dialog announces nothing', () => {
+      mgDialog();
+      trigger().click();
+      const events = closed();
+      mgDialogDestroy();
+      expect(events).toHaveLength(0);
+    });
+  });
+});
+
+// The reading dialog's only behaviour changes in this release are the
+// mg-dialog:close event above and the short-viewport rule in dialog.scss,
+// which unpins its sticky header at 30rem tall or less (browser gate).
+describe('reading mode keeps its behaviour', () => {
   beforeEach(() => {
     document.body.innerHTML = reading();
   });
