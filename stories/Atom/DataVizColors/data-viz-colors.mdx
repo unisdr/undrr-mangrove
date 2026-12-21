@@ -18,16 +18,16 @@ export const FALLBACKS = {
   '--mg-dataviz-categorical-5': '105 83 215',
   '--mg-dataviz-categorical-6': '72 129 82',
   '--mg-dataviz-categorical-7': '152 64 137',
-  '--mg-dataviz-sequential-blue-1': '0 79 145',
-  '--mg-dataviz-sequential-blue-2': '16 108 184',
+  '--mg-dataviz-sequential-blue-1': '221 232 240',
+  '--mg-dataviz-sequential-blue-2': '154 187 214',
   '--mg-dataviz-sequential-blue-3': '96 147 189',
-  '--mg-dataviz-sequential-blue-4': '154 187 214',
-  '--mg-dataviz-sequential-blue-5': '221 232 240',
-  '--mg-dataviz-sequential-magenta-1': '173 102 161',
-  '--mg-dataviz-sequential-magenta-2': '189 132 179',
+  '--mg-dataviz-sequential-blue-4': '16 108 184',
+  '--mg-dataviz-sequential-blue-5': '0 79 145',
+  '--mg-dataviz-sequential-magenta-1': '245 236 243',
+  '--mg-dataviz-sequential-magenta-2': '229 206 225',
   '--mg-dataviz-sequential-magenta-3': '214 179 208',
-  '--mg-dataviz-sequential-magenta-4': '229 206 225',
-  '--mg-dataviz-sequential-magenta-5': '245 236 243',
+  '--mg-dataviz-sequential-magenta-4': '189 132 179',
+  '--mg-dataviz-sequential-magenta-5': '173 102 161',
   '--mg-dataviz-sequential-map-900': '8 21 21',
   '--mg-dataviz-sequential-map-800': '16 41 42',
   '--mg-dataviz-sequential-map-700': '25 62 62',
@@ -304,12 +304,15 @@ white) needs black text; every other slot clears 4.5:1 with white.
 ## Sequential
 
 All three ramps are monotonic in relative luminance, so the ordering survives
-greyscale printing and every dichromacy.
+greyscale printing and every dichromacy. Lower stops are lighter and carry
+lower values: `-1` is the lightest of the five-stop ramps, and `-50` the
+lightest of the map ramp. DELTA's `chart-magnitude-1` to `-5` follow the same
+order.
 
 <Ramp
   label="Blue (DELTA cerulean) — 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-blue-${i}`)}
-  note="Verbatim from the DELTA chart component. Five stops. If a chart needs more classes, bin the data to five or use the map ramp — do not interpolate."
+  note="The DELTA chart component's colours, listed lightest first (DELTA's code lists them darkest first). Five stops. If a chart needs more classes, bin the data to five or use the map ramp — do not interpolate."
 />
 
 <Ramp

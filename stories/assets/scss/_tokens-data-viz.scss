@@ -89,31 +89,34 @@
 /* -------------------------------------------------------------------------
  * SEQUENTIAL — ordered magnitude.
  *
- * Stop 1 is the high end (darkest), stop N the low end (lightest). Every
- * ramp below is monotonic in relative luminance, which is what makes the
- * ordering survive greyscale printing and all three dichromacies.
+ * Lower stops are lighter and carry lower values: stop 1 is the lightest and
+ * stop 5 the darkest, as in DELTA's chart-magnitude-1 to -5 and this file's
+ * map ramp (50 lightest, 900 darkest). Every ramp below is monotonic in
+ * relative luminance, which is what makes the ordering survive greyscale
+ * printing and all three dichromacies.
  *
- * The two 5-stop ramps are DELTA's shipped chart schemes, verbatim. They are
+ * The two 5-stop ramps use the colours of DELTA's shipped chart schemes, in
+ * reverse order: DELTA's application lists them darkest first. They are
  * FIVE stops. If a chart needs more classes, bin the data to five or use the
  * 10-stop map ramp — do not interpolate these silently.
  * ------------------------------------------------------------------------- */
 :root {
   // [DELTA] colorSchemes.cerulean. Identical to the UNDRR brand blue stack
   // minus its #CCDCE9 step, i.e. this is the brand blue used as a ramp.
-  --mg-dataviz-sequential-blue-1: 0 79 145; // #004F91  Y 0.076
-  --mg-dataviz-sequential-blue-2: 16 108 184; // #106CB8  Y 0.143
+  --mg-dataviz-sequential-blue-1: 221 232 240; // #DDE8F0  Y 0.794
+  --mg-dataviz-sequential-blue-2: 154 187 214; // #9ABBD6  Y 0.473
   --mg-dataviz-sequential-blue-3: 96 147 189; // #6093BD  Y 0.270
-  --mg-dataviz-sequential-blue-4: 154 187 214; // #9ABBD6  Y 0.473
-  --mg-dataviz-sequential-blue-5: 221 232 240; // #DDE8F0  Y 0.794
+  --mg-dataviz-sequential-blue-4: 16 108 184; // #106CB8  Y 0.143
+  --mg-dataviz-sequential-blue-5: 0 79 145; // #004F91  Y 0.076
 
   // [DELTA] colorSchemes.violet. These five stops are exactly stops 6-10 of
   // the Figma Target B ramp, so DELTA's second chart scheme is the light half
   // of "Human Direct Effects" reused as a generic ramp.
-  --mg-dataviz-sequential-magenta-1: 173 102 161; // #AD66A1  Y 0.210
-  --mg-dataviz-sequential-magenta-2: 189 132 179; // #BD84B3  Y 0.306
+  --mg-dataviz-sequential-magenta-1: 245 236 243; // #F5ECF3  Y 0.859
+  --mg-dataviz-sequential-magenta-2: 229 206 225; // #E5CEE1  Y 0.662
   --mg-dataviz-sequential-magenta-3: 214 179 208; // #D6B3D0  Y 0.511
-  --mg-dataviz-sequential-magenta-4: 229 206 225; // #E5CEE1  Y 0.662
-  --mg-dataviz-sequential-magenta-5: 245 236 243; // #F5ECF3  Y 0.859
+  --mg-dataviz-sequential-magenta-4: 189 132 179; // #BD84B3  Y 0.306
+  --mg-dataviz-sequential-magenta-5: 173 102 161; // #AD66A1  Y 0.210
 
   // [FIG] "Maps" / "Main maps #296768" ramp — the documented choropleth
   // scale. 10 stops, 900 darkest to 50 lightest, base at 500.
