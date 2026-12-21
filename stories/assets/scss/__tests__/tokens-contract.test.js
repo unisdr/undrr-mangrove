@@ -1034,7 +1034,7 @@ const COMPONENT_PAIRS = [
     fg: '--mg-color-red-900',
     bg: [],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-form-error, and .mg-form-label--required::after',
+    why: 'SC 1.4.3 — .mg-form-error, and the deprecated .mg-form-label--required::after',
   },
   {
     name: 'error summary text on its tinted panel',
@@ -1048,7 +1048,7 @@ const COMPONENT_PAIRS = [
     fg: '--mg-color-neutral-500',
     bg: [],
     min: 4.5,
-    why: 'SC 1.4.3 — .mg-form-help',
+    why: 'SC 1.4.3 — .mg-form-help, and the .mg-form-label__required and __optional markers',
   },
   {
     name: 'focus ring against the page',

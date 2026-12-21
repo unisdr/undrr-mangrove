@@ -31,11 +31,35 @@
     color: rgb(var(--mg-color-neutral-400));
   }
 
+  // Visible required and optional markers: real, localised text rendered
+  // inside the label or legend. Hide `(required)` with aria-hidden="true"
+  // only when the control carries native `required` or aria-required="true".
+  // The marker classes also work inside a legend or the ComboBox label.
+  &__required,
+  &__optional {
+    color: rgb(var(--mg-color-neutral-500));
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  // Deprecated through 3.x: the class-only asterisk, kept so server-rendered
+  // labels that have not adopted the text marker still show a cue. Remove the
+  // class when you add .mg-form-label__required.
   &--required::after {
     color: rgb(var(--mg-color-red-900));
     content: " *";
     content: " *" / "";
   }
+}
+
+// A label that carries the text marker shows only the text marker. In a
+// browser without :has() this rule is dropped and both cues show, so new
+// markup should not keep the deprecated class.
+.mg-form-label--required:has(
+    .mg-form-label__required,
+    .mg-form-label__optional
+  )::after {
+  content: none;
 }
 
 // -----------------------------------------------------------------------------

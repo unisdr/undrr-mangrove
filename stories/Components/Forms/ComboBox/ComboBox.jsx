@@ -14,6 +14,10 @@ import {
   useLocale,
 } from 'react-aria-components';
 import { createLabelResolver } from '../../../../src/i18n';
+import { FieldMarker } from '../_FieldMarker';
+import { getFormFieldLabels } from '../_labels';
+
+export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
 
 const EMPTY_ITEMS = [];
 
@@ -53,7 +57,10 @@ const resolveLabels = createLabelResolver(
  * @param {string | number | null} [props.defaultSelectedKey] Initial uncontrolled selection, or null for no selection
  * @param {(key: string | number | null) => void} [props.onSelectionChange] Called when the selection changes
  * @param {boolean} [props.allowsCustomValue=false] Allow text that does not match an item
- * @param {boolean} [props.required=false] Require a value for form submission
+ * @param {boolean} [props.required=false] Require a value for form submission and show a visible `(required)` marker in the label
+ * @param {boolean} [props.optional=false] Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
+ * @param {string} [props.labelsLang] Language of the marker text. Defaults to the React Aria locale
+ * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {boolean} [props.disabled=false] Disable the field
  * @param {boolean} [props.error] Set an external invalid state
  * @param {string} [props.helpText] Help text below the field
@@ -77,6 +84,9 @@ export function ComboBox({
   onSelectionChange,
   allowsCustomValue = false,
   required = false,
+  optional = false,
+  labelsLang,
+  labels,
   disabled = false,
   error,
   helpText,
@@ -87,7 +97,8 @@ export function ComboBox({
   className,
 }) {
   const { locale } = useLocale();
-  const labels = resolveLabels(locale);
+  const controlLabels = resolveLabels(locale);
+  const markerLabels = getFormFieldLabels(labelsLang ?? locale, labels);
   // Native required checks the visible text. The submitted key can still be
   // empty when the form is submitted before the input loses focus.
   const requiresKey = required && !allowsCustomValue;
@@ -111,21 +122,27 @@ export function ComboBox({
       validate={
         requiresKey
           ? ({ value }) =>
-              value == null || value === '' ? errorText || labels.choose : null
+              value == null || value === ''
+                ? errorText || controlLabels.choose
+                : null
           : undefined
       }
       name={disabled ? undefined : name}
     >
       <Label
-        className={[
-          'mg-combobox__label',
-          hideLabel && 'mg-u-sr-only',
-          required && 'mg-combobox__label--required',
-        ]
+        className={['mg-combobox__label', hideLabel && 'mg-u-sr-only']
           .filter(Boolean)
           .join(' ')}
       >
         {label}
+        {/* React Aria exposes `isRequired` on the input, so the visual
+            marker can be hidden from assistive technology without loss. */}
+        <FieldMarker
+          required={required}
+          optional={optional}
+          controlExposesRequired
+          labels={markerLabels}
+        />
       </Label>
       <div className="mg-combobox__control">
         <Input
@@ -135,7 +152,7 @@ export function ComboBox({
         />
         <Button
           className="mg-combobox__trigger"
-          aria-label={openButtonLabel || labels.open}
+          aria-label={openButtonLabel || controlLabels.open}
         >
           <span aria-hidden="true">▾</span>
         </Button>
@@ -185,6 +202,15 @@ ComboBox.propTypes = {
   onSelectionChange: PropTypes.func,
   allowsCustomValue: PropTypes.bool,
   required: PropTypes.bool,
+  /** Show a visible `(optional)` marker. Ignored when `required` is set. */
+  optional: PropTypes.bool,
+  /** Language of the marker text. Defaults to the React Aria locale. */
+  labelsLang: PropTypes.string,
+  /** Override the `(required)` and `(optional)` marker text. */
+  labels: PropTypes.shape({
+    required: PropTypes.string,
+    optional: PropTypes.string,
+  }),
   disabled: PropTypes.bool,
   error: PropTypes.bool,
   helpText: PropTypes.string,

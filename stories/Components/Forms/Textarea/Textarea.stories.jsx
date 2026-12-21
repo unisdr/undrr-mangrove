@@ -1,4 +1,5 @@
 import { Textarea } from './Textarea';
+import { resolveLanguage } from '../../../../.storybook/language';
 
 const getCaptionForLocale = locale => {
   switch (locale) {
@@ -88,14 +89,33 @@ export const Disabled = {
   },
 };
 
+// The marker text follows the locale toolbar through `labelsLang`.
 export const Required = {
-  render: (args, { globals: { locale } }) => {
-    const caption = getCaptionForLocale(locale);
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
     return (
       <Textarea
         label={caption.label}
         placeholder={caption.placeholder}
         required
+        labelsLang={resolveLanguage(globals).lang}
+        {...args}
+      />
+    );
+  },
+};
+
+// Opt in on mostly mandatory forms only: never mix (required) and
+// (optional) on one form.
+export const Optional = {
+  render: (args, { globals }) => {
+    const caption = getCaptionForLocale(globals.locale);
+    return (
+      <Textarea
+        label={caption.label}
+        placeholder={caption.placeholder}
+        optional
+        labelsLang={resolveLanguage(globals).lang}
         {...args}
       />
     );

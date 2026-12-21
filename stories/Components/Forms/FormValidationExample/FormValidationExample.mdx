@@ -42,11 +42,11 @@ Both modes always show inline field-level errors via each component's `error` / 
 ```
 <form onSubmit={handleSubmit} noValidate>
   <FormErrorSummary errors={fieldErrors} />
-  <TextInput id="name" error={!!errors.name} errorText={errors.name} />
-  <TextInput id="email" error={!!errors.email} errorText={errors.email} />
-  <Select id="category" error={!!errors.category} errorText={errors.category} />
-  <Textarea id="message" error={!!errors.message} errorText={errors.message} />
-  <FormGroup error={!!errors.interests} errorText={errors.interests}>
+  <TextInput id="name" required error={!!errors.name} errorText={errors.name} />
+  <TextInput id="email" required error={!!errors.email} errorText={errors.email} />
+  <Select id="category" required error={!!errors.category} errorText={errors.category} />
+  <Textarea id="message" required error={!!errors.message} errorText={errors.message} />
+  <FormGroup required error={!!errors.interests} errorText={errors.interests}>
     <Checkbox id="interests" />
   </FormGroup>
   <button type="submit">Submit</button>
@@ -59,6 +59,8 @@ Both modes always show inline field-level errors via each component's `error` / 
 - Give every field a stable `id` that matches the corresponding entry in the `errors` array passed to `FormErrorSummary`.
 - For checkbox/radio groups, set the `id` on the **first** control in the group so the error summary link focuses it.
 - Keep error messages identical between the summary and the inline field error.
+- Every field in this example is required, so each label shows "(required)" and the interests group shows it in its legend. Pass `labelsLang` to match the form language. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs) for when to mark optional fields instead.
+- Keep `helpText` visible when a field shows `errorText`.
 
 ## Validation logic
 

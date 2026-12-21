@@ -7,6 +7,10 @@
 
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
+import { FieldMarker } from '../_FieldMarker';
+import { getFormFieldLabels } from '../_labels';
+
+export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
 
 /**
  * Textarea component.
@@ -23,7 +27,10 @@ import PropTypes from 'prop-types';
  * @param {number} [props.rows=4]          Number of visible text rows
  * @param {number} [props.cols]            Number of visible text columns
  * @param {boolean} [props.disabled=false]  Disable the textarea
- * @param {boolean} [props.required=false]  Mark as required
+ * @param {boolean} [props.required=false]  Require a value: sets native `required` and shows a visible `(required)` marker in the label
+ * @param {boolean} [props.optional=false]  Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
+ * @param {string} [props.labelsLang]      Language of the marker text, such as `fr` or `fr-CA`. Separate from `lang`, which still describes the control's own content
+ * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {string} [props.helpText]        Help text displayed below the textarea
  * @param {boolean} [props.error=false]    Whether the textarea is in an error state
  * @param {string} [props.errorText]       Error message displayed below the textarea
@@ -43,6 +50,9 @@ export function Textarea({
   cols,
   disabled = false,
   required = false,
+  optional = false,
+  labelsLang,
+  labels,
   helpText,
   error = false,
   errorText,
@@ -55,6 +65,9 @@ export function Textarea({
   const helpId = helpText ? `${textareaId}-help` : undefined;
   const errorId = error && errorText ? `${textareaId}-error` : undefined;
   const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined;
+  // The control always carries native `required` when `required` is set, so
+  // the visual marker can be hidden from assistive technology without loss.
+  const markerLabels = getFormFieldLabels(labelsLang, labels);
 
   const textareaClassName = [
     'mg-form-textarea',
@@ -68,7 +81,6 @@ export function Textarea({
     'mg-form-label',
     hideLabel && 'mg-u-sr-only',
     disabled && 'mg-form-label--disabled',
-    required && 'mg-form-label--required',
   ]
     .filter(Boolean)
     .join(' ');
@@ -82,6 +94,12 @@ export function Textarea({
           data-vf-analytics-label={analyticsLabel}
         >
           {label}
+          <FieldMarker
+            required={required}
+            optional={optional}
+            controlExposesRequired
+            labels={markerLabels}
+          />
         </label>
       )}
 
@@ -132,6 +150,15 @@ Textarea.propTypes = {
   cols: PropTypes.number,
   disabled: PropTypes.bool,
   required: PropTypes.bool,
+  /** Show a visible `(optional)` marker. Ignored when `required` is set. */
+  optional: PropTypes.bool,
+  /** Language of the marker text. Does not set `lang` on the control. */
+  labelsLang: PropTypes.string,
+  /** Override the `(required)` and `(optional)` marker text. */
+  labels: PropTypes.shape({
+    required: PropTypes.string,
+    optional: PropTypes.string,
+  }),
   helpText: PropTypes.string,
   error: PropTypes.bool,
   errorText: PropTypes.string,

@@ -1753,12 +1753,14 @@ npm run build</code></pre>
 
   // --- Forms (auto-rendered) ---
   'components-forms-text-input': {
+    summary:
+      'Text input field with label, help text, a localised (required) or (optional) label marker, and error state.',
     description:
-      'Text input field with label, help text, required indicator, and error state.',
+      'Text input field with label, help text, required marker and error state. A required field shows a localised "(required)" text marker inside its label: <span class="mg-form-label__required" aria-hidden="true">(required)</span>. Add aria-hidden="true" only when the control has native required or aria-required="true"; otherwise leave the marker audible. Opt in to <span class="mg-form-label__optional">(optional)</span> on mostly mandatory forms; it is never aria-hidden. Never mix (required) and (optional) on one form. The class-only .mg-form-label--required asterisk is deprecated through 3.x. React: required, optional, labelsLang and labels props.',
   },
   'components-forms-select': {
     description:
-      'Dropdown select field with label, placeholder, help text, and error state.',
+      'Dropdown select field with label, placeholder, help text, and error state. Uses the same (required) and (optional) label marker contract as Text input.',
   },
   'components-forms-combobox': {
     summary:
@@ -1768,7 +1770,8 @@ npm run build</code></pre>
     cssClasses: [
       'mg-combobox',
       'mg-combobox__label',
-      'mg-combobox__label--required',
+      'mg-form-label__required',
+      'mg-form-label__optional',
       'mg-combobox__control',
       'mg-combobox__input',
       'mg-combobox__trigger',
@@ -1931,11 +1934,13 @@ npm run build</code></pre>
   },
   'components-forms-textarea': {
     description:
-      'Multi-line text input with label, help text, and error state.',
+      'Multi-line text input with label, help text, and error state. Uses the same (required) and (optional) label marker contract as Text input.',
   },
   'components-forms-formgroup': {
+    summary:
+      'Fieldset wrapper with a legend for related controls, with error, disabled and required states.',
     description:
-      'Fieldset wrapper for grouping related form controls with a legend. Error and disabled states.',
+      'Fieldset wrapper for grouping related form controls with a legend. Error and disabled states. The required prop puts an audible (required) marker in the legend (no aria-hidden: a fieldset has no required state); optional puts (optional) there.',
   },
   'components-forms-form-action': {
     summary:
@@ -2905,12 +2910,12 @@ npm run build</code></pre>
 
     <form action="/contact" method="post">
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="full-name">Full name</label>
+        <label class="mg-form-label" for="full-name">Full name <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <input class="mg-form-input" type="text" id="full-name" name="full_name" autocomplete="name" required />
       </div>
 
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="email">Email address</label>
+        <label class="mg-form-label" for="email">Email address <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <input class="mg-form-input" type="email" id="email" name="email" autocomplete="email" aria-describedby="email-help" required />
         <p class="mg-form-help" id="email-help">This address is only used to respond to your inquiry.</p>
       </div>
@@ -2944,14 +2949,14 @@ npm run build</code></pre>
       </fieldset>
 
       <div class="mg-form-field">
-        <label class="mg-form-label mg-form-label--required" for="message">Message</label>
+        <label class="mg-form-label" for="message">Message <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
         <textarea class="mg-form-textarea" id="message" name="message" rows="6" aria-describedby="message-help" required></textarea>
         <p class="mg-form-help" id="message-help">Max 2000 characters.</p>
       </div>
 
       <div class="mg-form-check">
         <input class="mg-form-check__input mg-form-check__input--checkbox" type="checkbox" id="privacy" name="privacy" required />
-        <label class="mg-form-check__label" for="privacy">I agree to the <a href="/privacy">privacy policy</a></label>
+        <label class="mg-form-check__label" for="privacy">I agree to the <a href="/privacy">privacy policy</a> <span class="mg-form-label__required" aria-hidden="true">(required)</span></label>
       </div>
 
       <div style="margin-top: 2rem;">

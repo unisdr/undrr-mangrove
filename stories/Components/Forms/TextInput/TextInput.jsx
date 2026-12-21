@@ -7,6 +7,10 @@
 
 import React, { useId } from 'react';
 import PropTypes from 'prop-types';
+import { FieldMarker } from '../_FieldMarker';
+import { getFormFieldLabels } from '../_labels';
+
+export { DEFAULT_FORM_FIELD_LABELS, getFormFieldLabels } from '../_labels';
 
 /**
  * TextInput component.
@@ -22,7 +26,10 @@ import PropTypes from 'prop-types';
  * @param {string} [props.defaultValue]    Uncontrolled default value
  * @param {Function} [props.onChange]       Change handler
  * @param {boolean} [props.disabled=false]  Disable the input
- * @param {boolean} [props.required=false]  Mark as required
+ * @param {boolean} [props.required=false]  Require a value: sets native `required` and shows a visible `(required)` marker in the label
+ * @param {boolean} [props.optional=false]  Show a visible `(optional)` marker in the label. Ignored when `required` is set. Mark only the minority on a form
+ * @param {string} [props.labelsLang]      Language of the marker text, such as `fr` or `fr-CA`. Separate from `lang`, which still describes the control's own content
+ * @param {{required?: string, optional?: string}} [props.labels] Override the marker text
  * @param {string} [props.helpText]        Help text displayed below the input
  * @param {boolean} [props.error=false]    Whether the input is in an error state
  * @param {string} [props.errorText]       Error message displayed below the input
@@ -41,6 +48,9 @@ export function TextInput({
   onChange,
   disabled = false,
   required = false,
+  optional = false,
+  labelsLang,
+  labels,
   helpText,
   error = false,
   errorText,
@@ -53,6 +63,9 @@ export function TextInput({
   const helpId = helpText ? `${inputId}-help` : undefined;
   const errorId = error && errorText ? `${inputId}-error` : undefined;
   const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined;
+  // The control always carries native `required` when `required` is set, so
+  // the visual marker can be hidden from assistive technology without loss.
+  const markerLabels = getFormFieldLabels(labelsLang, labels);
 
   const inputClassName = [
     'mg-form-input',
@@ -66,7 +79,6 @@ export function TextInput({
     'mg-form-label',
     hideLabel && 'mg-u-sr-only',
     disabled && 'mg-form-label--disabled',
-    required && 'mg-form-label--required',
   ]
     .filter(Boolean)
     .join(' ');
@@ -80,6 +92,12 @@ export function TextInput({
           data-vf-analytics-label={analyticsLabel}
         >
           {label}
+          <FieldMarker
+            required={required}
+            optional={optional}
+            controlExposesRequired
+            labels={markerLabels}
+          />
         </label>
       )}
 
@@ -137,6 +155,15 @@ TextInput.propTypes = {
   onChange: PropTypes.func,
   disabled: PropTypes.bool,
   required: PropTypes.bool,
+  /** Show a visible `(optional)` marker. Ignored when `required` is set. */
+  optional: PropTypes.bool,
+  /** Language of the marker text. Does not set `lang` on the control. */
+  labelsLang: PropTypes.string,
+  /** Override the `(required)` and `(optional)` marker text. */
+  labels: PropTypes.shape({
+    required: PropTypes.string,
+    optional: PropTypes.string,
+  }),
   helpText: PropTypes.string,
   error: PropTypes.bool,
   errorText: PropTypes.string,

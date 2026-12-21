@@ -30,6 +30,7 @@
     white-space: nowrap;
   }
 
+  // Deprecated through 3.x: the component renders a text marker instead.
   // The input exposes its required state. Keep the visual marker out of
   // the accessible name, even when the host loads unlayered form styles.
   &--required::after {
@@ -37,6 +38,21 @@
     content: " *";
     content: " *" / "";
   }
+
+  // The token-only package does not include the form base styles.
+  .mg-form-label__required,
+  .mg-form-label__optional {
+    color: var(--mg-control-secondary-text);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+
+.mg-combobox__label--required:has(
+    .mg-form-label__required,
+    .mg-form-label__optional
+  )::after {
+  content: none;
 }
 
 .mg-combobox .mg-form-help {
