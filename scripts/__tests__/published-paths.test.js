@@ -98,7 +98,14 @@ describe('the published-path model', () => {
   });
 
   test('publishes the standalone brand token stylesheets', () => {
-    for (const brand of ['mangrove', 'preventionweb', 'irp', 'mcr', 'delta']) {
+    for (const brand of [
+      'mangrove',
+      'preventionweb',
+      'irp',
+      'mcr',
+      'delta',
+      'arise',
+    ]) {
       expect(paths.has(`css/tokens/${brand}.css`)).toBe(true);
     }
   });

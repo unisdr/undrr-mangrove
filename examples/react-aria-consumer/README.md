@@ -6,6 +6,6 @@ Run `yarn example:aria:build` and `yarn example:aria:serve` from the repository 
 2. Switch between English, French and Arabic. Check the translated labels, reading direction and validation.
 3. Search for a hazard and use the arrow keys to navigate. Check that the popup inherits the Drawer theme. Escape should close the list and keep focus in the field. A second Escape should return focus to the opener.
 4. Choose a hazard and save. Check the submitted taxonomy ID against [the fixture](api/hazards.json).
-5. Repeat with all six themes, including both Delta and Delta 2027. Check zoom, touch, forced colours and screen-reader announcements in the consuming application.
+5. Repeat with each theme, including both Delta and Delta 2027 and ARISE. Check zoom, touch, forced colours and screen-reader announcements in the consuming application.
 
 The example exercises scoped portal placement and layered component styles alongside unlayered host CSS. Verify the actual CSS cascade and popup accessibility again in a real host before release.

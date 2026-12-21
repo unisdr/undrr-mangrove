@@ -14,6 +14,7 @@ const themeOptions = [
   'mcr',
   'delta',
   'delta-2027',
+  'arise',
 ].map(brand => ({ value: brand, label: brand }));
 
 const languageOptions = [

@@ -2,6 +2,7 @@
   "$comment": "GENERATED FILE - DO NOT EDIT BY HAND. SHA-256 of every file scripts/build-tokens.cjs emits. The generated partials are not committed, so this is the only committed record of what the generator produces. Regenerate with `node scripts/build-tokens.cjs --baseline` in the same commit as the tokens/*.tokens.json change that moved it. MERGE CONFLICTS: never resolve one by hand or by picking a side on merit - these values are a function of the generator and the token sources, not of either branch's intent, so a hand-merged digest is simply wrong. Take either side to clear the conflict, then re-run --baseline and commit what it writes. A branch that changes what the generator emits (for example by adding a mixin) will legitimately have its own baseline, and taking the other side without re-running leaves a digest that no longer describes anything.",
   "algorithm": "sha256",
   "files": {
+    "stories/assets/scss/generated/_tokens-arise.scss": "f6732252bf087bc4ad35ceed325b626f23ffee34ffc1773886f473fe256ef041",
     "stories/assets/scss/generated/_tokens-delta-2027.scss": "caee1a0b7463f3008b0dbdd5e76583df15bca889d7b900cdd5d276b5b490c6bf",
     "stories/assets/scss/generated/_tokens-delta.scss": "7d9d3adbe4ca4823d12bab103eb197bba1df8858ae3865cb7d60494b0d3c872a",
     "stories/assets/scss/generated/_tokens-irp.scss": "ece269791d3fffddaf6be41d2a00a2c6aa3bff81708499ebab2ccc9f8bef7020",

@@ -46,6 +46,7 @@ const BRANDS = [
   'mcr',
   'delta',
   'delta-2027',
+  'arise',
 ];
 
 describe('design-token generator', () => {
@@ -167,7 +168,7 @@ describe('design-token generator', () => {
     // concern and is not migrated here.)
     const hardcoded = [];
     const guarded = [
-      ...['preventionweb', 'irp', 'mcr', 'delta', 'delta-2027'].map(
+      ...['preventionweb', 'irp', 'mcr', 'delta', 'delta-2027', 'arise'].map(
         brand => `stories/assets/scss/_theme-${brand}.scss`
       ),
       'stories/assets/scss/_tokens-tabs.scss',

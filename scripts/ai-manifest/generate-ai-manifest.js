@@ -102,6 +102,7 @@ const THEME_CSS = {
   irp: `${CDN_BASE}/css/style-irp.css`,
   delta: `${CDN_BASE}/css/style-delta.css`,
   'delta-2027': `${CDN_BASE}/css/style-delta-2027.css`,
+  arise: `${CDN_BASE}/css/style-arise.css`,
   all: `${CDN_BASE}/css/style-all.css`,
 };
 
@@ -824,6 +825,10 @@ const previewTokens =
   Number.parseInt(pkg.version, 10) < 3 || pkg.version.includes('-');
 const themeCss = replaceVersion(THEME_CSS);
 if (previewTokens) themeCss['delta-2027'] = './css/style-delta-2027.css';
+// ARISE is available in this preview before its first CDN release.
+const previewArise =
+  pkg.version.startsWith('2.7.') || pkg.version.includes('-');
+if (previewArise) themeCss.arise = './css/style-arise.css';
 const requiredScripts = replaceVersion(REQUIRED_SCRIPTS);
 const requiredStylesheets = replaceVersion(REQUIRED_STYLESHEETS);
 const logos = replaceVersion(LOGOS);
@@ -2369,7 +2374,7 @@ async function main() {
       cssPrefix: 'mg-',
       namingConvention:
         'BEM (e.g., mg-card__title, mg-card__icon--bordered). Buttons are the exception: mg-button-primary, mg-button-secondary and mg-button-outline are single-dash, not BEM modifiers.',
-      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+      themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
       locales: ['en', 'ar', 'my', 'ja'],
       rtlSupport: true,
       semanticHtml: true,
@@ -2396,9 +2401,16 @@ async function main() {
       changelogUrl: `${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md`,
       quickstart: {
         css: `<link rel="stylesheet" href="${themeCss.undrr}" />`,
-        cssThemes: previewTokens
-          ? { ...themeCss, 'delta-2027': '../css/style-delta-2027.css' }
-          : themeCss,
+        cssThemes:
+          previewTokens || previewArise
+            ? {
+                ...themeCss,
+                ...(previewTokens && {
+                  'delta-2027': '../css/style-delta-2027.css',
+                }),
+                ...(previewArise && { arise: '../css/style-arise.css' }),
+              }
+            : themeCss,
       },
       requiredAssets: {
         _note:
@@ -2569,6 +2581,7 @@ ${vanillaCount} of the ${indexEntries.length} components work as plain HTML with
    - IRP: ${themeCss.irp}
    - DELTA: ${themeCss.delta}
    - Delta 2027: ${themeCss['delta-2027']}${previewTokens ? ' (preview, relative to this file)' : ''}
+   - ARISE: ${themeCss.arise}
    - All themes in one bundle: ${themeCss.all}
 
    Each single-theme bundle carries only its own tokens. style.css contains no
@@ -2623,7 +2636,7 @@ For trusted rendered editorial HTML, use \`mg-content\` on the actual body field
 
 ### Visual decisions and card composition
 
-Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all five themes, optional content and supported CMS markup. Design review is not user research.
+Read ${DOCS_BASE}?path=/docs/design-decisions-experience-principles--docs before visual refinements. Shared components own semantics, geometry and interactions; themes own surface expression. Verify all themes, optional content and supported CMS markup. Design review is not user research.
 
 - Photo cards have edge images and inset content; text-only cards retain their enclosure. Without labels, the title uses one content inset rather than stacked metadata spacing.
 - Publication teasers preserve complete natural-ratio covers with a square hairline and default to an unboxed caption/listing. Theme their surface with the five \`--mg-card-publication-*\` tokens in \`tokens.json\`; do not assume general card surface overrides also style publications. Gutenberg's book shape is \`mg-card mg-card__book\`, without \`mg-card__vc\`.
@@ -2642,7 +2655,7 @@ Where they come from:
 
 - Compiled theme token dictionary: ${DOCS_BASE}tokens.json — theme tokens only; see its \`scope\` field
 - \`tokens/mangrove.tokens.json\` — the brand-neutral base${previewTokens ? ' in the matching source checkout' : `: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.tokens.json`}
-- \`tokens/undrr.tokens.json\`, \`preventionweb.tokens.json\`, \`irp.tokens.json\`, \`mcr.tokens.json\`, \`delta.tokens.json\`, \`delta-2027.tokens.json\` — brand layers merged over the base, same directory.
+- \`tokens/undrr.tokens.json\`, \`preventionweb.tokens.json\`, \`irp.tokens.json\`, \`mcr.tokens.json\`, \`delta.tokens.json\`, \`delta-2027.tokens.json\`, \`arise.tokens.json\` — brand layers merged over the base, same directory.
 - \`stories/assets/scss/_tokens-data-viz.scss\` — the chart and map palette: ${PUBLIC_REPO_RAW_MAIN}stories/assets/scss/_tokens-data-viz.scss
 
 Those DTCG JSON files carry a \`$description\` on the tokens that need one, which is the reasoning behind the value. For automated and tooling integrations, fetch the machine-readable \`${DOCS_BASE}tokens.json\` dictionary which includes token types, formats, descriptions, and rgb() wrapping requirements.
@@ -2678,7 +2691,7 @@ Breakpoints (\`$mg-breakpoint-*\`) and \`$mg-tabs-border-bottom\` remain SCSS-on
 
 - CSS prefix: mg-
 - Naming: BEM (e.g., mg-card__title, mg-button--primary)
-- Themes: undrr, preventionweb, irp, mcr2030, delta
+- Themes: undrr, preventionweb, irp, mcr2030, delta, arise
 - Locales: en, ar, my, ja (RTL supported)
 - Semantic HTML, WCAG accessible
 
@@ -2719,7 +2732,7 @@ The Storybook includes a Brand section for non-technical users (content editors,
 - **Component gallery** (${DOCS_BASE}?path=/docs/brand-component-gallery--docs): Curated catalog of ~40 components in 9 categories (page structure, hero, content cards, interactive, data viz, typography, layout helpers, loading and progress, platform features). Each row links to the full component docs. Useful first stop when navigating what exists.
 
 Theme key facts:
-- Five themed properties with resolved primary colors: UNDRR (blue #004f91), PreventionWeb (teal #0a6969), MCR2030 (purple #591a61), IRP (bright blue #0f78bf), DELTA Resilience (navy #132e48).
+- UNDRR, DELTA Resilience and ARISE use blue #004f91 for primary actions. ARISE uses burgundy #921d2c for its hero, tags and secondary buttons. PreventionWeb uses teal #0a6969, MCR2030 purple #591a61 and IRP bright blue #0f78bf for primary actions.
 - Neutrals are shared across all themes — only brand/accent colors change per property.
 
 Brand characteristics (UNDRR voice): Knowledgeable, Approachable, Collaborative.
@@ -2739,10 +2752,11 @@ Typography:
 Photo sizes (credit/source required on every image):
 - Hero 1440x540 (16:6), News 1164x665 (16:9), Publication 176x235 (3:4), Thumbnail 176x176 (1:1).
 
-Logos (hosted on CDN for hotlinking or download):
+Logo sources:
 - UNDRR: https://assets.undrr.org/logos/undrr/undrr-logo-blue.svg (blue, white, square variants)
 - PreventionWeb: https://assets.undrr.org/logos/pw/pw-logo.svg
 - IRP: https://assets.undrr.org/logos/irp/irp-logo.svg
+- ARISE (white on a dark background): https://assets.undrr.org/logos/arise/arise-logo-white.svg
 - MCR2030 and DELTA: not yet on CDN
 - Safety zone equals the width of the "U" in UNDRR. Do not place on busy backgrounds. Use inverse (white) variant on dark backgrounds.
 
@@ -2870,7 +2884,7 @@ Full-page examples under stories/Patterns/* (ArticleStory, ContentHub, LandingPa
       conventions: {
         cssPrefix: 'mg-',
         naming: 'BEM',
-        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta'],
+        themes: ['undrr', 'preventionweb', 'irp', 'mcr2030', 'delta', 'arise'],
         locales: ['en', 'ar', 'my', 'ja'],
         breakpoints: {
           mobile: '480px',

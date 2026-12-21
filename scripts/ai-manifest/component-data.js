@@ -108,7 +108,7 @@ export const REQUIRES_REACT = {
   'components-navigation-megamenu-translations':
     'MegaMenu translation label sets for ES, FR, JA, ZH, AR, RU. Pass navLabel, closeMobileNavLabel props.',
   'components-notice-snackbar-translations':
-    'Snackbar translation label sets for ES, FR, JA, ZH, AR, RU. Pass closeLabel, closeAriaLabel props.',
+    'Snackbar translation label sets for ES, FR, JA, ZH, AR, RU. Pass closeLabel, closeAriaLabel, severityError, severityWarning, severityInfo, severitySuccess props.',
   'components-scrollcontainer-translations':
     'ScrollContainer translation label sets for ES, FR, JA, ZH, AR, RU. Pass scrollLeftLabel, scrollRightLabel props.',
   'components-breadcrumbs-translations':
@@ -1651,10 +1651,51 @@ npm run build</code></pre>
 
   // --- Footer (auto-rendered + embed) ---
   'components-footer': {
+    summary:
+      'Site footer with optional UNDRR syndication plus the CSS-only mg-footer-bar utility bar for sub-branded product and legal links.',
     description:
-      'Site footer with optional UNDRR syndication. Loads global footer content from PreventionWeb via a widget script. Works with or without React.',
+      'Site footer with optional UNDRR syndication from PreventionWeb via a widget script, plus the CSS-only mg-footer-bar utility bar for sub-branded product links, disclaimers and legal links. Works with or without React. Pair mg-footer-bar as a div when rendered alongside mg-footer so the page keeps one contentinfo landmark.',
+    cssClasses: [
+      'mg-footer',
+      'mg-footer--about-footer',
+      'mg-footer--about-footer--links',
+      'mg-footer--about-footer--description',
+      'mg-footer--social-links',
+      'mg-footer-bar',
+      'mg-footer-bar__row',
+      'mg-footer-bar__links',
+      'mg-footer-bar__text',
+      'mg-footer-bar__divider',
+    ],
     doNotModify:
       'The Footer structure is a UNDRR branding requirement. Use the documented markup exactly as shown. Do not simplify, reorganize, or omit elements.',
+    supplementalExamples: [
+      {
+        name: 'Utility footer bar (mg-footer-bar)',
+        html: `<footer class="mg-footer-bar">
+  <div class="mg-container">
+    <div class="mg-footer-bar__row">
+      <nav class="mg-footer-bar__links" aria-label="Application links">
+        <strong>DELTA</strong>
+        <a href="/help">Help</a>
+        <a href="/report-bug">Report a bug</a>
+      </nav>
+    </div>
+    <hr class="mg-footer-bar__divider" />
+    <div class="mg-footer-bar__row">
+      <p class="mg-footer-bar__text">Descriptive text about the sub-brand.</p>
+      <nav class="mg-footer-bar__links" aria-label="Legal and policies">
+        <a href="/privacy">Privacy policy</a>
+        <a href="https://www.undrr.org/terms-and-conditions" target="_blank" rel="noopener">
+          Terms and conditions<span class="mg-u-sr-only"> (opens in new tab)</span>
+          <span class="mg-icon mg-icon-external-link" aria-hidden="true"></span>
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>`,
+      },
+    ],
     vanillaHtmlEmbed: {
       description:
         'The UNDRR global footer can be embedded on any page using the PreventionWeb syndication widget. No React required. The widget script fetches footer content from PreventionWeb and injects it into the container element.',

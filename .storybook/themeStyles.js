@@ -25,6 +25,10 @@ const themes = {
     load: () => import('../stories/assets/scss/style-delta-2027.scss?inline'),
     className: 'mg-theme-delta-2027',
   },
+  'ARISE Theme': {
+    load: () => import('../stories/assets/scss/style-arise.scss?inline'),
+    className: 'mg-theme-arise',
+  },
 };
 
 export const themeNames = Object.keys(themes);

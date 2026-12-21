@@ -43,8 +43,9 @@
 // Utility footer bar — secondary navigation below the main footer
 // Used by sub-branded sites (e.g. DELTA) for product-level links
 .mg-footer-bar {
-  border-top: 1px solid rgb(var(--mg-color-neutral-200));
-  padding: var(--mg-spacing-150) 0;
+  border-block-start: 1px solid rgb(var(--mg-color-neutral-200));
+  padding-block: var(--mg-spacing-150);
+  padding-inline: 0;
   font-size: var(--mg-font-size-300);
   color: rgb(var(--mg-color-neutral-600));
 
@@ -59,22 +60,42 @@
   &__links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--mg-spacing-50) var(--mg-spacing-200);
+    align-items: center;
+    gap: var(--mg-spacing-100) var(--mg-spacing-200);
 
     a {
+      display: inline-block;
+      min-block-size: mg-rem(24);
+      min-inline-size: mg-rem(24);
+      line-height: mg-rem(24);
       color: rgb(var(--mg-color-interactive));
+
+      &:hover {
+        color: rgb(var(--mg-color-interactive-active));
+        text-decoration: underline;
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+      }
+
+      .mg-icon {
+        margin-inline-start: var(--mg-spacing-25);
+        vertical-align: middle;
+      }
     }
   }
 
   &__text {
-    max-width: 600px;
+    max-inline-size: var(--mg-width-600);
     margin: 0;
   }
 
   &__divider {
     border: 0;
-    border-top: 1px solid rgb(var(--mg-color-neutral-200));
-    margin: var(--mg-spacing-100) 0;
+    border-block-start: 1px solid rgb(var(--mg-color-neutral-200));
+    margin-block: var(--mg-spacing-100);
+    margin-inline: 0;
   }
 }
 
@@ -110,6 +131,12 @@
   // Constrain footer images (Sendai/SDG logos)
   .mg-footer img {
     max-width: min(300px, 76vw);
+  }
+}
+
+@media (forced-colors: active) {
+  .mg-footer-bar__links a .mg-icon::before {
+    background-color: LinkText;
   }
 }
 

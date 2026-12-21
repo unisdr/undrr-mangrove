@@ -9,6 +9,7 @@ const BUNDLES = [
   'style-all',
   'style-delta',
   'style-delta-2027',
+  'style-arise',
   'style-gutenberg',
   'style-irp',
   'style-mcr',

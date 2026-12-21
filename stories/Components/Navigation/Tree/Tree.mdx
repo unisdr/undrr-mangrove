@@ -26,15 +26,14 @@ rules out a whole class of interfaces that look like trees.
 
 Use `Tree` when:
 
-- The hierarchy is there to be **navigated or selected from** — a knowledge
-  base section list, a category picker, a file tree.
+- The hierarchy is there to be **navigated or single-selected** (a knowledge base section list, a category picker or a file tree). Mangrove's `Tree` (`role="tree"`) is scoped to navigation and single selection.
 - Each row's whole job is to be chosen or to expand. Activating a row selects
   it, follows its link, or opens its children.
 - One tab stop for the entire structure is what you want, so a keyboard user
   arrows through 200 items instead of tabbing past them.
 
-Do not use `Tree` when **each row carries its own controls** — a switch, a
-delete button, a menu, an expand button that is separate from the row itself.
+Do not use `Tree` when **each row carries its own controls** (a switch, a
+delete button, a menu or an expand button that is separate from the row itself).
 A `treeitem` is a composite widget item, so an interactive control inside one
 is nested interactive content: axe reports it as `nested-interactive`, and the
 underlying problem is real rather than a lint preference. The row owns the
@@ -45,13 +44,22 @@ button is the clearest example: it looks like a tree and is not one.
 
 Reach for these instead:
 
-| Shape                                                   | Use                                                                             |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Nested rows, each with its own switch, button or menu   | Grouped `<details>` / `<summary>`, or a plain nested list of ordinary controls  |
-| A row that expands, with nothing else interactive in it | `Tree`, or [ShowMore](?path=/docs/components-showmore--docs) for a single block |
-| A flat list of options to choose one or several of      | [Checkbox or switch](?path=/docs/components-forms-checkbox--docs)               |
-| A hierarchy that is navigated, with links only          | `Tree`                                                                          |
-| Tabular rows with per-row actions                       | A `<table>` with buttons in cells                                               |
+| Shape                                                                        | Use                                                                                                                                       |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Navigation or single choice in a hierarchy                                   | `Tree` (`role="tree"`)                                                                                                                    |
+| Small or shallow multi-select in forms (starting heuristic: under ~40 items) | Native nested checkboxes (`<fieldset>` + nested `<ul>` + `<input type="checkbox">`, using JS `.indeterminate = true` for partial parents) |
+| Large or deep taxonomies (300+ items) for multi-select                       | Inline searchable tree or dedicated modal picker (avoid narrow popovers inside dialogs)                                                   |
+| Tabular hierarchies with columns or per-row actions                          | Expandable table rows (vanilla HTML or Drupal table first) or `role="treegrid"`                                                           |
+| Nested rows, each with its own switch, button or menu                        | Grouped `<details>` / `<summary>`, or a plain nested list of ordinary controls                                                            |
+| A row that expands, with nothing else interactive in it                      | `Tree`, or [ShowMore](?path=/docs/components-showmore--docs) for a single block                                                           |
+| A flat list of options to choose one or several of                           | [Checkbox or switch](?path=/docs/components-forms-checkbox--docs)                                                                         |
+
+#### Guidance for multi-select trees and hierarchical storage
+
+- **Native nested checkboxes (under ~40 items):** Use a `<fieldset>` with `<legend>` and a nested `<ul>` of native `<input type="checkbox">` controls. Set the DOM property `checkbox.indeterminate = true` from JavaScript when a parent has some (but not all) descendants checked. Note that `.indeterminate` is a JavaScript-only visual and accessibility property (HTML has no `indeterminate` content attribute, so without JavaScript the parent renders unchecked or checked according to its `checked` state). **Never** add `aria-checked="mixed"` to a native `<input type="checkbox">`: ARIA in HTML disallows `aria-checked` on native checkbox inputs.
+- **Large or deep taxonomies (300+ items):** Prefer an inline searchable tree or a dedicated full-height modal picker rather than squeezing a deep hierarchy into a narrow popover inside an existing dialog.
+- **Tabular hierarchies:** Prefer native expandable table rows (vanilla HTML or Drupal tables) first, reserving `role="treegrid"` only when full 2D grid keyboard navigation is required.
+- **Storage boundary:** Canonical ancestor-collapsing storage (persisting only the highest fully checked ancestor IDs rather than every descendant) is an application or domain choice outside Mangrove. Keep Mangrove components focused on rendering and interaction state.
 
 Grouped `<details>`/`<summary>` is the honest fallback for the rejected case.
 Each summary is its own tab stop, each row's controls are ordinary controls in
@@ -255,8 +263,8 @@ This component is a prototype and subject to change. The API and behavior may be
 
 ## Changelog
 
-- **1.1.5**, 2026-12-05 ([#1523](https://github.com/unisdr/undrr-mangrove/pull/1523)): Adds opt-in Delta 2027 tree styling with 32px rows and a quiet selected tint. Existing tree keyboard and expansion behaviour are preserved.
-
+- **1.1.6**, 2026-12-21 ([#1523](https://github.com/unisdr/undrr-mangrove/pull/1523)): Adds opt-in Delta 2027 tree styling with 32px rows and a quiet selected tint. Existing tree keyboard and expansion behaviour are preserved.
+- **1.1.5**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Documentation only. Clarified that `Tree` (`role="tree"`) is scoped to navigation and single selection, and expanded the "When a treeview is the right pattern" guidance to cover native nested checkboxes for under ~40 items (using JS `.indeterminate = true`, with a no-JS note and an explicit rule never to add `aria-checked="mixed"` to native `<input type="checkbox">`), inline searchable trees or modal pickers for deep 300+ item taxonomies, expandable table rows before `role="treegrid"` for tabular hierarchies and keeping canonical ancestor-collapsing storage outside Mangrove.
 - **1.1.4**, 2026-11-27 ([#1536](https://github.com/unisdr/undrr-mangrove/issues/1536)): A linked row navigates from anywhere in its highlighted area. Clicking the blank padding of a linked row used to select the item without leaving the page. The link now fills the row, and on a linked parent the chevron stays a separate expand and collapse control. Rows without a link are unchanged.
   - A linked leaf calls `onSelect` once per click, Enter or Space, instead of two or three times.
   - Clicks on a parent row, including its chevron and link, now bubble past the tree, so page-level click listeners, such as analytics or a router, see them. Before, the tree stopped them.

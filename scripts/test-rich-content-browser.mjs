@@ -13,6 +13,7 @@ const themes = [
   ['IRP Theme', 'style-irp.css'],
   ['MCR2030 Theme', 'style-mcr.css'],
   ['DELTA Resilience Theme', 'style-delta.css'],
+  ['ARISE Theme', 'style-arise.css'],
 ];
 await fs.mkdir(output, { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -34,7 +35,7 @@ async function open(page, story, theme, rtl) {
   await page
     .locator(story === 'editorial' ? '#rich-content-demo' : '#rich-boundaries')
     .waitFor();
-  const expected = ['', 'preventionweb', 'irp', 'mcr', 'delta'][
+  const expected = ['', 'preventionweb', 'irp', 'mcr', 'delta', 'arise'][
     themes.findIndex(([name]) => name === theme)
   ];
   await page.waitForFunction(token => {

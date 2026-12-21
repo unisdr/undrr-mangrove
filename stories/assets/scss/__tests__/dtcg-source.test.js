@@ -517,6 +517,7 @@ describe('self-contained portable exchange documents', () => {
   test('exports one closed standard document per distributed brand', () => {
     const documents = buildDtcgDocuments();
     expect([...documents.keys()].sort()).toEqual([
+      'arise.tokens.json',
       'delta-2027.tokens.json',
       'delta.tokens.json',
       'irp.tokens.json',

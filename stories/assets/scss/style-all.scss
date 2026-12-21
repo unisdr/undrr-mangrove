@@ -1,5 +1,5 @@
 // Combined multi-brand bundle: the base UNDRR palette on :root plus every
-// sub-brand theme block (.mg-theme-preventionweb / -irp / -mcr / -delta / -delta-2027) in one
+// sub-brand theme block (.mg-theme-preventionweb / -irp / -mcr / -delta / -delta-2027 / -arise) in one
 // stylesheet. Component CSS is brand-neutral (it reads var(--mg-color-*) rather
 // than baked values), so a single file serves every brand — pick one by adding
 // the matching `mg-theme-{brand}` class to <body> or a wrapping element, with no
@@ -14,6 +14,7 @@
 @use "theme-mcr" as *;
 @use "theme-delta" as *;
 @use "theme-delta-2027" as *;
+@use "theme-arise" as *;
 @forward "fonts";
 @use "fonts" as *;
 @forward "breakpoints";
