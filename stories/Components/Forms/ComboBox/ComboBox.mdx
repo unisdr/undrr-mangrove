@@ -76,7 +76,7 @@ Use Mangrove's field props `id`, `hideLabel`, `required`, `disabled`, `error`, `
 
 React Aria portals the suggestion list. If the theme is scoped to a wrapper rather than `<body>`, pass that wrapper element as `popoverContainer` so the list inherits its tokens. This prop maps to React Aria's `UNSTABLE_portalContainer` and should be rechecked on library upgrades.
 
-Inside a modal dialog or Drawer, pass an element inside it as `popoverContainer`: the rest of the page is inert while the dialog is open. When that element sits in a scrolling or clipping box, such as a `<dialog>` or the Drawer body, the list fits inside that box. It opens above the field when there is more room there, and scrolls inside itself when it is taller than the space. If neither side has room for two options, for example at 400% zoom, the list extends the box's scroll area instead.
+Inside a modal dialog or Drawer, pass an element inside it as `popoverContainer`: the rest of the page is inert while the dialog is open. When that element sits in a scrolling or clipping box, such as a `<dialog>` or the Drawer body, the list fits inside that box. It opens above the field when there is more room there, and scrolls inside itself when it is taller than the space. If neither side has room for two options, for example at 400% zoom, the list extends the box's scroll area instead. It stays open while that box scrolls, because it moves with the field: scroll the box to reach the rest of the list, or use the arrow keys.
 
 When ComboBox sits inside Mangrove Drawer, the open suggestion list owns the first Escape; a second Escape closes the Drawer. Test the portal container and focus behaviour in the consuming host.
 
@@ -100,6 +100,7 @@ See [React Aria inside Mangrove](?path=/docs/contributing-architecture--docs#rea
 
 ## Changelog
 
+- **1.0.4**, 2026-12-21 ([#PRNUM](https://github.com/unisdr/undrr-mangrove/pull/PRNUM)): At 400% zoom, the suggestion list opens and stays open in a short dialog. Before, it closed as soon as the dialog scrolled, which happens when the field takes focus or an option is scrolled into view, so it could not be opened by keyboard or pointer.
 - **1.0.3**, 2026-12-21 ([#1614](https://github.com/unisdr/undrr-mangrove/issues/1614)): When `popoverContainer` is inside a short dialog or Drawer, the suggestion list stays inside it. It opens above the field or scrolls inside itself instead of running past the dialog's bottom edge.
 - **1.0.2**, 2026-12-16 — Added a React quick start and corrected the package imports in the examples.
 - **1.0.1**, 2026-12-16 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)) — Invalid fields show a dashed border in forced colours. The solid focus outline and the validation message remain visible. The required marker is decorative so the accessible name stays the same when suggestions open.

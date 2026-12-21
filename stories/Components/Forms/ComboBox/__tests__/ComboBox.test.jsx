@@ -3,7 +3,12 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
-import { getPopoverBoundary, getPopoverFit } from '../popoverFit';
+import {
+  getPopoverBoundary,
+  getPopoverFit,
+  keepFocusedOptionInView,
+  scrollCarriesPopover,
+} from '../popoverFit';
 import { Drawer } from '../../../Navigation/Drawer/Drawer';
 
 const items = [
@@ -322,5 +327,62 @@ describe('suggestion list fitting', () => {
   test('falls back when neither side has room for two options', () => {
     const { host, field, list } = setup({ fieldTop: 100, optionHeight: 90 });
     expect(getPopoverFit(host, field, list)).toBeNull();
+  });
+});
+
+describe('suggestion list scrolling', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('keeps the list open only when a scroll carries it along', () => {
+    document.body.innerHTML = `
+      <div class="page">
+        <dialog class="dialog" style="position: fixed">
+          <div class="field"></div>
+          <div class="list"></div>
+        </dialog>
+      </div>`;
+    const dialog = document.querySelector('.dialog');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: dialog,
+      configurable: true,
+    });
+    expect(scrollCarriesPopover(dialog, field, list)).toBe(true);
+    // Scrolling inside the list, or a box outside the dialog.
+    expect(scrollCarriesPopover(list, field, list)).toBe(false);
+    expect(
+      scrollCarriesPopover(document.querySelector('.page'), field, list)
+    ).toBe(true);
+    expect(scrollCarriesPopover(document, field, list)).toBe(false);
+    // No open list, or a list positioned against an outside element.
+    expect(scrollCarriesPopover(dialog, field, null)).toBe(false);
+    Object.defineProperty(list, 'offsetParent', { value: document.body });
+    expect(scrollCarriesPopover(dialog, field, list)).toBe(false);
+  });
+
+  test('scrolls the list back to its focused option', () => {
+    document.body.innerHTML = `
+      <div class="list">
+        <div role="option"></div>
+        <div role="option" data-focused="true"></div>
+      </div>`;
+    const list = document.querySelector('.list');
+    const focused = list.lastElementChild;
+    // The list shows 100px to 180px of the viewport.
+    list.getBoundingClientRect = () => ({ top: 100 });
+    Object.defineProperty(list, 'clientHeight', { value: 80 });
+    list.scrollTop = 50;
+    focused.getBoundingClientRect = () => ({ top: 120, bottom: 160 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(50);
+    focused.getBoundingClientRect = () => ({ top: 70, bottom: 110 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(20);
+    focused.getBoundingClientRect = () => ({ top: 170, bottom: 210 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(50);
   });
 });

@@ -76,3 +76,48 @@ export function getPopoverFit(container, field, popover) {
   }
   return { placement: 'top start', maxHeight: Math.max(above, 0) };
 }
+
+/**
+ * Tells whether scrolling `target` carries the open list along with the
+ * field, so the list stays where it belongs and does not need to close.
+ *
+ * That is true when `target` holds the field and also the list's containing
+ * block, such as a modal `<dialog>` that hosts the list through
+ * `popoverContainer`. It is false for the page itself and for a scrolling box
+ * whose list is positioned against something outside it.
+ *
+ * @param {EventTarget} target Element that scrolled
+ * @param {Element} [field] Element the list is anchored to
+ * @param {HTMLElement} [popover] Open list
+ * @returns {boolean} True when the list moves with the field
+ */
+export function scrollCarriesPopover(target, field, popover) {
+  const anchor = popover?.offsetParent;
+  return Boolean(
+    anchor &&
+    field &&
+    target?.nodeType === 1 &&
+    !popover.contains(target) &&
+    target.contains(field) &&
+    target.contains(anchor)
+  );
+}
+
+/**
+ * Scrolls the list, and only the list, so its focused option is in view.
+ *
+ * React Aria scrolls the focused option into view one frame after the list
+ * opens. A refit can then move or shorten the list, which leaves that option
+ * scrolled out of sight.
+ *
+ * @param {HTMLElement} [popover] Open list
+ */
+export function keepFocusedOptionInView(popover) {
+  const option = popover?.querySelector('[role="option"][data-focused]');
+  if (!option) return;
+  const top = popover.getBoundingClientRect().top + popover.clientTop;
+  const bottom = top + popover.clientHeight;
+  const box = option.getBoundingClientRect();
+  if (box.top < top) popover.scrollTop -= top - box.top;
+  else if (box.bottom > bottom) popover.scrollTop += box.bottom - bottom;
+}
