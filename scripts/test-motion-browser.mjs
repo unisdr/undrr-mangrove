@@ -12,6 +12,7 @@ const themes = [
   'IRP Theme',
   'MCR2030 Theme',
   'DELTA Resilience Theme',
+  'ARISE Theme',
 ];
 const modes = [
   { name: 'reduced', reducedMotion: 'reduce', forcedColors: 'none' },
@@ -225,6 +226,7 @@ try {
             'mg-theme-irp',
             'mg-theme-mcr',
             'mg-theme-delta',
+            'mg-theme-arise',
           ][themeIndex];
           await page.waitForFunction(
             expected =>

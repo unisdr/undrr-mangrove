@@ -34,6 +34,7 @@
   &--required::after {
     color: rgb(var(--mg-color-red-900));
     content: " *";
+    content: " *" / "";
   }
 }
 

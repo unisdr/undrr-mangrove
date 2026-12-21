@@ -7,20 +7,33 @@ import { Notice } from '../Notice/Notice';
 export { getSnackbarLabels } from './_labels';
 export { DEFAULT_SNACKBAR_LABELS } from './_labels';
 
-/**
- * snackbar component, should be used with react state to control the opened prop and the onClose callback
- *
- * @param {String} severity severity of the snackbar, can be error, warning, info, success, unspecified
- * @param {Boolean} opened boolean that determines if the snackbar is opened or not
- * @param {String} message text that is displayed in the snackbar
- * @param {Function} onClose on close callback that is triggered when the close button is clicked (or when the snackbar is closed)
- * @param {Number} openedMiliseconds time after opening before the snackbar automatically disappears (in milliseconds)
- * @returns Component that renders a snackbar based on opened, severity, message and onClose props
- */
-
 // Longer than the wrapper's slide transition; unmounts the body when no
 // transitionend fires (reduced motion, or the element never painted).
 const EXIT_FALLBACK_MS = 400;
+
+// Delay before filling a live region that mounted already open or repeating
+// the same text, so assistive technology registers the region before it changes.
+export const SNACKBAR_ANNOUNCE_DELAY_MS = 100;
+
+// Clear the duplicate SR-only live buffer after announcement so virtual-cursor
+// browse mode does not read the notification twice alongside the visible toast.
+export const SNACKBAR_LIVE_CLEAR_MS = 1500;
+
+const MAX_TIMEOUT_MS = 2147483647;
+
+const formatSeverityPrefix = prefix => {
+  if (!prefix) return '';
+  return /[\s\uFF1A]$/u.test(prefix) ? prefix : `${prefix} `;
+};
+
+function canTakeFocus(el) {
+  if (!el || !el.isConnected || el === document.body) return false;
+  if (el.hidden || el.disabled) return false;
+  if (el.closest('[aria-hidden="true"], [inert]')) return false;
+  if (typeof el.focus !== 'function') return false;
+  if (typeof el.checkVisibility === 'function') return el.checkVisibility();
+  return true;
+}
 
 const SEVERITY_TO_VARIANT = {
   error: 'negative',
@@ -29,8 +42,16 @@ const SEVERITY_TO_VARIANT = {
   success: 'positive',
 };
 
+const SEVERITY_LABEL_KEYS = {
+  error: 'severityError',
+  warning: 'severityWarning',
+  info: 'severityInfo',
+  success: 'severitySuccess',
+};
+
 const SnackbarBody = ({
   severity,
+  severityPrefix,
   message,
   onClose,
   closeLabel,
@@ -52,8 +73,10 @@ const SnackbarBody = ({
     headerContent={
       <>
         <span className="mg-snackbar__message">
-          {severity && (
-            <span className="mg-u-sr-only">{`${severity} notification: `}</span>
+          {severityPrefix && (
+            <span className="mg-u-sr-only">
+              {formatSeverityPrefix(severityPrefix)}
+            </span>
           )}
           {message}
         </span>
@@ -71,17 +94,40 @@ const SnackbarBody = ({
   />
 );
 
+/**
+ * Show a notification controlled by the parent component.
+ *
+ * @param {Object} props
+ * @param {'error'|'warning'|'info'|'success'} [props.severity='info'] Notification style and urgency.
+ * @param {boolean} props.opened Whether the notification is visible.
+ * @param {string} props.message Notification text.
+ * @param {() => void} props.onClose Close the notification on dismissal or timeout.
+ * @param {number} [props.openedMiliseconds] Auto-dismiss delay in milliseconds. Omit for manual dismissal.
+ * @param {string|number} [props.notificationKey] Optional key to reset the timer and re-announce consecutive identical notifications.
+ * @param {string} [props.lang] Language tag for built-in labels.
+ * @param {'ltr'|'rtl'|'auto'} [props.dir] Text direction override.
+ * @param {{closeLabel?: string, closeAriaLabel?: string, severityError?: string, severityWarning?: string, severityInfo?: string, severitySuccess?: string}} [props.labels] UI label overrides.
+ */
 const Snackbar = ({
   severity = 'info',
   opened,
   message,
   onClose,
   openedMiliseconds,
+  notificationKey,
   lang,
   dir,
   labels,
 }) => {
-  const { closeLabel, closeAriaLabel } = getSnackbarLabels(lang, labels);
+  const resolvedLabels = getSnackbarLabels(lang, labels);
+  const { closeLabel, closeAriaLabel } = resolvedLabels;
+  const severityKey = SEVERITY_LABEL_KEYS[severity];
+  const severityPrefix = severityKey ? resolvedLabels[severityKey] : '';
+  const hasAutoDismiss =
+    Number.isFinite(openedMiliseconds) && openedMiliseconds > 0;
+  const targetDurationMs = hasAutoDismiss
+    ? Math.min(MAX_TIMEOUT_MS, openedMiliseconds)
+    : 0;
   const closeButtonRef = useRef(null);
   const wrapperRef = useRef(null);
   const returnFocusRef = useRef(null);
@@ -96,55 +142,126 @@ const Snackbar = ({
   if (opened && !isRendered) setIsRendered(true);
   const showBody = opened || isRendered;
 
-  // close the snackbar after the openedMiliseconds if it is set
-  useEffect(() => {
-    if (opened && openedMiliseconds) {
-      const timerId = setTimeout(() => {
-        onCloseRef.current();
-      }, openedMiliseconds);
+  // Pause auto-dismiss while hovered or focused inside; clear during render
+  // when closed so Escape or exit transitions never leave the next open paused.
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+  if (!opened) {
+    if (isHovered) setIsHovered(false);
+    if (isFocusedWithin) setIsFocusedWithin(false);
+  }
 
-      return () => {
-        clearTimeout(timerId);
-      };
+  const elapsedMsRef = useRef(0);
+  const startedAtRef = useRef(null);
+  const activeTimerKeyRef = useRef(null);
+
+  // Close the snackbar after openedMiliseconds, pausing on hover or focus.
+  useEffect(() => {
+    if (!opened || !hasAutoDismiss) {
+      activeTimerKeyRef.current = null;
+      elapsedMsRef.current = 0;
+      startedAtRef.current = null;
+      return undefined;
     }
-  }, [opened, openedMiliseconds]);
+
+    const nextTimerKey = `${severity}\0${message}\0${notificationKey ?? ''}`;
+    if (activeTimerKeyRef.current !== nextTimerKey) {
+      activeTimerKeyRef.current = nextTimerKey;
+      elapsedMsRef.current = 0;
+      startedAtRef.current = null;
+    }
+
+    if (isHovered || isFocusedWithin) {
+      startedAtRef.current = null;
+      return undefined;
+    }
+
+    const delay = Math.max(0, targetDurationMs - elapsedMsRef.current);
+    startedAtRef.current = Date.now();
+    const timerId = setTimeout(() => {
+      activeTimerKeyRef.current = null;
+      elapsedMsRef.current = 0;
+      startedAtRef.current = null;
+      onCloseRef.current();
+    }, delay);
+
+    return () => {
+      if (startedAtRef.current != null) {
+        elapsedMsRef.current += Math.max(0, Date.now() - startedAtRef.current);
+        startedAtRef.current = null;
+      }
+      clearTimeout(timerId);
+    };
+  }, [
+    opened,
+    hasAutoDismiss,
+    targetDurationMs,
+    message,
+    severity,
+    notificationKey,
+    isHovered,
+    isFocusedWithin,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = event => {
-      if (opened && event.key === 'Escape') {
-        onCloseRef.current();
+      if (!opened || event.key !== 'Escape' || event.defaultPrevented) {
+        return;
       }
+      const wrapper = wrapperRef.current;
+      const focusInWrapper =
+        wrapper && wrapper.contains(document.activeElement);
+      if (
+        !focusInWrapper &&
+        document.querySelector(
+          'dialog[open], [role="dialog"][aria-modal="true"]'
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      onCloseRef.current();
     };
 
     document.addEventListener('keydown', handleKeyDown);
 
-    if (opened && !prevOpenedRef.current) {
-      returnFocusRef.current = document.activeElement;
-      // An auto-dismissing toast must not take focus: it would vanish from
-      // under the reader. Only a persistent toast moves focus to its action.
-      if (!openedMiliseconds && closeButtonRef.current) {
-        closeButtonRef.current.focus();
-      }
-    }
-
+    const wrapper = wrapperRef.current;
     if (!opened && prevOpenedRef.current) {
-      const wrapper = wrapperRef.current;
       const target = returnFocusRef.current;
       if (wrapper && wrapper.contains(document.activeElement)) {
-        if (target && target.isConnected && target.focus) {
+        if (canTakeFocus(target)) {
           target.focus();
-        } else {
+        }
+        if (wrapper.contains(document.activeElement)) {
           document.activeElement.blur();
         }
       }
       returnFocusRef.current = null;
     }
+
+    // Restore focus before making the closing toast inert. On open, clear
+    // inert before focusing Close, or the browser ignores the focus call.
+    if (wrapper) wrapper.inert = !opened;
+
+    if (opened && !prevOpenedRef.current) {
+      // An auto-dismissing toast must not take focus: it would vanish from
+      // under the reader. Only a persistent toast moves focus to its action.
+      if (!hasAutoDismiss) {
+        returnFocusRef.current = document.activeElement;
+        if (closeButtonRef.current) {
+          closeButtonRef.current.focus();
+        }
+      } else {
+        returnFocusRef.current = null;
+      }
+    }
+
     prevOpenedRef.current = opened;
 
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [opened, openedMiliseconds]);
+  }, [opened, hasAutoDismiss]);
 
   useEffect(() => {
     if (opened || !isRendered) return undefined;
@@ -152,37 +269,144 @@ const Snackbar = ({
     return () => clearTimeout(timerId);
   }, [opened, isRendered]);
 
-  // A closing toast stays visible for its exit animation but must not be
-  // read or focused. React 18 has no inert prop, so set the DOM property.
+  const isAssertive = severity === 'error' || severity === 'warning';
+  const fullAnnouncement = `${formatSeverityPrefix(severityPrefix)}${message}`;
+
+  // Mount live regions empty before populating when opened on initial mount or
+  // repeating the same message, then clear after announcement so virtual-cursor
+  // browse mode does not read duplicate text alongside the visible toast.
+  const mountedEmptyRef = useRef(!opened);
+  const lastAnnouncedRef = useRef({ key: null, assertive: false, text: '' });
+  const [liveAnnouncement, setLiveAnnouncement] = useState({
+    assertive: false,
+    text: '',
+  });
+
   useEffect(() => {
-    if (wrapperRef.current) wrapperRef.current.inert = !opened;
-  }, [opened, showBody]);
+    if (!opened) {
+      mountedEmptyRef.current = true;
+      lastAnnouncedRef.current = { key: null, assertive: false, text: '' };
+      setLiveAnnouncement({ assertive: false, text: '' });
+      return undefined;
+    }
+
+    let announceTimer;
+    let clearTimer;
+
+    const scheduleClear = () => {
+      clearTimer = setTimeout(() => {
+        setLiveAnnouncement({ assertive: false, text: '' });
+      }, SNACKBAR_LIVE_CLEAR_MS);
+    };
+
+    const normalizedKey = notificationKey ?? null;
+    const needsDelay =
+      !mountedEmptyRef.current ||
+      (lastAnnouncedRef.current.text === fullAnnouncement &&
+        lastAnnouncedRef.current.assertive === isAssertive &&
+        lastAnnouncedRef.current.key !== normalizedKey);
+
+    if (needsDelay) {
+      setLiveAnnouncement({ assertive: false, text: '' });
+      announceTimer = setTimeout(() => {
+        mountedEmptyRef.current = true;
+        lastAnnouncedRef.current = {
+          key: normalizedKey,
+          assertive: isAssertive,
+          text: fullAnnouncement,
+        };
+        setLiveAnnouncement({
+          assertive: isAssertive,
+          text: fullAnnouncement,
+        });
+        scheduleClear();
+      }, SNACKBAR_ANNOUNCE_DELAY_MS);
+    } else {
+      lastAnnouncedRef.current = {
+        key: normalizedKey,
+        assertive: isAssertive,
+        text: fullAnnouncement,
+      };
+      setLiveAnnouncement({
+        assertive: isAssertive,
+        text: fullAnnouncement,
+      });
+      scheduleClear();
+    }
+
+    return () => {
+      clearTimeout(announceTimer);
+      clearTimeout(clearTimer);
+    };
+  }, [opened, isAssertive, fullAnnouncement, notificationKey]);
 
   return (
-    <aside
-      {...getLanguageProps(lang, dir)}
-      ref={wrapperRef}
-      className={`mg-snackbar-wrapper ${
-        opened ? 'mg-snackbar-wrapper__open' : ''
-      }`}
-      aria-hidden={opened ? undefined : 'true'}
-      onTransitionEnd={event => {
-        if (!opened && event.target === event.currentTarget) {
-          setIsRendered(false);
-        }
-      }}
-    >
-      {showBody && (
-        <SnackbarBody
-          severity={severity}
-          message={message}
-          onClose={() => onClose()}
-          closeLabel={closeLabel}
-          closeAriaLabel={closeAriaLabel}
-          closeButtonRef={closeButtonRef}
-        />
-      )}
-    </aside>
+    <>
+      <div className="mg-u-sr-only" {...getLanguageProps(lang, dir)}>
+        <span role="status" aria-atomic="true">
+          {!liveAnnouncement.assertive ? liveAnnouncement.text : ''}
+        </span>
+        <span role="alert" aria-atomic="true">
+          {liveAnnouncement.assertive ? liveAnnouncement.text : ''}
+        </span>
+      </div>
+      <aside
+        {...getLanguageProps(lang, dir)}
+        ref={wrapperRef}
+        className={`mg-snackbar-wrapper ${
+          opened ? 'mg-snackbar-wrapper__open' : ''
+        }`}
+        aria-hidden={opened ? undefined : 'true'}
+        onTransitionEnd={event => {
+          if (!opened && event.target === event.currentTarget) {
+            setIsRendered(false);
+          }
+        }}
+        onMouseEnter={() => {
+          if (!opened) return;
+          setIsHovered(true);
+        }}
+        onMouseLeave={() => {
+          setIsHovered(false);
+        }}
+        onFocus={event => {
+          if (!opened) return;
+          if (
+            hasAutoDismiss &&
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            returnFocusRef.current = event.relatedTarget;
+          }
+          setIsFocusedWithin(true);
+        }}
+        onBlur={event => {
+          if (event.currentTarget.contains(event.relatedTarget)) {
+            return;
+          }
+          if (
+            !event.relatedTarget &&
+            typeof document !== 'undefined' &&
+            !document.hasFocus()
+          ) {
+            return;
+          }
+          setIsFocusedWithin(false);
+        }}
+      >
+        {showBody && (
+          <SnackbarBody
+            severity={severity}
+            severityPrefix={severityPrefix}
+            message={message}
+            onClose={() => onClose()}
+            closeLabel={closeLabel}
+            closeAriaLabel={closeAriaLabel}
+            closeButtonRef={closeButtonRef}
+            role={null}
+          />
+        )}
+      </aside>
+    </>
   );
 };
 
@@ -226,6 +450,8 @@ export const ShowOffSnackbar = ({
 // Static display component for documentation purposes only
 export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
   const t = getSnackbarLabels(lang, labels);
+  const severityKey = SEVERITY_LABEL_KEYS[severity];
+  const severityPrefix = severityKey ? t[severityKey] : '';
   return (
     <div style={{ position: 'relative', marginBottom: '20px' }}>
       <div
@@ -241,6 +467,7 @@ export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
       >
         <SnackbarBody
           severity={severity}
+          severityPrefix={severityPrefix}
           message={message}
           onClose={() => {}}
           closeLabel={t.closeLabel}
@@ -253,7 +480,7 @@ export const SnackbarPreview = ({ severity, message, labels, lang, dir }) => {
 };
 
 Snackbar.propTypes = {
-  /** Severity level controlling icon and color: error, warning, info, or success. */
+  /** Severity level controlling icon and colour: error, warning, info or success. */
   severity: PropTypes.oneOf(['error', 'warning', 'info', 'success']),
   /** Whether the snackbar is currently visible. */
   opened: PropTypes.bool.isRequired,
@@ -263,6 +490,8 @@ Snackbar.propTypes = {
   onClose: PropTypes.func.isRequired,
   /** Auto-dismiss delay in milliseconds. Omit to keep the snackbar open until dismissed. */
   openedMiliseconds: PropTypes.number,
+  /** Optional key to reset the timer and re-announce consecutive identical notifications. */
+  notificationKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   /** UI language tag; selects the built-in catalogue, with English fallback. */
   lang: PropTypes.string,
   /** Explicit text direction; otherwise known catalogue languages select their direction. */
@@ -271,6 +500,10 @@ Snackbar.propTypes = {
   labels: PropTypes.shape({
     closeLabel: PropTypes.string,
     closeAriaLabel: PropTypes.string,
+    severityError: PropTypes.string,
+    severityWarning: PropTypes.string,
+    severityInfo: PropTypes.string,
+    severitySuccess: PropTypes.string,
   }),
 };
 

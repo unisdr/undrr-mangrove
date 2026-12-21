@@ -520,6 +520,31 @@ export default {
     },
 
     // ---------------------------------------------------------------
+    // Spacing and reading width
+    // ---------------------------------------------------------------
+    {
+      name: 'Spacing and reading width',
+      description: 'Reading width and logical padding for page sections.',
+      classes: [
+        {
+          class: 'mg-u-reading-width',
+          description:
+            'Caps the inline size of a block at 49rem without centring it.',
+          usage: '<p class="mg-u-reading-width">Introduction</p>',
+        },
+        {
+          class: 'mg-u-padding-inline-200',
+          description:
+            'Pads both inline edges with --mg-spacing-200 at all widths. Use a child wrapper inside mg-container because its own gutter takes precedence.',
+        },
+        ...[300, 400].map(step => ({
+          class: `mg-u-padding-block-${step}`,
+          description: `Pads both block edges with --mg-spacing-${step}.`,
+        })),
+      ],
+    },
+
+    // ---------------------------------------------------------------
     // 7. Flex layout
     // ---------------------------------------------------------------
     {
