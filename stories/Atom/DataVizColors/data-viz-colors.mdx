@@ -332,6 +332,15 @@ the darkest stop. The colours are the same, so swap `-1` and `-5`, and `-2` and
   note="The documented choropleth scale from the Figma 'Map Colours' board."
 />
 
+## Shared chart roles
+
+For chart code that runs under more than one theme, every theme defines
+`--mg-semantic-chart-category-1` to `-3` and `--mg-semantic-chart-magnitude-1`
+to `-5`. In Mangrove's themes they point at categorical slots 1 to 3 and the
+blue ramp above. Delta 2027 sets its own colours. They hold complete colours,
+so use `var(--mg-semantic-chart-magnitude-1)` without `rgb()`. See the
+[data visualization guide](https://github.com/unisdr/undrr-mangrove/blob/release/3.0/docs/DATA-VISUALIZATION.md#shared-chart-roles-for-multi-theme-applications).
+
 ## Sendai target ramps
 
 These are Sendai Framework semantics, not a DELTA design decision — they apply

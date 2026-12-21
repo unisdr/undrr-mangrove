@@ -40,7 +40,7 @@ The shared contract also supplies `semantic.action.selected`, `semantic.action.s
 
 ## Use the DELTA colours
 
-The following properties are complete CSS colours in the Delta 2027 theme. They extend the shared contract for this brand.
+The following properties are complete CSS colours in the Delta 2027 theme. They extend the shared contract for this brand. The two chart roles are also defined in every other Mangrove theme, using Mangrove's chart palette, so chart code written against them works under any theme. See [shared chart roles](DATA-VISUALIZATION.md#shared-chart-roles-for-multi-theme-applications).
 
 | Role | CSS properties | When to use them |
 | --- | --- | --- |
