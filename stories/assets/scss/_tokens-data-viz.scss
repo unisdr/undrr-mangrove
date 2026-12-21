@@ -109,9 +109,9 @@
   --mg-dataviz-sequential-blue-4: 16 108 184; // #106CB8  Y 0.143
   --mg-dataviz-sequential-blue-5: 0 79 145; // #004F91  Y 0.076
 
-  // [DELTA] colorSchemes.violet. These five stops are exactly stops 6-10 of
-  // the Figma Target B ramp, so DELTA's second chart scheme is the light half
-  // of "Human Direct Effects" reused as a generic ramp.
+  // [DELTA] colorSchemes.violet. Stops 1 to 5 are the same colours as
+  // --mg-dataviz-sendai-b-50 to -400, so DELTA's second chart scheme is the
+  // light half of the Figma "Human Direct Effects" ramp reused generically.
   --mg-dataviz-sequential-magenta-1: 245 236 243; // #F5ECF3  Y 0.859
   --mg-dataviz-sequential-magenta-2: 229 206 225; // #E5CEE1  Y 0.662
   --mg-dataviz-sequential-magenta-3: 214 179 208; // #D6B3D0  Y 0.511

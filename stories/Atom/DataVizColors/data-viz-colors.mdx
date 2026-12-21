@@ -312,18 +312,18 @@ order.
 <Ramp
   label="Blue (DELTA cerulean) — 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-blue-${i}`)}
-  note="The DELTA chart component's colours, listed lightest first (DELTA's code lists them darkest first). Five stops. If a chart needs more classes, bin the data to five or use the map ramp — do not interpolate."
+  note="The DELTA chart component's colours, listed lightest first (DELTA's code lists them darkest first). Five stops. If a chart needs more classes, bin the data to five or use the map ramp. Do not interpolate."
 />
 
 <Ramp
   label="Magenta (DELTA violet) — 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-magenta-${i}`)}
-  note="These five stops are exactly stops 6–10 of the Figma Target B ramp: the second DELTA chart scheme is the light half of 'Human Direct Effects' reused generically. Its darkest stop is only 4.04:1 on white, so it cannot carry white text at any stop."
+  note="These are the same five colours as --mg-dataviz-sendai-b-50 to -400, the light half of the Figma Target B ramp: the second DELTA chart scheme is the light half of 'Human Direct Effects' reused generically. Its darkest stop is only 4.04:1 on white, so it cannot carry white text at any stop."
 />
 
 <Ramp
   label="Map — 10 stops"
-  tokens={rampTokens('--mg-dataviz-sequential-map', TEN)}
+  tokens={rampTokens('--mg-dataviz-sequential-map', [...TEN].reverse())}
   note="The documented choropleth scale from the Figma 'Map Colours' board."
 />
 
