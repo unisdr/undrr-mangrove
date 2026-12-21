@@ -25,7 +25,7 @@
     "build:tokens": "node scripts/build-tokens.cjs",
     "build:icons": "node scripts/icon-build.cjs",
     "build:css-version": "node scripts/sync-css-version.js",
-    "build": "NODE_ENV=production yarn run scss && storybook build -o docs-build-temp --stats-json && webpack --progress && node scripts/ai-manifest/generate-ai-manifest.js && node scripts/copy-docs-to-dist.mjs",
+    "build": "NODE_ENV=production yarn run scss && storybook build -o docs-build-temp --stats-json && webpack --progress && node schemas/build.js && node scripts/ai-manifest/generate-ai-manifest.js && node scripts/copy-docs-to-dist.mjs",
     "generate-ai-manifest": "node scripts/ai-manifest/generate-ai-manifest.js",
     "validate-manifest": "node scripts/ai-manifest/generate-ai-manifest.js --validate",
     "check:catalogue-baseline": "node scripts/ai-manifest/catalogue-baseline.mjs",
@@ -89,7 +89,9 @@
     "test-storybook:watch": "vitest --project=storybook",
     "test:storybook-direction": "node scripts/test-storybook-direction.mjs",
     "test:storybook-html": "node scripts/test-storybook-html.mjs",
-    "test:storybook-themes": "node scripts/test-storybook-themes.mjs"
+    "test:storybook-themes": "node scripts/test-storybook-themes.mjs",
+    "build:schemas": "node schemas/build.js",
+    "validate:schemas": "node schemas/build.js --validate-only"
   },
   "keywords": [],
   "author": "",
@@ -130,6 +132,8 @@
     "@typescript-eslint/parser": "^8.72.1",
     "@vitest/browser": "5.1.2",
     "@vitest/browser-playwright": "5.1.2",
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1",
     "autoprefixer": "10.7.1",
     "axe-core": "4.14.1",
     "babel-jest": "30.5.2",

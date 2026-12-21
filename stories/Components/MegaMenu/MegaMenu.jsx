@@ -48,6 +48,8 @@ export { DEFAULT_MEGAMENU_LABELS } from './_labels';
  * @param {{navLabel?: string, closeMobileNavLabel?: string, menuLabel?: string, backLabel?: string, allSectionsLabel?: string, closeLabel?: string, overviewLabel?: string, toggleMobileNavLabel?: string, menuFilterLabel?: string, filterPlaceholder?: string, clearFilterLabel?: string, noFilterResultsLabel?: string, searchSiteLabel?: string, filterMatchesCount?: string}} [props.labels] Explicit UI label overrides; omitted keys use the selected catalogue, then English
  * @param {string} [props.analyticsRegion='mega-menu'] `data-vf-google-analytics-region` on the root `<nav>`; pass `null` or `''` to inherit the host's region
  * @returns {JSX.Element} Rendered MegaMenu component
+ *
+ * @see schemas/navigation.schema.js — canonical field names and documented deviations.
  */
 const MegaMenu = ({
   sections,
