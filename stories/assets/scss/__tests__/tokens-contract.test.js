@@ -1469,6 +1469,20 @@ const COMPONENT_PAIRS = [
     min: 3,
     why: 'SC 1.4.11 — the rule under .mg-hub-header__bar, measured on the tinted bar it sits against; it is the only mark distinguishing this surface from the default',
   },
+  {
+    name: 'hub header text on the tertiary surface',
+    fg: '--mg-color-neutral-0',
+    bg: ['--mg-color-hero--tertiary'],
+    min: 4.5,
+    why: 'SC 1.4.3: .mg-hub-header--surface-tertiary paints the banner in the tertiary hero colour under the same white ink',
+  },
+  {
+    name: 'hub header text on the tertiary bar',
+    fg: '--mg-color-neutral-0',
+    bg: ['rgb(255 255 255 / 0.1)', '--mg-color-hero--tertiary'],
+    min: 4.5,
+    why: 'SC 1.4.3: the tertiary bar lifts the surface with a 10% white tint instead of darkening it, so its links sit on a lighter fill than the banner',
+  },
 
   // --- Notice actions: notice.scss ----------------------------------------
   //

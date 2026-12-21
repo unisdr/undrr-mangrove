@@ -94,7 +94,7 @@ color:
   hero-title:
     $value: 'oklch(68.5% 0.169 237.323)'
     $format: literal
-  hero--tertiary: { $value: '{=brand.ink}', $format: srgb-rgb-function }
+  hero--tertiary: { $value: '{=brand.ink}' }
   hero-button-secondary-background:
     $value: '{=brand.primary}'
     $format: srgb-rgb-function
