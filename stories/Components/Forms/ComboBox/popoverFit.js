@@ -1,0 +1,78 @@
+/**
+ * Fits the ComboBox suggestion list inside a clipping ancestor, such as a
+ * modal <dialog> that scrolls on its own (#1614).
+ *
+ * React Aria's own boundaryElement cannot do this in 1.23.0: when the list is
+ * portalled into a positioned ancestor, such as a top-layer <dialog>, it mixes
+ * viewport and container coordinates and shifts the list sideways. So the
+ * side and height are chosen here and passed to Popover as placement and
+ * maxHeight.
+ */
+
+/**
+ * Finds the nearest element that clips the popover container, such as a
+ * modal `<dialog>` or a Drawer body with `overflow: auto`. The suggestion
+ * list is fitted to it instead of the viewport.
+ *
+ * @param {Element} [container] Host element for the suggestion list portal
+ * @returns {Element | undefined} The clipping ancestor, or undefined for the body
+ */
+export function getPopoverBoundary(container) {
+  if (typeof window === 'undefined') return undefined;
+  const { body, documentElement } = container?.ownerDocument || {};
+  for (
+    let node = container;
+    node && node !== body && node !== documentElement;
+    node = node.parentElement
+  ) {
+    const { overflowX, overflowY } = window.getComputedStyle(node);
+    if (/auto|scroll|hidden|clip/.test(`${overflowX} ${overflowY}`)) {
+      return node;
+    }
+  }
+  return undefined;
+}
+
+// React Aria's defaults: the gap between the list and the boundary edge, and
+// between the list and the field.
+const BOUNDARY_PADDING = 12;
+export const POPOVER_OFFSET = 8;
+
+/**
+ * Chooses a side and height for the suggestion list so it stays inside the
+ * clipping ancestor of its portal container.
+ *
+ * @param {Element} [container] Host element for the suggestion list portal
+ * @param {Element} [field] Element the list is anchored to
+ * @param {Element} [popover] Rendered list, used for its natural height
+ * @returns {{placement: string, maxHeight: number} | null} Null when nothing clips the list or neither side has room
+ */
+export function getPopoverFit(container, field, popover) {
+  const boundary = getPopoverBoundary(container);
+  if (!boundary || !field || !popover) return null;
+  const view = boundary.ownerDocument.defaultView;
+  const rect = boundary.getBoundingClientRect();
+  const top = Math.max(rect.top + boundary.clientTop, 0);
+  const bottom = Math.min(
+    rect.top + boundary.clientTop + boundary.clientHeight,
+    view.innerHeight
+  );
+  const anchor = field.getBoundingClientRect();
+  const gap = BOUNDARY_PADDING + POPOVER_OFFSET;
+  const below = Math.floor(bottom - anchor.bottom - gap);
+  const above = Math.floor(anchor.top - top - gap);
+  const { borderTopWidth, borderBottomWidth } = view.getComputedStyle(popover);
+  const wanted =
+    popover.scrollHeight +
+    (parseFloat(borderTopWidth) || 0) +
+    (parseFloat(borderBottomWidth) || 0);
+  // Too little room for two options on either side, for example at 400%
+  // zoom: let the list extend the boundary's scroll area instead.
+  const option = popover.querySelector('[role="option"]');
+  const minimum = Math.min(wanted, 2 * (option?.offsetHeight || 0));
+  if (Math.max(above, below) < minimum) return null;
+  if (wanted <= below || below >= above) {
+    return { placement: 'bottom start', maxHeight: Math.max(below, 0) };
+  }
+  return { placement: 'top start', maxHeight: Math.max(above, 0) };
+}

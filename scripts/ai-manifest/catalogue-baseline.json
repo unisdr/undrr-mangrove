@@ -450,6 +450,7 @@
       "Invalid",
       "Disabled",
       "In Drawer",
+      "In Short Dialog",
       "Controlled"
     ]
   },

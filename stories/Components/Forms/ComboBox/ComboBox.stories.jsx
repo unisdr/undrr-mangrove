@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { I18nProvider } from 'react-aria-components';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { resolveLanguage } from '../../../../.storybook/language';
 import ComboBox from './ComboBox';
 import { Drawer } from '../../Navigation/Drawer/Drawer';
@@ -9,6 +10,12 @@ const hazards = [
   { id: 'cyclone', label: 'Tropical cyclone' },
   { id: 'drought', label: 'Drought' },
   { id: 'flood', label: 'Flood' },
+];
+
+const moreHazards = [
+  ...hazards,
+  { id: 'earthquake', label: 'Earthquake' },
+  { id: 'wildfire', label: 'Wildfire' },
 ];
 
 export default {
@@ -63,6 +70,80 @@ export const InDrawer = {
         </Drawer>
       </>
     );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }));
+    const drawer = await canvas.findByRole('dialog', {
+      name: 'Choose a hazard',
+    });
+    await userEvent.click(
+      within(drawer).getByRole('button', { name: /Show suggested hazards/ })
+    );
+    const listbox = await within(drawer).findByRole('listbox');
+    const popover = listbox.closest('.mg-combobox__popover');
+    const field = drawer.querySelector('.mg-combobox__control');
+    // With room below, the list opens below the field at its full height.
+    await waitFor(() => {
+      expect(popover.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        field.getBoundingClientRect().bottom
+      );
+      expect(popover.clientHeight).toBe(popover.scrollHeight);
+    });
+  },
+};
+
+// A short modal <dialog> scrolls on its own. With the field at its bottom
+// edge, the list flips above the field or shrinks so it stays visible.
+export const InShortDialog = {
+  args: { items: moreHazards },
+  render: args => {
+    const dialogRef = useRef(null);
+    const [host, setHost] = useState(null);
+    return (
+      <>
+        <button type="button" onClick={() => dialogRef.current.showModal()}>
+          Open dialog
+        </button>
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="combobox-dialog-title"
+          style={{ blockSize: '20rem', inlineSize: '22rem', overflow: 'auto' }}
+        >
+          <h2 id="combobox-dialog-title">Edit hazard settings</h2>
+          <p>Choose the hazard this event covers.</p>
+          <p>
+            The list of suggestions opens above the field when there is more
+            room there.
+          </p>
+          <div ref={setHost}>
+            <ComboBox {...args} popoverContainer={host} />
+          </div>
+        </dialog>
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open dialog' }));
+    const dialog = canvasElement.querySelector('dialog');
+    dialog.scrollTop = dialog.scrollHeight;
+    const scrollHeight = dialog.scrollHeight;
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: /Show suggested hazards/ })
+    );
+    const listbox = await within(dialog).findByRole('listbox');
+    const popover = listbox.closest('.mg-combobox__popover');
+    await waitFor(() => {
+      const outer = dialog.getBoundingClientRect();
+      const inner = popover.getBoundingClientRect();
+      expect(inner.top).toBeGreaterThanOrEqual(outer.top + dialog.clientTop);
+      expect(inner.bottom).toBeLessThanOrEqual(
+        outer.top + dialog.clientTop + dialog.clientHeight
+      );
+    });
+    // The open list adds no scroll range to the dialog.
+    expect(dialog.scrollHeight).toBe(scrollHeight);
   },
 };
 
