@@ -285,6 +285,105 @@ export const InShortDialogAtHighZoom = {
   },
 };
 
+// At 400% zoom the Drawer body scrolls and is too short for the field and two
+// options. The list is hosted in the body, so it extends the body's scroll
+// area, moves with the field and stays open while the body scrolls.
+export const InDrawerAtHighZoom = {
+  name: 'In drawer at 400% zoom',
+  args: { items: moreHazards },
+  render: args => {
+    const [open, setOpen] = useState(false);
+    const [host, setHost] = useState(null);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Open drawer
+        </button>
+        <Drawer
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          title="Choose a hazard"
+        >
+          <p>Choose the hazard this event covers.</p>
+          <div ref={setHost}>
+            <ComboBox {...args} popoverContainer={host} />
+          </div>
+          <p>The list of suggestions moves with the field.</p>
+        </Drawer>
+      </>
+    );
+  },
+  parameters: { viewport: { options: ZOOM_400 } },
+  globals: { viewport: { value: 'zoom400', isRotated: false } },
+  play: async ({ canvasElement, args }) => {
+    const view = canvasElement.ownerDocument.defaultView;
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Open drawer' }));
+    const drawer = await canvas.findByRole('dialog', {
+      name: 'Choose a hazard',
+    });
+    const body = drawer.querySelector('.mg-drawer__body');
+    const input = within(drawer).getByRole('combobox');
+    // Wait for the drawer to finish sliding in.
+    await waitFor(() => expect(drawer.getAnimations()).toHaveLength(0));
+    // The body must scroll for this story to test anything.
+    await waitFor(() =>
+      expect(body.scrollHeight).toBeGreaterThan(body.clientHeight)
+    );
+
+    // Keyboard: focus the field, open the list, and reach every option.
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    /* eslint-disable no-await-in-loop */
+    for (const item of args.items) {
+      await waitFor(() => {
+        const id = input.getAttribute('aria-activedescendant');
+        const option = id && canvasElement.ownerDocument.getElementById(id);
+        expect(option).toHaveTextContent(item.label);
+        expect(isOptionVisible(option, body)).toBe(true);
+      });
+      await nextFrames(view);
+      expect(input).toHaveAttribute('aria-expanded', 'true');
+      if (item !== args.items.at(-1)) await userEvent.keyboard('{ArrowDown}');
+    }
+    /* eslint-enable no-await-in-loop */
+    await userEvent.keyboard('{Enter}');
+    expect(input).toHaveValue(args.items.at(-1).label);
+
+    // Pointer: open the list with the button, then scroll the body. The list
+    // moves with the field and stays open.
+    await userEvent.click(
+      within(drawer).getByRole('button', { name: /Show suggested hazards/ })
+    );
+    const listbox = await within(drawer).findByRole('listbox');
+    const popover = listbox.closest('.mg-combobox__popover');
+    const field = drawer.querySelector('.mg-combobox__control');
+    const gap = () =>
+      popover.getBoundingClientRect().top - field.getBoundingClientRect().top;
+    let last;
+    await waitFor(async () => {
+      await nextFrames(view, 1);
+      const current = gap();
+      const settled = current === last;
+      last = current;
+      expect(settled).toBe(true);
+    });
+    const before = { gap: last, scrollTop: body.scrollTop };
+    body.scrollTop = before.scrollTop > 0 ? 0 : body.scrollHeight;
+    expect(body.scrollTop).not.toBe(before.scrollTop);
+    await nextFrames(view);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(Math.abs(gap() - before.gap)).toBeLessThanOrEqual(1);
+    const lastOption = within(listbox).getAllByRole('option').at(-1);
+    lastOption.scrollIntoView({ block: 'nearest' });
+    await nextFrames(view);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(isOptionVisible(lastOption, body)).toBe(true);
+    await userEvent.click(lastOption);
+    expect(input).toHaveValue(args.items.at(-1).label);
+  },
+};
+
 export const Controlled = {
   render: args => {
     const [inputValue, setInputValue] = useState('');

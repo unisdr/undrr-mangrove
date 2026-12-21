@@ -329,6 +329,34 @@ describe('suggestion list fitting', () => {
     const { host, field, list } = setup({ fieldTop: 100, optionHeight: 90 });
     expect(getPopoverFit(host, field, list)).toBeNull();
   });
+
+  // Positioned inside the box, as in a <dialog> or a Drawer body, the list is
+  // clipped by it and can only be seen where the box can scroll to.
+  test('opens above into scrolled content when the box positions the list', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    Object.defineProperty(dialog, 'scrollTop', { value: 200 });
+    // 100 (field top) - 1 (inner top) + 200 (scrolled) - 20
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 279,
+    });
+  });
+
+  test('extends the scroll area below without content above the field', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      extendsBoundary: true,
+    });
+  });
 });
 
 describe('suggestion list scrolling', () => {
