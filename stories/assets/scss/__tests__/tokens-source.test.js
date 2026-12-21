@@ -140,6 +140,31 @@ describe('design-token generator', () => {
     expect(delta).toContain('#006968 is 6.52:1');
   });
 
+  test('hero surface colours are channel triplets in every brand', () => {
+    // Components paint these with rgb(var(--mg-color-hero--tertiary)), so a
+    // brand that emits a complete colour makes rgb(rgb(...)), which the
+    // browser drops. DELTA did exactly this: .mg-cta--tertiary and the
+    // tertiary HubHeader lost their dark surface and kept their white text.
+    const surfaces = [
+      'hero',
+      'hero--secondary',
+      'hero--tertiary',
+      'hero--quaternary',
+    ];
+    const wrong = [];
+    for (const [file, contents] of build()) {
+      for (const name of surfaces) {
+        const match = contents.match(
+          new RegExp(`^\\s+--mg-color-${name}: (.+);$`, 'm')
+        );
+        if (match && !/^\d+ \d+ \d+$|^var\(--mg-[a-z0-9-]+\)$/.test(match[1])) {
+          wrong.push(`${path.basename(file)}: --mg-color-${name}: ${match[1]}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   test('no hand-written Sass re-hardcodes a generated brand value', () => {
     const literals = [];
     for (const contents of build().values()) {
