@@ -16,12 +16,15 @@ Lighter than a CSS reset, this helps smooth inconsistencies between browsers.
 
 To use this component, follow these steps:
 
-- Include the CSS
+- Include the CSS.
+- If your site hides elements with `[hidden] { display: none !important }`, narrow that selector to `[hidden]:not([hidden="until-found" i])`. This lets supporting browsers find and reveal collapsed content.
 
 #### Interactions
 
-- No interactions are needed with the loader
+Normalize applies automatically when the stylesheet loads.
 
 ## Changelog
+
+- **1.0.1**, 2026-12-16 ([#1509](https://github.com/unisdr/undrr-mangrove/issues/1509)): Normalize now leaves `hidden="until-found"` to the browser so that page search and text fragment links can reveal matching content.
 
 - **1.0**, 2023-02-02: Released component

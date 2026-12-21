@@ -9,24 +9,11 @@
 // Demo-only story scaffolding (`mg-demo-*`), imported directly by pattern stories.
 @use "../../assets/scss/config" as *;
 
-.mg-demo-lede,
-.mg-demo-intro {
-  max-inline-size: 49rem;
-}
-
+// A phone-only gutter. The shared inline padding utility applies at all widths.
 .mg-demo-shell {
   @media (width < 48rem) {
     padding-inline: var(--mg-spacing-200);
   }
-}
-
-// Vertical padding for full-width demo bands.
-.mg-demo-band {
-  padding-block: var(--mg-spacing-300);
-}
-
-.mg-demo-band--feature {
-  padding-block: var(--mg-spacing-400);
 }
 
 // ArticleStory's demo header image.

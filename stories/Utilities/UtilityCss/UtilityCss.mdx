@@ -243,6 +243,28 @@ Interactive text-state colors:
 <span class="mg-u-color--interactive-active">Interactive active text</span>
 ```
 
+## Spacing and reading width
+
+Use a wide section for the background and limit the width of the text inside it.
+The text stays aligned to the reading start in both left-to-right and right-to-left layouts.
+
+<Canvas of={UtilityCssStories.SpacingAndReadingWidth} />
+
+| Class                      | Effect                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `.mg-u-reading-width`      | Caps a block’s inline size at 49rem (784px at a 16px root). Narrower blocks still fit their parent. |
+| `.mg-u-padding-inline-200` | Pads both inline edges with `--mg-spacing-200` (20px by default).                                   |
+| `.mg-u-padding-block-300`  | Pads both block edges with `--mg-spacing-300` (30px by default).                                    |
+| `.mg-u-padding-block-400`  | Gives a feature band more space with `--mg-spacing-400` (50px by default).                          |
+
+These utilities apply at every width. Use a plain wrapper inside `mg-container`
+when you need extra padding. Keep a phone-only gutter in a local media query.
+For space **between** sections, use `mg-container--spacer` or a layout gap.
+
+The set covers the repeated reading width and section padding in the page
+patterns. For other values, use the spacing tokens in your own styles until
+multiple layouts need the same rule.
+
 ## Flex utilities
 
 Basic flexbox layout utilities for composing inline layouts.
@@ -319,7 +341,8 @@ A language-specific line-height override is included for Arabic (`:lang(ar)` —
 
 ## Changelog
 
-- **1.5.0**, 2026-12-16 ([#676](https://github.com/unisdr/undrr-mangrove/pull/676)): Added a visual cheatsheet alongside the ten existing utility examples in the component catalogue.
+- **1.6**, 2026-12-21 ([#676](https://github.com/unisdr/undrr-mangrove/pull/676)): Added a visual cheatsheet alongside the ten existing utility examples in the component catalogue.
+- **1.5**, 2026-12-16 ([#1123](https://github.com/unisdr/undrr-mangrove/issues/1123)): Added a reading width and logical padding utilities for page sections.
 - **1.4.5**, 2026-09-20 ([#1276](https://github.com/unisdr/undrr-mangrove/pull/1276)): The prose examples in the utility reference opt into `mg-content`, keeping their inline-link treatment accessible without presenting controls and swatches as prose.
 - **1.4.4**, 2026-09-18 ([#1249](https://github.com/unisdr/undrr-mangrove/pull/1249)): The orange note on the colour inventories now adds that an orange rule is emphasis, not identification (2.95 on white, 2.66 on `orange-50`, both under 3:1), and points at `orange-50` and `orange-100` as the text-bearing end of the ramp. The statistics-dashboard demo's orange tile no longer sets white text on the accent: it uses `mg-u-background-color--orange-50` with `mg-u-color--neutral-900` and a Sendai orange leading rule. Demo and documentation only; no utility class or swatch colour changed.
 - **1.4.3**, 2026-09-18 ([#1193](https://github.com/unisdr/undrr-mangrove/pull/1193)): The background, text and combined colour demos now carry a note that swatches are shown at their default pairing and that contrast should be checked before use. They inventory available values; they are not a list of approved pairings. No swatch colours changed.

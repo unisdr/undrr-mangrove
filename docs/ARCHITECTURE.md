@@ -43,7 +43,7 @@ stories/Components/*/ComponentName.hydrate.js  (or .jsx)
 
 ## CSS compilation pipeline
 
-Component SCSS compiles into five theme-variant stylesheets, not per-component CSS files:
+The build compiles a stylesheet for each theme and a combined bundle.
 
 ```
 stories/assets/scss/
@@ -52,6 +52,8 @@ stories/assets/scss/
 ├── style-irp.scss              → IRP theme
 ├── style-mcr.scss              → MCR2030 theme
 ├── style-delta.scss            → DELTA Resilience theme
+├── style-arise.scss            → ARISE theme
+├── style-all.scss              → Combined theme bundle
 ├── _components.scss            → Imports all component SCSS files
 ├── _variables.scss             → Build-time SCSS tokens (breakpoints, font faces); color, spacing and font-size tokens are CSS custom properties
 ├── _breakpoints.scss           → Responsive breakpoint mixins
@@ -153,7 +155,7 @@ CSS is **not** auto-synced. After SCSS changes:
 2. Manually copy the compiled CSS to each Drupal child theme's `css/mangrove/mangrove.css`
 3. Commit the updated CSS in the Drupal repository
 
-The specific child themes that use Mangrove CSS include: undrr, pw, mcr, irp, arise, gp, sfvc. Each maps to one of the five compiled theme stylesheets. See [DEVELOPMENT.md](DEVELOPMENT.md) for the copy workflow.
+The specific child themes that use Mangrove CSS include: undrr, pw, mcr, irp, arise, gp, sfvc. Each maps to a compiled theme stylesheet. See [DEVELOPMENT.md](DEVELOPMENT.md) for the copy workflow.
 
 ### Key Drupal-side files
 
@@ -167,40 +169,19 @@ The specific child themes that use Mangrove CSS include: undrr, pw, mcr, irp, ar
 
 ## Storybook theme registration
 
-After creating the theme entry file, register it in `.storybook/preview.js`:
+Register the theme in [`.storybook/themeStyles.js`](../.storybook/themeStyles.js). Each entry maps the toolbar name to a lazy CSS import and a body class. For example, the ARISE entry uses the following settings.
 
 ```js
-// Add import at the top with the other theme imports
-import themeMyTheme from '../stories/assets/scss/style-mytheme.scss';
-```
-
-Add it to the `themeStyles` map:
-
-```js
-const themeStyles = {
-  'Global UNDRR Theme': themeUNDRR,
-  'PreventionWeb Theme': themePreventionWeb,
-  'IRP Theme': themeIRP,
-  'MCR2030 Theme': themeMCR,
-  'DELTA Resilience Theme': themeDelta,
-  'My Theme': themeMyTheme,
+const themes = {
+  // Other theme entries
+  'ARISE Theme': {
+    load: () => import('../stories/assets/scss/style-arise.scss?inline'),
+    className: 'mg-theme-arise',
+  },
 };
 ```
 
-Add a toolbar entry in `globalTypes.theme.toolbar.items`:
-
-```js
-items: [
-  { value: 'Global UNDRR Theme', title: 'Global UNDRR Theme' },
-  { value: 'PreventionWeb Theme', title: 'PreventionWeb Theme' },
-  { value: 'IRP Theme', title: 'IRP Theme' },
-  { value: 'MCR2030 Theme', title: 'MCR2030 Theme' },
-  { value: 'DELTA Resilience Theme', title: 'DELTA Resilience Theme' },
-  { value: 'My Theme', title: 'My Theme' },
-],
-```
-
-Theme entry filenames must match `style(-\w+)?\.scss$` so Storybook applies lazy style loading and the theme decorator can swap active styles.
+[`.storybook/preview.js`](../.storybook/preview.js) derives the toolbar from `themeNames`. When the selected stylesheet loads, `applyTheme` replaces the previous style element and updates the body class. A failed request leaves the previous theme active.
 
 ### Build and test
 
@@ -208,10 +189,6 @@ Theme entry filenames must match `style(-\w+)?\.scss$` so Storybook applies lazy
 yarn scss   # Compile all style*.scss to stories/assets/css/
 yarn dev    # Start Storybook — use the paintbrush toolbar to switch themes
 ```
-
-### Storybook theme switcher internals
-
-`.storybook/main.js` applies `lazyStyleTag` to theme SCSS entry files. `.storybook/preview.js` imports those files and switches themes by calling `.unuse()` on the previous stylesheet and `.use()` on the selected one. Only one theme is active at a time.
 
 ## AI manifest pipeline
 
@@ -255,9 +232,8 @@ in the abstract, and rejected on three findings:
 
 - **It would reintroduce a bug this codebase just fixed.** Style Dictionary's
   `deepExtend` replaces the whole token object on a three-layer merge, dropping
-  `$type`, `$description` and `$extensions`. All four sub-brands are three-layer
-  (`irp`, `mcr`, `preventionweb` and `delta` all extend `undrr`, which sits over
-  `mangrove`), so metadata would be lost on four of five brands -- which is
+  `$type`, `$description` and `$extensions`. Each sub-brand extends `undrr`, which sits over
+  `mangrove`. Losing metadata during this three-layer merge is
   exactly the `$format` clobber the `CARRIED` list exists to prevent. The
   merge logic would have to be kept anyway.
 - **It costs more code, not less.** Reproducing today's output needs roughly

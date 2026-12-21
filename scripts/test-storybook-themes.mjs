@@ -9,6 +9,7 @@ const themes = [
   ['IRP Theme', 'rgb(15, 120, 191)'],
   ['MCR2030 Theme', 'rgb(89, 26, 97)'],
   ['DELTA Resilience Theme', 'rgb(0, 79, 145)'],
+  ['ARISE Theme', 'rgb(146, 29, 44)'],
 ];
 const browser = await chromium.launch({ headless: true });
 const deadline = setTimeout(() => {
@@ -72,7 +73,9 @@ try {
       .getEntriesByType('resource')
       .map(entry => new URL(entry.name).pathname)
       .filter(name =>
-        /\/style(?:-(?:preventionweb|irp|mcr|delta))?-[\w-]+\.js$/.test(name)
+        /\/style(?:-(?:preventionweb|irp|mcr|delta|arise))?-[\w-]+\.js$/.test(
+          name
+        )
       )
   );
   assert.equal(
@@ -125,6 +128,27 @@ try {
     .getByRole('option', { name: 'MCR2030 Theme', exact: true })
     .click();
   await expectTheme(frame, themes[3][0]);
+  await docs
+    .getByRole('button', { name: /Global theme for components/ })
+    .click();
+  await docs.getByRole('option', { name: 'ARISE Theme', exact: true }).click();
+  await expectTheme(frame, 'ARISE Theme');
+  await frame.getByRole('heading', { name: 'ARISE', exact: true }).waitFor();
+  const logo = frame.getByAltText('ARISE logo in white');
+  await frame.waitForFunction(() => {
+    const image = document.querySelector('img[alt="ARISE logo in white"]');
+    return image?.complete && image.naturalWidth > 0;
+  });
+  await logo.evaluate(img => img.decode());
+  await logo.waitFor({ state: 'visible' });
+  // The hero and tag use burgundy while primary actions stay blue.
+  await frame.waitForFunction(() => {
+    const text = document.body.innerText;
+    return (
+      /#921d2c\s+Hero \/ primary/.test(text) &&
+      /#004f91\s+Button primary/.test(text)
+    );
+  });
   await docs.close();
 
   // A failed chunk must surface an error while retaining the last usable CSS.
@@ -154,7 +178,7 @@ try {
     await failing.close();
   }
   console.log(
-    'Theme gate passed: lazy first load, five themes, rapid selection, failed chunk recovery and docs-only toolbar updates.'
+    'Theme gate passed: lazy first load, six themes, rapid selection, failed chunk recovery and docs-only toolbar updates.'
   );
 } finally {
   clearTimeout(deadline);

@@ -60,7 +60,9 @@ Create `stories/Components/{Category}/{ComponentName}/{ComponentName}.jsx` as a 
 
 > **Accessibility first**: Before writing JSX, review the [accessibility requirements](ACCESSIBILITY.md) for semantic HTML, keyboard interaction patterns, and ARIA attributes. It's much easier to build in accessibility from the start than to add it later.
 
-See `Pager.jsx` for a complete example and the [component standards](https://mangrove.undrr.org/?path=/docs/contributing-component-standards--docs) for React and PropTypes standards.
+Document each JavaScript prop with a typed `@param` immediately above the component. Storybook uses these types for the props table and Controls. Keep PropTypes in sync for React 18 development warnings. For TypeScript, document the props type directly.
+
+See `Pager.jsx` for a complete example and the [component standards](https://mangrove.undrr.org/?path=/docs/contributing-component-standards--docs) for the prop checks to run before submitting.
 
 ## Step 2: Create the SCSS file
 

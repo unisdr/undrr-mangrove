@@ -30,6 +30,7 @@ const BUNDLES = [
   'style-irp',
   'style-mcr',
   'style-delta',
+  'style-arise',
   'style-all',
   'style-gutenberg',
 ];
@@ -143,7 +144,7 @@ describe('custom properties read by Mangrove are defined', () => {
     expect(field).not.toMatch(/\.react-aria-|--mg-aria-/);
   });
 
-  test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta'])(
+  test.each(['mangrove', 'preventionweb', 'irp', 'mcr', 'delta', 'arise'])(
     '%s standalone tokens resolve their own and ComboBox references',
     brand => {
       const css = withoutComments(

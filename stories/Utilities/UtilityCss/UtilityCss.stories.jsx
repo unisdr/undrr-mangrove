@@ -827,3 +827,16 @@ export const Cheatsheet = {
   parameters: { layout: 'padded' },
   render: () => <VisualCheatsheet />,
 };
+
+export const SpacingAndReadingWidth = {
+  name: 'Spacing and reading width',
+  render: () => (
+    <div className="mg-u-background-color--neutral-50 mg-u-padding-inline-200 mg-u-padding-block-300">
+      <p className="mg-u-reading-width">
+        A flood warning gives people time to act. A clear message explains which
+        areas are at risk, when flooding is expected and where people can find
+        help.
+      </p>
+    </div>
+  ),
+};
