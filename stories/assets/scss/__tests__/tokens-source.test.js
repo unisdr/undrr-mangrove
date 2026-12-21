@@ -177,14 +177,7 @@ describe('design-token generator', () => {
 
     // Known mismatches, each a live bug waiting on a decision. An entry here
     // must still mismatch, so fixing one fails this test until it is removed.
-    //
-    // DELTA's hero title is an oklch() sky blue, but hero.scss paints it with
-    // rgb(var(--mg-color-hero-title)). The browser drops that, so the title
-    // has rendered in the hero's inherited white since 2.0. Emitting channels
-    // would turn it sky blue at 3.07:1 (recorded as a perceptual exception in
-    // tokens-contract.test.js); dropping the override keeps today's white.
-    // Either is a visible design decision, so it is not made here.
-    const KNOWN = new Set(['delta --mg-color-hero-title']);
+    const KNOWN = new Set();
 
     const partials = build();
     const base = declarations(
