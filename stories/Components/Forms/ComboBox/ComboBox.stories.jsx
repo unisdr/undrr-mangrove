@@ -190,8 +190,8 @@ const nextFrames = (view, count = 3) =>
     step(count);
   });
 
-// True when the middle of an option is inside the list and the dialog, so
-// it is on screen and not clipped by either.
+// True when the middle of an option, or another element, is inside the list
+// and the dialog, so it is on screen and not clipped by either.
 const isOptionVisible = (option, dialog) => {
   const box = option.getBoundingClientRect();
   const x = box.left + box.width / 2;
@@ -287,7 +287,8 @@ export const InShortDialogAtHighZoom = {
 
 // At 400% zoom the Drawer body scrolls and is too short for the field and two
 // options. The list is hosted in the body, so it extends the body's scroll
-// area, moves with the field and stays open while the body scrolls.
+// area, moves with the field and stays open while the body scrolls. It is
+// short enough that the field stays in view beside it.
 export const InDrawerAtHighZoom = {
   name: 'In drawer at 400% zoom',
   args: { items: moreHazards },
@@ -341,6 +342,9 @@ export const InDrawerAtHighZoom = {
         const option = id && canvasElement.ownerDocument.getElementById(id);
         expect(option).toHaveTextContent(item.label);
         expect(isOptionVisible(option, body)).toBe(true);
+        // The list leaves room for the field, so the body does not scroll
+        // the field out of view to show the option.
+        expect(isOptionVisible(input, body)).toBe(true);
       });
       await nextFrames(view);
       expect(input).toHaveAttribute('aria-expanded', 'true');
