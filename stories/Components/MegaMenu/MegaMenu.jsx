@@ -39,6 +39,7 @@ export { DEFAULT_MEGAMENU_LABELS } from './_labels';
  * @param {string} [props.logoHref='/']                Where the logo links to. Defaults to `/`; on multilingual sites, pass the language-prefixed root from the CMS (e.g. `/ar/`)
  * @param {number} [props.logoWidth]                   Optional explicit width for CLS prevention
  * @param {number} [props.logoHeight]                  Optional explicit height for CLS prevention
+ * @param {string} [props.ariaLabel] Optional navigation landmark name overriding the translated label.
  * @param {boolean} [props.enableFilter=false]         Whether to show quick filter input in desktop and mobile navigation
  * @param {boolean} [props.enableSiteSearch=true]      Whether to offer full-site search option when filtering
  * @param {string} [props.searchUrl='/search']         Base URL for full-site search (defaults to syndicated search page /search)
@@ -58,6 +59,7 @@ const MegaMenu = ({
   logoHref = '/',
   logoWidth,
   logoHeight,
+  ariaLabel,
   enableFilter = false,
   enableSiteSearch = true,
   searchUrl = '/search',
@@ -206,7 +208,7 @@ const MegaMenu = ({
       className={`mg-mega-wrapper${jsActive ? ' mg-mega-wrapper--js-active' : ''}${present ? ' mg-mega-wrapper--mobile-open' : ''}`}
       onKeyDown={handleEscape}
       onBlur={handleFocusOut}
-      aria-label={navLabel}
+      aria-label={ariaLabel ?? navLabel}
       data-vf-google-analytics-region={analyticsRegion || undefined}
     >
       <TopBar
@@ -269,6 +271,8 @@ const MegaMenu = ({
 };
 
 MegaMenu.propTypes = {
+  /** Explicit accessible name; omitted values retain the translated navLabel. */
+  ariaLabel: PropTypes.string,
   /** Array of section objects containing the menu structure. */
   sections: PropTypes.arrayOf(
     PropTypes.shape({

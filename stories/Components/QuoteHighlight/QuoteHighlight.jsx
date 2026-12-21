@@ -34,8 +34,7 @@ import DOMPurify from 'dompurify';
  * @param {string} props.quote                                    The quote text. A value containing `<` is rendered as HTML, sanitised with DOMPurify; anything else is rendered as text
  * @param {string} [props.attribution]                            The name of the person being quoted. Always rendered as HTML, sanitised with DOMPurify
  * @param {string} [props.attributionTitle]                       The title or position of the person being quoted. Always rendered as HTML, sanitised with DOMPurify
- * @param {string} [props.imageSrc]                               URL for the image to display
- * @param {string} [props.imageAlt]                               Alt text for the image
+ * @param {{src: string, alt?: string}} [props.image] Image URL and alternative text.
  * @param {'light'|'dark'|'bright'} [props.backgroundColor='light'] Background colour variant
  * @param {'line'|'image'} [props.variant='line']                 `line` shows a separator line; `image` shows the image
  * @param {'full'|'left'|'right'} [props.alignment='full']        `full` spans the column; `left` and `right` float the quote
@@ -45,8 +44,7 @@ const QuoteHighlight = ({
   quote,
   attribution,
   attributionTitle,
-  imageSrc,
-  imageAlt,
+  image,
   backgroundColor = 'light',
   variant = 'line',
   alignment = 'full',
@@ -54,7 +52,7 @@ const QuoteHighlight = ({
   ...props
 }) => {
   const baseClass = 'mg-quote-highlight';
-  const hasImage = !!imageSrc;
+  const hasImage = !!image?.src;
 
   return (
     <section
@@ -86,8 +84,8 @@ const QuoteHighlight = ({
               {hasImage && (
                 <div className={`${baseClass}__portrait-container`}>
                   <img
-                    src={imageSrc}
-                    alt={imageAlt || `${attribution || 'Quote'} image`}
+                    src={image?.src}
+                    alt={image?.alt ?? `${attribution || 'Quote'} image`}
                     className={`${baseClass}__portrait`}
                   />
                 </div>
@@ -123,8 +121,8 @@ const QuoteHighlight = ({
       {variant === 'image' && hasImage && (
         <div className={`${baseClass}__image-container`}>
           <img
-            src={imageSrc}
-            alt={imageAlt || `${attribution || 'Quote'} image`}
+            src={image?.src}
+            alt={image?.alt ?? `${attribution || 'Quote'} image`}
             className={`${baseClass}__image`}
           />
         </div>
@@ -150,10 +148,8 @@ QuoteHighlight.propTypes = {
    * sanitised with DOMPurify.
    */
   attributionTitle: PropTypes.string,
-  /** URL for the image to display */
-  imageSrc: PropTypes.string,
-  /** Alt text for the image */
-  imageAlt: PropTypes.string,
+  /** Image using the proposed schema-aligned source and alternative text. */
+  image: PropTypes.shape({ src: PropTypes.string, alt: PropTypes.string }),
   /** Background color variant */
   backgroundColor: PropTypes.oneOf(['light', 'dark', 'bright']),
   /** Component variant: 'line' (with separator line) or 'image' (with image) */

@@ -62,8 +62,8 @@
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "labels": "{ mainLabel: string, onCopy: string, qrCodeTitle: string, qrCodeDescription: string, closeModal: string, copyImage: string, downloadImage: string, closeMessage: string, shareUsingDevice: string, shareOnLinkedIn: string, shareOnFacebook: string, shareOnX: string, shareViaEmail: string, generateQRCode: string, copyToClipboard: string } | optional | no default | described",
       "lang": "string | optional | no default | described",
-      "SharingSubject": "string | optional | no default | described",
-      "SharingTextBody": "string | optional | no default | described"
+      "sharingBody": "string | optional | no default | described",
+      "sharingSubject": "string | optional | no default | described"
     },
     "examples": [
       "ShareButtons",
@@ -76,7 +76,7 @@
   "components-cards-book-card": {
     "props": {
       "className": "string | optional | no default | described",
-      "data": "array | required | no default | described",
+      "items": "array | required | no default | described",
       "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
     },
     "examples": [
@@ -91,7 +91,7 @@
   "components-cards-horizontal-book-card": {
     "props": {
       "className": "string | optional | no default | described",
-      "data": "array | required | no default | described",
+      "items": "array | required | no default | described",
       "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
     },
     "examples": [
@@ -106,7 +106,7 @@
   "components-cards-horizontal-card": {
     "props": {
       "className": "string | optional | no default | described",
-      "data": "array | required | no default | described",
+      "items": "array | required | no default | described",
       "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
     },
     "examples": [
@@ -122,7 +122,7 @@
   "components-cards-icon-card": {
     "props": {
       "centered": "bool | optional | default=false | described",
-      "data": "{ id: string | number, icon: string, imgback: string, imgalt: string, iconSize: number, imageScale: 'small' | 'medium' | 'large' | 'full', iconColor: string, iconFgColor: string, borderColor: string, label: string, visualLabel: string, title: string, srOnlyTitle: bool, summaryText: string, link: string, linkText: string, onClick: func, button: string, buttonType: 'Primary' | 'Secondary' }[] | required | no default | described",
+      "items": "{ id: string | number, icon: string, image: { src: string, alt: string }, iconSize: number, imageScale: 'small' | 'medium' | 'large' | 'full', iconColor: string, iconFgColor: string, borderColor: string, labels: string[], visualLabel: string, title: string, srOnlyTitle: bool, summary: string, link: string, linkText: string, onClick: func, button: string, buttonType: 'Primary' | 'Secondary' }[] | required | no default | described",
       "orientation": "'vertical' | 'horizontal' | optional | default='vertical' | described",
       "variant": "'default' | 'negative' | optional | default='default' | described"
     },
@@ -144,7 +144,7 @@
   "components-cards-stats-card": {
     "props": {
       "className": "string | optional | default='' | described",
-      "stats": "{ icon: string, label: string, value: string | number, bottomLabel: string, summaryText: string, link: string }[] | optional | default=[] | described",
+      "stats": "{ icon: string, label: string, value: string | number, bottomLabel: string, summary: string, link: string }[] | optional | default=[] | described",
       "title": "string | optional | no default | described",
       "variant": "'default' | 'compact' | 'highlighted' | 'negative' | optional | default='default' | described"
     },
@@ -161,7 +161,7 @@
   "components-cards-vertical-card": {
     "props": {
       "className": "string | optional | no default | described",
-      "data": "{ title: string, link: string, target: string, rel: string, imgback: string, imgalt: string, summaryText: string, label1: string, label2: string, button: string, buttonLink: string }[] | required | no default | described",
+      "items": "{ title: string, link: string, target: string, rel: string, image: { src: string, alt: string }, summary: string, labels: string[], button: string, buttonLink: string }[] | required | no default | described",
       "variant": "'primary' | 'secondary' | 'tertiary' | 'quaternary' | optional | default='primary' | described"
     },
     "examples": [
@@ -220,8 +220,7 @@
       "headline": "string | optional | no default | described",
       "headlineLevel": "2 | 3 | 4 | 5 | 6 | optional | default=2 | described",
       "headlineSize": "string | optional | default='600' | described",
-      "image": "string | optional | no default | described",
-      "imageAlt": "string | optional | default='' | described",
+      "image": "{ src: string, alt: string } | optional | no default | described",
       "layout": "'stacked' | 'inline' | optional | default='stacked' | described",
       "padding": "string | optional | no default | described",
       "text": "string | optional | no default | described",
@@ -866,6 +865,7 @@
   "components-navigation-megamenu": {
     "props": {
       "analyticsRegion": "string | optional | default='mega-menu' | described",
+      "ariaLabel": "string | optional | no default | described",
       "delay": "number | optional | no default | described",
       "dir": "'ltr' | 'rtl' | 'auto' | optional | no default | described",
       "enableFilter": "bool | optional | default=false | described",
@@ -1245,8 +1245,7 @@
       "attributionTitle": "string | optional | no default | described",
       "backgroundColor": "'light' | 'dark' | 'bright' | optional | default='light' | described",
       "className": "string | optional | default='' | described",
-      "imageAlt": "string | optional | no default | described",
-      "imageSrc": "string | optional | no default | described",
+      "image": "{ src: string, alt: string } | optional | no default | described",
       "quote": "string | required | no default | described",
       "variant": "'line' | 'image' | optional | default='line' | described"
     },

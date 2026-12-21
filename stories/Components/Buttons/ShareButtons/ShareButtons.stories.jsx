@@ -7,11 +7,11 @@ export default {
   component: ShareButtons,
   decorators: [withLanguage],
   argTypes: {
-    SharingSubject: {
+    sharingSubject: {
       control: { type: 'text' },
       table: { defaultValue: { summary: 'Sharing Link' } },
     },
-    SharingTextBody: {
+    sharingBody: {
       control: { type: 'text' },
       table: { defaultValue: { summary: 'Check out this link: ' } },
     },

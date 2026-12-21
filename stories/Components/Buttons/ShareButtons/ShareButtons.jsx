@@ -192,8 +192,8 @@ const QRCodeModal = ({
  * @param {string} [props.lang]                 UI language tag; selects the built-in catalogue, with English fallback
  * @param {'ltr'|'rtl'|'auto'} [props.dir]      Explicit text direction; otherwise known catalogue languages select their direction
  * @param {{mainLabel?: string, onCopy?: string, qrCodeTitle?: string, qrCodeDescription?: string, closeModal?: string, copyImage?: string, downloadImage?: string, closeMessage?: string, shareUsingDevice?: string, shareOnLinkedIn?: string, shareOnFacebook?: string, shareOnX?: string, shareViaEmail?: string, generateQRCode?: string, copyToClipboard?: string}} [props.labels] Language-specific label overrides, such as `mainLabel: "SHARE THIS "` and `onCopy: "Copied"`; omitted keys use the selected catalogue, then English
- * @param {string} [props.SharingSubject]       Subject of the email that will be prefilled for the user; also the Web Share title
- * @param {string} [props.SharingTextBody]      Body of the email that will be prefilled and appended with the link to the site
+ * @param {string} [props.sharingSubject]       Subject of the email that will be prefilled for the user; also the Web Share title
+ * @param {string} [props.sharingBody]      Body of the email that will be prefilled and appended with the link to the site
  *
  *  @see schemas/share-action.schema.js — canonical field names and documented deviations.
  */
@@ -201,8 +201,8 @@ const ShareButtons = ({
   lang,
   dir,
   labels,
-  SharingSubject,
-  SharingTextBody,
+  sharingSubject,
+  sharingBody,
   // CustomUrl,
   ...props
 }) => {
@@ -221,10 +221,10 @@ const ShareButtons = ({
   const getShareableLinkForPlatform = Platform => {
     const baseLink = LinkUrls[Platform];
     const subject = encodeURIComponent(
-      SharingSubject ?? defaults.defaultSharingTextSubject
+      sharingSubject ?? defaults.defaultSharingTextSubject
     );
     const body =
-      encodeURIComponent(SharingTextBody ?? defaults.defaultSharingTextBody) +
+      encodeURIComponent(sharingBody ?? defaults.defaultSharingTextBody) +
       encodeURIComponent(sharedLink);
 
     return baseLink
@@ -239,8 +239,8 @@ const ShareButtons = ({
       // Use the Web Share API
       navigator
         .share({
-          title: SharingSubject ?? defaults.defaultSharingTextSubject,
-          text: SharingTextBody ?? defaults.defaultSharingTextBody,
+          title: sharingSubject ?? defaults.defaultSharingTextSubject,
+          text: sharingBody ?? defaults.defaultSharingTextBody,
           url: sharedLink,
         })
         .catch(error => console.error('Error sharing', error));
@@ -560,9 +560,9 @@ ShareButtons.propTypes = {
     copyToClipboard: PropTypes.string,
   }),
   /** Subject line used for email share and the QR caption. */
-  SharingSubject: PropTypes.string,
+  sharingSubject: PropTypes.string,
   /** Body text prefixed to the shared URL in email and clipboard payloads. */
-  SharingTextBody: PropTypes.string,
+  sharingBody: PropTypes.string,
 };
 
 CopyButton.propTypes = {

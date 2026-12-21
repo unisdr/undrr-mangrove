@@ -4,6 +4,7 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+- Draft schema-aligned API proposal: rename legacy card, statistic, quote, share and call-to-action inputs and add schema contract tests. This branch remains a draft; the actual 2.0 and subsequent release history is preserved.
 - **ARISE theme.** Load `style-arise.css` or `style-all.css` and add `mg-theme-arise` to the page or a section. For standalone controls, use `css/tokens/arise.css`. ([#1583](https://github.com/unisdr/undrr-mangrove/pull/1583))
 - **Page layout.** Use `mg-u-reading-width` to limit reading width and `mg-u-padding-inline-200`, `mg-u-padding-block-300` or `mg-u-padding-block-400` to add space inside a section. Existing container gutters stay the same. ([#1123](https://github.com/unisdr/undrr-mangrove/issues/1123))
 - **Component catalogue.** ErrorPage, Image with credit and caption, Link and the TypeScript example now expose typed props, including props without defaults. The Snackbar entry keeps its existing URL and documents the component’s required `opened`, `message` and `onClose` props instead of the demo wrapper. ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511))
@@ -254,7 +255,10 @@ Mangrove 2.3 brings existing interface translations into production components, 
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and module paths before upgrading consumers.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.3.0/css/style.css">
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.3.0/css/style.css"
+/>
 ```
 
 ### Repository maintenance
@@ -305,7 +309,10 @@ Mangrove 2.2 improves card presentation and adds experimental content patterns f
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and newly published module paths before upgrading consumers.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.2.0/css/style.css">
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.2.0/css/style.css"
+/>
 ```
 
 ### Repository maintenance

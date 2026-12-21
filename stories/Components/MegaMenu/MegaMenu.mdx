@@ -3,6 +3,8 @@ import * as MegaMenuStories from './MegaMenu.stories';
 
 # Mega menu
 
+> **Draft contract:** examples on this branch use the unmerged [schema phase-two proposal](?path=/docs/design-decisions-schema-phase-2-proposal--docs). Published 2.3.0 bundles retain their released prop names.
+
 A multi-level navigation component for site navigation.
 
 <Meta of={MegaMenuStories} />
@@ -74,6 +76,8 @@ wrapper resolves `logoSrc` and `logoAlt` from body class; it does not infer
 
 ## Props
 
+The draft’s optional `ariaLabel` sets the navigation landmark name. When omitted, the existing runtime `labels.navLabel` is used, preserving translated defaults and explicit label overrides.
+
 | Prop             | Type    | Default     | Description                                                                                                             |
 | ---------------- | ------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
 | sections         | array   | []          | Array of menu sections to display                                                                                       |
@@ -88,6 +92,7 @@ wrapper resolves `logoSrc` and `logoAlt` from body class; it does not infer
 | enableSiteSearch | boolean | true        | Offer full-site search option when filtering (default: true)                                                            |
 | searchUrl        | string  | '/search'   | Base URL for full-site search fallback (defaults to syndicated search page /search#query=)                              |
 | analyticsRegion  | string  | 'mega-menu' | Click-tracker region on the root `<nav>`. Pass `null` or `''` to inherit the host's region. See [Analytics](#analytics) |
+| ariaLabel        | string  | —           | Optional navigation landmark name; otherwise uses the translated navLabel.                                              |
 
 ### Section object properties
 
@@ -431,6 +436,8 @@ explains language matching, fallback, direction and hydration precedence.
 for consumers needing the same strings outside React.
 
 ## Changelog
+
+- **Unreleased, draft schema proposal:** Adopt the schema-aligned input documented in [the migration proposal](?path=/docs/design-decisions-schema-phase-2-proposal--docs), preserving current rendering, accessibility and language handling.
 
 - **2.0.1**, 2026-11-21 ([#1511](https://github.com/unisdr/undrr-mangrove/issues/1511)): `MegaMenu.propTypes` now declares `onNavigate` (`PropTypes.func`). The prop already worked; React 18 now warns when it is not a function. No visual or behavioural change.
 
