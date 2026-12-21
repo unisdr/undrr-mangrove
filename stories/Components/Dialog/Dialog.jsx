@@ -17,13 +17,15 @@ import {
   mgDialog,
   mgDialogClose,
   mgDialogDestroy,
+  mgDialogOpen,
 } from '../../assets/js/dialog';
 import { getDialogLabels } from './_labels';
 
 export { getDialogLabels, DEFAULT_DIALOG_LABELS } from './_labels';
 
-// The trigger the module requires when the parent opens the dialog. Inline,
-// because the module sets `hidden` to false when it enhances the trigger.
+// The markup contract requires a trigger, so a dialog the parent opens with
+// mgDialogOpen keeps one out of view. Inline, because the module sets
+// `hidden` to false when it enhances the trigger.
 const HIDDEN_TRIGGER = { display: 'none' };
 
 /** The `<dialog>` the module appended to this root, once it is enhanced. */
@@ -60,7 +62,6 @@ function DialogRoot({
   const titleId = `${useId()}title`;
   const descriptionId = `${titleId}-description`;
   const rootRef = useRef(null);
-  const triggerRef = useRef(null);
   const controlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(
     Boolean(defaultOpen)
@@ -70,28 +71,12 @@ function DialogRoot({
   // Latest callbacks for the long-lived native listeners.
   const latest = useRef(null);
   latest.current = { onOpenChange, onBeforeClose, onClose, controlled };
-  // Set while this wrapper opens or closes the dialog for a prop change.
-  const opening = useRef(false);
+  // Set while this wrapper closes the dialog for a prop change.
   const parentClosing = useRef(false);
-  // Where focus goes back to after a dialog the parent opened, which has no
-  // visible trigger for the module to return focus to.
-  const returnFocus = useRef(null);
 
   const report = next => {
     if (!latest.current.controlled) setUncontrolledOpen(next);
     latest.current.onOpenChange?.(next);
-  };
-
-  const restoreFocus = () => {
-    const target = returnFocus.current;
-    returnFocus.current = null;
-    const root = rootRef.current;
-    const doc = root?.ownerDocument;
-    if (!doc || !target?.isConnected) return;
-    const active = doc.activeElement;
-    // Leave focus alone if something outside the dialog already took it.
-    if (!active || active === doc.body || root.contains(active))
-      target.focus({ preventScroll: true });
   };
 
   // Enhance on mount and restore the authored markup on unmount. Layout
@@ -106,7 +91,6 @@ function DialogRoot({
     };
     const closed = event => {
       if (!parentClosing.current) report(false);
-      restoreFocus();
       latest.current.onClose?.(event.detail?.reason, event);
     };
     root.addEventListener('mg-dialog:beforeclose', beforeClose);
@@ -114,12 +98,10 @@ function DialogRoot({
     return () => {
       root.removeEventListener('mg-dialog:beforeclose', beforeClose);
       root.removeEventListener('mg-dialog:close', closed);
-      const wasOpen = Boolean(dialogOf(root)?.open);
       // Teardown is silent: no beforeclose, no close event, no onClose.
       mgDialogDestroy(root);
-      if (wasOpen) restoreFocus();
     };
-    // Mount only: `report` and `restoreFocus` read refs and a stable setter.
+    // Mount only: `report` reads refs and a stable setter.
   }, []);
 
   // Drive the enhanced dialog from the desired open state.
@@ -128,17 +110,8 @@ function DialogRoot({
     const dialog = dialogOf(root);
     if (!dialog) return;
     if (desired && !dialog.open) {
-      const doc = root.ownerDocument;
-      const active = doc.activeElement;
-      returnFocus.current =
-        active && active !== doc.body && !root.contains(active) ? active : null;
-      // The module opens from its trigger; there is no separate open call.
-      opening.current = true;
-      try {
-        triggerRef.current.click();
-      } finally {
-        opening.current = false;
-      }
+      // Focus returns to the element focused now, usually the parent's button.
+      mgDialogOpen(root);
     } else if (!desired && dialog.open) {
       parentClosing.current = true;
       let closed;
@@ -152,16 +125,9 @@ function DialogRoot({
     }
   }, [desired]);
 
-  const triggerClick = event => {
-    if (opening.current) {
-      // A click this wrapper made to open the dialog is not a user click.
-      event.stopPropagation();
-      return;
-    }
-    if (dialogOf(rootRef.current)?.open) {
-      returnFocus.current = null;
-      report(true);
-    }
+  // The built-in trigger opened the dialog: report it.
+  const triggerClick = () => {
+    if (dialogOf(rootRef.current)?.open) report(true);
   };
 
   const transactional = mode === 'transactional';
@@ -228,7 +194,6 @@ function DialogRoot({
       {...getLanguageProps(lang, dir)}
     >
       <button
-        ref={triggerRef}
         type="button"
         className={trigger ? triggerClassName : undefined}
         style={trigger ? undefined : HIDDEN_TRIGGER}

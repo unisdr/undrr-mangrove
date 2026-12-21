@@ -422,7 +422,9 @@ describe('lifecycle', () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();
     expect(onBeforeClose).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(outside);
+    // Like removing a native <dialog>, unmounting moves no focus: the
+    // application decides where focus goes next.
+    expect(view.container.contains(document.activeElement)).toBe(false);
     outside.remove();
   });
 
