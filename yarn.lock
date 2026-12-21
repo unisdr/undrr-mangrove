@@ -4012,7 +4012,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/convert-source-map@npm:^2.0.0":
+"@types/convert-source-map@npm:^2.0.0, @types/convert-source-map@npm:^2.0.3":
   version: 2.0.3
   resolution: "@types/convert-source-map@npm:2.0.3"
   checksum: 10/411cf9a02cf5dbe204e325dd5ebf50de00b58b38d1d2a3064c6ea28417c23bae956206eaa9ed3a75a994909b4ab3f9c6389073d0636a62500fa6d6333c64d45a
@@ -4487,7 +4487,7 @@ __metadata:
     qrcode: "npm:^1.5.4"
     react: "npm:19.3.1"
     react-aria-components: "npm:1.23.0"
-    react-docgen: "npm:8.0.4"
+    react-docgen: "npm:8.0.5"
     react-dom: "npm:19.3.1"
     react-syntax-highlighter: "npm:16.1.2"
     remark-gfm: "npm:^4.0.1"
@@ -11943,21 +11943,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-docgen@npm:8.0.4":
-  version: 8.0.4
-  resolution: "react-docgen@npm:8.0.4"
+"react-docgen@npm:8.0.5":
+  version: 8.0.5
+  resolution: "react-docgen@npm:8.0.5"
   dependencies:
     "@babel/core": "npm:^7.28.0"
     "@babel/traverse": "npm:^7.28.0"
     "@babel/types": "npm:^7.28.2"
     "@types/babel__core": "npm:^7.20.5"
     "@types/babel__traverse": "npm:^7.20.7"
+    "@types/convert-source-map": "npm:^2.0.3"
     "@types/doctrine": "npm:^0.0.9"
     "@types/resolve": "npm:^1.20.2"
     doctrine: "npm:^3.0.0"
     resolve: "npm:^1.22.1"
     strip-indent: "npm:^4.0.0"
-  checksum: 10/37564123860c1a90b730ca886a0828a5cd34318411262c33801069fa961d343b2b0bb56cd6197e6288569a8a60eafb205039ad1c40bdd0827a3bf9f6237d8a90
+  checksum: 10/94b4768628f45463c834222571dc89aa97079a7ddca4bdd4b403e7a581eb29c039cd7654ab960c6b0460ebf035db9d7c2a126669a3e7cfa122a54074d53969a8
   languageName: node
   linkType: hard
 
