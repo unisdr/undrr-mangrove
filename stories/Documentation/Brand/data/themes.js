@@ -8,6 +8,7 @@
 import deltaLogo from '../../../assets/images/delta-logo-placeholder.svg';
 
 const CDN = 'https://assets.undrr.org/logos';
+const ariseLogo = `${CDN}/arise/arise-logo-white.svg`;
 
 /**
  * CSS class → property mappings for probing theme colors from the DOM.
@@ -17,7 +18,7 @@ const CDN = 'https://assets.undrr.org/logos';
 export const colorProbes = {
   brand: [
     {
-      probe: 'mg-hero__overlay',
+      probe: 'mg-hero--split',
       property: 'background-color',
       name: 'Hero / primary',
       usage: 'Hero banners, branded sections',
@@ -130,6 +131,30 @@ export const themes = {
       alt: 'IRP logo',
       variants: [{ label: 'Logo (SVG)', url: `${CDN}/irp/irp-logo.svg` }],
     },
+  },
+  'ARISE Theme': {
+    id: 'arise',
+    banner: 'rgb(var(--mg-color-hero))',
+    colorGuidance:
+      'Use burgundy for the ARISE banner, tags and secondary buttons. Use UNDRR blue for links and primary actions.',
+    fontGuidance:
+      'The ARISE website uses Teko for headings and Roboto for body text. The Mangrove theme keeps its bundled fonts.',
+    logo: {
+      src: ariseLogo,
+      fallback:
+        'https://www.ariseglobalnetwork.org/sites/default/files/2024-04/arise-logo-white.svg',
+      alt: 'ARISE logo in white',
+      background: 'rgb(var(--mg-color-hero))',
+      variants: [
+        {
+          label: 'White logo (SVG)',
+          url: ariseLogo,
+        },
+      ],
+    },
+    name: 'ARISE',
+    url: 'ariseglobalnetwork.org',
+    tagline: 'Private Sector Alliance for Disaster Resilient Societies',
   },
   'DELTA Resilience Theme': {
     id: 'delta',

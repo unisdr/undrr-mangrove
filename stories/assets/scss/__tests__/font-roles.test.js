@@ -51,6 +51,7 @@ const BUNDLES = [
   'style-irp',
   'style-mcr',
   'style-delta',
+  'style-arise',
   'style-all',
   'style-gutenberg',
 ];

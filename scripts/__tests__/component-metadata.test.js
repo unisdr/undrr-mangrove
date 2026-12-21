@@ -328,6 +328,20 @@ describe('Storybook 11 ref-based metadata dereferencing', () => {
         '## Tag Changelog\n- **1.0**: Initial release.'
       );
 
+      // Without PropTypes, react-docgen can return just the destructured
+      // defaults. Do not lose typed props that have no default.
+      const partial = dereferenceComponentMetadata(sourceWithRefs, {
+        baseDir: tmpDir,
+        readDocgen: () => ({
+          props: { size: { defaultValue: { value: '1' } } },
+        }),
+      });
+      expect(partial.components.tag.reactDocgen.props.label).toMatchObject({
+        type: { name: 'string' },
+        description: 'Tag label',
+        required: true,
+      });
+
       const normalized = normalizeComponentMetadata(dereferenced);
       expect(normalized.components.tag.id).toBe('tag');
 

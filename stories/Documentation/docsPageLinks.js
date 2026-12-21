@@ -37,6 +37,7 @@ export const DOC_PAGE_IDS = {
   'docs/COMPONENT-GUIDE.md':
     'contributing-build-a-component-step-by-step--docs',
   'docs/CRITICAL-MESSAGING.md': 'platform-services-critical-messaging--docs',
+  'docs/DATA-VISUALIZATION.md': 'design-decisions-data-visualization--docs',
   'docs/DRUPAL-GUTENBERG.md':
     'getting-started-integration-drupal-gutenberg--docs',
   'docs/EDITORIAL-MANUAL.md': 'contributing-editorial-manual--docs',

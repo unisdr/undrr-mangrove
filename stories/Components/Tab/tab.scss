@@ -564,6 +564,11 @@
     padding: var(--mg-spacing-150) var(--mg-spacing-200) var(--mg-spacing-200);
     text-wrap: pretty;
 
+    // The browser skips the contents of a searchable panel but lays out its box.
+    &[hidden="until-found" i] {
+      padding: 0;
+    }
+
     > :last-child {
       margin-bottom: 0;
     }
