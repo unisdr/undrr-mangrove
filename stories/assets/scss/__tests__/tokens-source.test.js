@@ -1,12 +1,12 @@
 /**
  * Design-token source contract.
  *
- * `tokens/*.yaml` is the single source every brand is built from;
+ * `tokens/*.tokens.json` is the single source every brand is built from;
  * `scripts/build-tokens.cjs` emits the Sass partials Mangrove's own stylesheet
  * compiles against. Three ways that can rot, all silent:
  *
- *   1. someone edits a generated partial, or edits the YAML without
- *      rebuilding, so the working copy the SCSS compiles against and the YAML
+ *   1. someone edits a generated partial, or edits a token source without
+ *      rebuilding, so the working copy the SCSS compiles against and the source
  *      disagree. The partials are build output and are not committed, so this
  *      no longer guards a file in the repo; it guards the tree the rest of the
  *      suite — and `yarn storybook` — actually compiles. Jest's globalSetup
@@ -50,7 +50,7 @@ const BRANDS = [
 ];
 
 describe('design-token generator', () => {
-  test('generated Sass partials are up to date with the YAML sources', () => {
+  test('generated Sass partials are up to date with the token sources', () => {
     const stale = [];
     for (const [relative, expected] of build()) {
       const absolute = path.join(ROOT, relative);
@@ -93,7 +93,7 @@ describe('design-token generator', () => {
           'The generator no longer emits what tokens/output-baseline.json records:',
           ...moved.sort().map(line => `  ${line}`),
           '',
-          'If a tokens/*.yaml change caused this, it is expected. Regenerate the',
+          'If a tokens/*.tokens.json change caused this, it is expected. Regenerate the',
           'partials and the baseline together, in that same commit:',
           '',
           '    yarn build:tokens',
@@ -223,10 +223,20 @@ color:
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   const write = (name, body) => fs.writeFileSync(path.join(dir, name), body);
-  const run = () => () => build({ tokensDir: dir });
+  const run = () => () => build({ tokensDir: dir, legacyYaml: true });
 
   test('the fixture itself builds, so every failure below is the mutation', () => {
     expect(run()).not.toThrow();
+  });
+
+  test('a YAML source outside the legacy fixtures', () => {
+    // A theme file merged forward from 2.x arrives as YAML. Without this
+    // guard it would build cleanly and emit the inherited values instead of
+    // its own.
+    expect(() => build({ tokensDir: dir })).toThrow(
+      /tokens\/mangrove\.yaml, tokens\/undrr\.yaml: YAML token sources are not supported in Mangrove 3/
+    );
+    expect(() => build({ tokensDir: dir })).toThrow(TokenError);
   });
 
   test('unknown reference', () => {
@@ -430,12 +440,12 @@ brand:
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
   const sub = () =>
-    build({ tokensDir: dir }).get(
+    build({ tokensDir: dir, legacyYaml: true }).get(
       'stories/assets/scss/generated/_tokens-sub.scss'
     );
 
   test('the fixture builds and the base emits each token as declared', () => {
-    const base = build({ tokensDir: dir }).get(
+    const base = build({ tokensDir: dir, legacyYaml: true }).get(
       'stories/assets/scss/generated/_tokens-mangrove.scss'
     );
     expect(base).toContain('--mg-color-button-border: rgb(0 79 145);');

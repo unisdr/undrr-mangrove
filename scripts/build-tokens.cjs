@@ -260,9 +260,22 @@ function loadSource(dir, fileName) {
   return { meta, tokens, file: `tokens/${fileName}` };
 }
 
-function loadSources(dir) {
-  const names = fs
-    .readdirSync(dir)
+// `legacyYaml` keeps the pre-3.0 YAML reader for the generator's own
+// failure-mode fixtures only. A real token directory must not accept YAML:
+// the reader no longer understands every 2.x YAML idiom, so a theme file
+// carried over from main in a sync would otherwise build without an error
+// and emit the wrong values.
+function loadSources(dir, { legacyYaml = false } = {}) {
+  const all = fs.readdirSync(dir);
+  const yaml = all.filter(name => name.endsWith('.yaml'));
+  if (yaml.length > 0 && !legacyYaml) {
+    throw new TokenError(
+      `${yaml.map(name => `tokens/${name}`).join(', ')}: YAML token sources ` +
+        'are not supported in Mangrove 3. Convert each to ' +
+        '<brand>.tokens.json (DTCG) and delete the .yaml file.'
+    );
+  }
+  const names = all
     .filter(name => name.endsWith('.tokens.json') || name.endsWith('.yaml'))
     .sort();
   if (names.length === 0) {
@@ -700,8 +713,8 @@ function renderBrand(brand, resolved, ownIds, label) {
 /* ------------------------------------------------------------------ *
  * Build
  * ------------------------------------------------------------------ */
-function build({ tokensDir = TOKENS_DIR } = {}) {
-  const { base, brands } = loadSources(tokensDir);
+function build({ tokensDir = TOKENS_DIR, legacyYaml = false } = {}) {
+  const { base, brands } = loadSources(tokensDir, { legacyYaml });
   const files = new Map();
 
   // The default brand is merged into the base's own :root block, because
@@ -748,8 +761,11 @@ function build({ tokensDir = TOKENS_DIR } = {}) {
  * CSS-only group recipes and output metadata are intentionally not tokens in
  * this exchange. Standard aliases and JSON Pointers remain portable and local.
  */
-function buildDtcgDocuments({ tokensDir = TOKENS_DIR } = {}) {
-  const { base, brands } = loadSources(tokensDir);
+function buildDtcgDocuments({
+  tokensDir = TOKENS_DIR,
+  legacyYaml = false,
+} = {}) {
+  const { base, brands } = loadSources(tokensDir, { legacyYaml });
   const byId = new Map(brands.map(brand => [brand.meta.id, brand]));
   const documents = new Map();
   for (const brand of brands) {

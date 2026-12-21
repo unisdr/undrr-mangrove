@@ -149,7 +149,7 @@ figure.mg-code-block {
 // neutral-800 code surface and so failed axe's colour-contrast rule on every
 // number. neutral-300 is the next step up and clears 4.5:1 comfortably; it
 // matches the comment colour, which is the intended de-emphasised tone for
-// this surface anyway. The neutral ramp is defined once in tokens/mangrove.yaml
+// this surface anyway. The neutral ramp is defined once in tokens/mangrove.tokens.json
 // and no theme overrides it, so these ratios hold in every theme.
 .react-syntax-highlighter-line-number {
   display: inline-block;

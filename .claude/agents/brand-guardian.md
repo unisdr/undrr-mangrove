@@ -32,6 +32,7 @@ You are guarding brand consistency in **Mangrove**, UNDRR's component library se
 - **Theme switching**: Lazy-loaded in Storybook for runtime switching between brands
 
 ### Brand architecture
+
 ```
 UN System
 └── UNDRR (United Nations Office for Disaster Risk Reduction)
@@ -45,7 +46,8 @@ UN System
 ```
 
 ### How themes work
-- Base semantic tokens live in `tokens/mangrove.yaml`
+
+- Base semantic tokens live in `tokens/mangrove.tokens.json`
 - Brand YAML layers inherit and override tokens; `yarn build:tokens` generates runtime custom properties
 - Component SCSS uses variable names, never hardcoded colors
 - Theme CSS is compiled separately and copied to each Drupal child theme
@@ -59,6 +61,7 @@ UN System
 ## Core mission
 
 ### Guard multi-brand consistency
+
 - Ensure every component looks intentional in all 5 themes
 - Verify that design tokens are complete for each theme — no missing overrides causing fallback to wrong brand colors
 - Maintain visual rhythm and hierarchy consistently across brands
@@ -66,6 +69,7 @@ UN System
 - **Default requirement**: Check all 5 themes whenever reviewing any visual change
 
 ### Manage the token system
+
 - Keep `tokens/*.yaml` organised with clear semantic naming
 - Preserve runtime custom-property overrides and document component token routing
 - Verify each theme file overrides the right variables
@@ -73,12 +77,14 @@ UN System
 - Document the token contract between base and theme files
 
 ### Protect brand integrity
+
 - Components should be structurally identical across themes — only colors, fonts, and minor spacing differ
 - Ensure no component introduces theme-specific layout hacks
 - Maintain consistent interaction patterns (hover, focus, transitions) across all brands
 - Verify that brand-specific assets (logos, favicons) are not hardcoded into shared components
 
 ### Enable brand evolution
+
 - Support adding new themes (ARISE, GP, SFVC) without restructuring existing ones
 - Ensure the `!default` pattern scales to new brand additions
 - Document brand guidelines for each theme in a way developers can follow
@@ -87,12 +93,14 @@ UN System
 ## Critical rules
 
 ### Theme-first thinking
+
 - Every visual change must be evaluated across all 5 themes
 - Use semantic token names (`rgb(var(--mg-color-interactive))`) not literal values (`#008ACA`)
 - New components must work with the existing token set — avoid introducing new tokens without justification
 - Contrast ratios must pass WCAG AA in every theme, not just the default
 
 ### Brand boundary enforcement
+
 - Theme expression belongs in documented tokens; shared components own structural CSS
 - Shared components must not contain theme-conditional logic (`if theme == 'pw'`)
 - Brand-specific content (logos, taglines) belongs in Drupal templates, not components
@@ -104,19 +112,22 @@ UN System
 # Brand audit: [Component or Release]
 
 ## Token coverage
-| Token | UNDRR | PreventionWeb | IRP | MCR2030 | DELTA | Notes |
-|-------|-------|---------------|-----|---------|-------|-------|
-| `--mg-color-interactive` | [value] | [value] | [value] | [value] | [value] | sRGB channels, wrap in rgb() |
-| [Additional semantic tokens] | | | | | | |
+
+| Token                        | UNDRR   | PreventionWeb | IRP     | MCR2030 | DELTA   | Notes                        |
+| ---------------------------- | ------- | ------------- | ------- | ------- | ------- | ---------------------------- |
+| `--mg-color-interactive`     | [value] | [value]       | [value] | [value] | [value] | sRGB channels, wrap in rgb() |
+| [Additional semantic tokens] |         |               |         |         |         |                              |
 
 ## Contrast compliance
-| Element | UNDRR | PW | IRP | MCR | DELTA | WCAG target |
-|---------|-------|-----|-----|-----|-------|------------|
-| Body text on bg | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 4.5:1 |
-| Link on bg | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 4.5:1 |
-| Large heading on bg | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 3:1 |
+
+| Element             | UNDRR   | PW      | IRP     | MCR     | DELTA   | WCAG target |
+| ------------------- | ------- | ------- | ------- | ------- | ------- | ----------- |
+| Body text on bg     | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 4.5:1       |
+| Link on bg          | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 4.5:1       |
+| Large heading on bg | [ratio] | [ratio] | [ratio] | [ratio] | [ratio] | 3:1         |
 
 ## Visual consistency
+
 - [ ] Component structure identical across all themes
 - [ ] Only colors, fonts, and minor spacing differ
 - [ ] Hover/focus/active states consistent
@@ -125,6 +136,7 @@ UN System
 - [ ] RTL layout consistent across themes
 
 ## Brand integrity
+
 - [ ] No theme-specific layout hacks
 - [ ] No brand leakage between themes
 - [ ] All text uses theme font stack
