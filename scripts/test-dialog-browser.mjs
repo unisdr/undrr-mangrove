@@ -26,7 +26,18 @@ async function open(page, story, { rtl = false } = {}) {
   await page.locator('dialog[open]').waitFor();
 }
 
-const isOpen = page => page.locator('dialog').evaluate(dialog => dialog.open);
+// Let any queued close settle (two frames) before reading the open state.
+const isOpen = page =>
+  page
+    .locator('dialog')
+    .evaluate(
+      dialog =>
+        new Promise(resolve =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(dialog.open))
+          )
+        )
+    );
 
 // Record mg-dialog:close reasons; native close events are asynchronous.
 const recordCloses = page =>
@@ -88,6 +99,24 @@ try {
   // No backdrop dismiss in transactional mode; a clean Escape closes it.
   await open(page, 'edit-form');
   await recordCloses(page);
+  // A widget that handles Escape through a delegating ancestor (React listens
+  // on the story root, above the dialog) keeps the dialog open.
+  await page.evaluate(() => {
+    window.mgAsked = 0;
+    document
+      .querySelector('[data-mg-dialog]')
+      .addEventListener('mg-dialog:beforeclose', () => (window.mgAsked += 1));
+    document.querySelector('#storybook-root').addEventListener(
+      'keydown',
+      event => {
+        if (event.key === 'Escape') event.preventDefault();
+      },
+      { once: true }
+    );
+  });
+  await page.keyboard.press('Escape');
+  assert.equal(await isOpen(page), true, 'Delegated Escape closed the dialog');
+  assert.equal(await page.evaluate(() => window.mgAsked), 0);
   await page.mouse.click(4, 4);
   assert.equal(await isOpen(page), true, 'Backdrop closed transactional');
   await page.keyboard.press('Escape');
