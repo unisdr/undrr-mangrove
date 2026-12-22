@@ -220,11 +220,9 @@ An edit dialog. In Drupal, render this from the same form and route as the edit 
     <form action="/settings/instance/edit" method="post">
       <div class="mg-dialog__body">
         <div class="mg-form-field">
-          <label
-            class="mg-form-label mg-form-label--required"
-            for="instance-name"
-          >
+          <label class="mg-form-label" for="instance-name">
             Instance name
+            <span class="mg-form-label__required" aria-hidden="true">(required)</span>
           </label>
           <input
             id="instance-name"

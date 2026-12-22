@@ -283,11 +283,14 @@ function TransactionalExample({ variant, dir }) {
             >
               <div className="mg-dialog__body">
                 <div className="mg-form-field">
-                  <label
-                    className="mg-form-label mg-form-label--required"
-                    htmlFor={`${id}-name`}
-                  >
-                    {unsaved ? 'Full name' : 'Instance name'}
+                  <label className="mg-form-label" htmlFor={`${id}-name`}>
+                    {unsaved ? 'Full name' : 'Instance name'}{' '}
+                    <span
+                      className="mg-form-label__required"
+                      aria-hidden="true"
+                    >
+                      (required)
+                    </span>
                   </label>
                   <input
                     id={`${id}-name`}
@@ -667,11 +670,11 @@ function ReactUnsavedChangesExample({ dir }) {
         }
       >
         <div className="mg-form-field">
-          <label
-            className="mg-form-label mg-form-label--required"
-            htmlFor={`${id}-name`}
-          >
-            Full name
+          <label className="mg-form-label" htmlFor={`${id}-name`}>
+            Full name{' '}
+            <span className="mg-form-label__required" aria-hidden="true">
+              (required)
+            </span>
           </label>
           <input
             id={`${id}-name`}
