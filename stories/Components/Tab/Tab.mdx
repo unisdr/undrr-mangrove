@@ -498,7 +498,7 @@ Add `data-mg-js-tabs-skip-auto-init` to skip a container during auto-init. This 
 </script>
 ```
 
-When you pass elements explicitly via `scope`, the skip attribute is ignored — the consumer is intentionally initializing.
+When you pass elements explicitly via `scope`, the skip attribute is ignored; the consumer is intentionally initializing.
 
 #### Key data attributes
 
@@ -511,7 +511,7 @@ When you pass elements explicitly via `scope`, the skip attribute is ignored —
 | `data-mg-js-tabs-content`            | `div` (horizontal) or `li` (stacked/legacy) | Wraps each tab's content section                                                                                                                                                                                                                                                                                |
 | `data-mg-js-tabs-default`            | `a.mg-tabs__link`                           | `"true"` to open this item by default, `"false"` to keep it closed. Overrides the container-level `data-mg-js-tabs-default-open`.                                                                                                                                                                               |
 | `data-mg-js-tabs-default-open`       | `article`                                   | `"true"` opens all stacked panels on load, `"false"` closes all. Absent = open first. Per-item `data-mg-js-tabs-default` overrides this.                                                                                                                                                                        |
-| `data-mg-js-tabs-single-open`        | `article`                                   | Presence-based. When set, only one stacked panel can be open at a time (accordion). `singleOpen` only governs click behavior — it does not enforce a single-open constraint on the initial state. Use `data-mg-js-tabs-default-open="false"` with `data-mg-js-tabs-single-open` for typical accordion behavior. |
+| `data-mg-js-tabs-single-open`        | `article`                                   | Presence-based. When set, only one stacked panel can be open at a time (accordion). `singleOpen` only governs click behavior (it does not enforce a single-open constraint on the initial state). Use `data-mg-js-tabs-default-open="false"` with `data-mg-js-tabs-single-open` for typical accordion behavior. |
 | `data-mg-js-tabs-filterable`         | `article`                                   | Presence-based. When set on a stacked container, injects a search input that filters sections by header and content text.                                                                                                                                                                                       |
 | `data-mg-js-tabs-filter-placeholder` | `article`                                   | Custom placeholder text for the filter input. Defaults to "Filter sections...".                                                                                                                                                                                                                                 |
 | `data-mg-js-tabs-skip-auto-init`     | `article`                                   | Presence-based. Skips this container during auto-init. Call `mgTabs([element])` to initialize manually.                                                                                                                                                                                                         |
@@ -544,12 +544,12 @@ const tabdata = [
 
 | Prop              | Type     | Default              | Description                                                                                                                                                                                                  |
 | ----------------- | -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tabdata`         | `Array`  | —                    | Array of tab objects (see below)                                                                                                                                                                             |
+| `tabdata`         | `Array`  | None                 | Array of tab objects (see below)                                                                                                                                                                             |
 | `variant`         | `string` | `"horizontal"`       | `"horizontal"` or `"stacked"`                                                                                                                                                                                |
 | `stackOnMobile`   | `bool`   | `false`              | Horizontal only. Switch to stacked disclosures below 480px; restore the rail at 480px and above.                                                                                                             |
 | `sticky`          | `bool`   | `false`              | Keep the horizontal rail visible inside this tab set; normal flow in stacked layouts and viewports at most 400px tall. Configure docking with `--mg-tab-sticky-offset`.                                      |
 | `defaultOpen`     | `bool`   | `undefined`          | Stacked only. `true` opens all panels, `false` closes all, `undefined` opens first. Per-item `is_default` overrides.                                                                                         |
-| `singleOpen`      | `bool`   | `false`              | Stacked only. When `true`, only one panel can be open at a time. Only governs click behavior — does not enforce single-open on initial state. Use with `defaultOpen={false}` for typical accordion behavior. |
+| `singleOpen`      | `bool`   | `false`              | Stacked only. When `true`, only one panel can be open at a time. Only governs click behavior (does not enforce single-open on initial state). Use with `defaultOpen={false}` for typical accordion behavior. |
 | `filterable`      | `bool`   | `false`              | Stacked only. Renders a search input that filters sections by header and content text. Also available via `data-mg-js-tabs-filterable` in vanilla JS.                                                        |
 | `labels`          | `object` | `DEFAULT_TAB_LABELS` | `tabListLabel` names the tablist (default "Sections"); `filterPlaceholder` names the stacked filter input (default "Filter sections…").                                                                      |
 | `analyticsRegion` | `string` | `undefined`          | Optional click-tracking region on the whole tab set, including its panels. Omit it to keep panel content in the page's region.                                                                               |
@@ -560,7 +560,7 @@ Each tab object in `tabdata`:
 | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
 | `text`       | `string` | Tab label                                                                                                          |
 | `text_id`    | `string` | Unique identifier (used in `id` and `href` attributes)                                                             |
-| `data`       | `string` | HTML content for the tab panel. Rendered unsanitised — see [Panel HTML trust contract](#panel-html-trust-contract) |
+| `data`       | `string` | HTML content for the tab panel. Rendered unsanitised (see [Panel HTML trust contract](#panel-html-trust-contract)) |
 | `is_default` | `string` | `"true"` to open by default, `"false"` to keep closed. Overrides `defaultOpen`.                                    |
 
 ### Panel HTML trust contract
@@ -568,14 +568,14 @@ Each tab object in `tabdata`:
 `data` is rendered as HTML, not as text, and Mangrove never sanitises it.
 
 This is deliberate and it will not change. A tab panel holds a whole page
-section — tables, figures, forms, embedded video — and that is the point of the
+section (tables, figures, forms, embedded video), and that is the point of the
 prop. There is no escaped mode, and passing the string through a sanitiser would
 strip the iframes and embeds panels exist to carry.
 
 So sanitise it where you build `tabdata`. Usually that is your CMS: a Drupal
 text format, or whatever output filter already decides which embeds an author
 may publish. If you assemble the string yourself from anything a user supplied,
-filter it there — and note that stripping tags to be safe is the wrong tool
+filter it there, and note that stripping tags to be safe is the wrong tool
 here, because it will take the panel's content with it. Decide what markup a
 panel may contain, and allow that.
 
@@ -586,7 +586,7 @@ not in that group, so do not carry the assumption across.
 
 This applies to the React component only. In the vanilla HTML integration above,
 the panel markup is already in the page and `tabs.js` only enhances it, so there
-is no Mangrove-side injection to reason about — the markup is yours, rendered by
+is no Mangrove-side injection to reason about: the markup is yours, rendered by
 your own templates.
 
 Tab labels (`text`) and identifiers (`text_id`) are rendered as text and need no
@@ -619,7 +619,7 @@ In version 2.5, the ID of stacked tab trigger elements changed. If you have CSS 
 - **Before (≤ 2.4):** `#mg-tabs__section-{id}` targeted both the trigger and the panel
 - **After (2.5+):** `#mg-tabs__section-{id}--trigger` is the trigger; `#mg-tabs__section-{id}` is the panel
 
-You can also select triggers by class (`.mg-tabs__link`) — this works in all versions.
+You can also select triggers by class (`.mg-tabs__link`); this works in all versions.
 
 ## Runtime UI translations
 

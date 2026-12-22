@@ -41,11 +41,11 @@ import QuoteHighlight from '@undrr/undrr-mangrove/components/QuoteHighlight.js';
 
 `quote`, `attribution` and `attributionTitle` are rendered as HTML, not as text,
 and the component runs each of them through
-[DOMPurify](https://github.com/cure53/DOMPurify)'s default allow-list first —
+[DOMPurify](https://github.com/cure53/DOMPurify)'s default allow-list first:
 the same call `TextCta`, `Drawer` and the card components make.
 
 Rendering them as HTML is deliberate. Quote copy is authored, and it carries
-inline markup — a `<cite>`, an `<em>`, a `<br>` to break a long pull quote, a
+inline markup: a `<cite>`, an `<em>`, a `<br>` to break a long pull quote, a
 link on the name of the person quoted. Escaping the strings would print those
 tags. The default allow-list keeps all of that, so nothing these fields exist to
 carry is affected.
@@ -53,7 +53,7 @@ carry is affected.
 What it removes is everything that is not inline copy: `<script>`, event-handler
 attributes such as `onclick` and `onerror`, `javascript:` URLs, `<iframe>` and
 other embeds. If you were passing an embed through one of these three props, it
-will stop rendering — use `Tab` or your own wrapper for panel-sized content.
+will stop rendering. Use `Tab` or your own wrapper for panel-sized content.
 
 One removal is not a script, and is the one most likely to catch you: the
 default allow-list drops **`target`** and `referrerpolicy`, so an attribution
@@ -61,7 +61,7 @@ link authored as `<a href="…" target="_blank">` now opens in the same tab. On
 an anchor, `href`, `rel`, `class`, `id`, `title`, `hreflang`, `lang`, `dir`,
 `aria-*` and `data-*` all survive, so nothing is unstyled and no Linkit
 `data-entity-*` reference is lost. This is DOMPurify's library-wide default
-rather than a choice made for this component — `TextCta`, `Drawer` and the card
+rather than a choice made for this component: `TextCta`, `Drawer` and the card
 components strip `target` from their HTML props too. If you need a new tab, open
 it from the surrounding markup rather than from inside one of these three
 strings.
@@ -75,8 +75,8 @@ The component's pass is a floor, not a replacement.
 One detail worth knowing: the two rendering paths differ per prop.
 `attribution` and `attributionTitle` always go through as HTML. `quote` is
 rendered as text unless it contains a `<`, in which case it goes through as
-HTML. That test picks the wrapper element rather than the safety — a plain quote
-gets a `<p>`, one with markup gets a `<span>` — so a quote that merely mentions
+HTML. That test picks the wrapper element rather than the safety (a plain quote
+gets a `<p>`, one with markup gets a `<span>`), so a quote that merely mentions
 a `<` takes the HTML path too. Both paths are safe: React escapes the text one,
 DOMPurify filters the other.
 
@@ -245,11 +245,11 @@ QuoteHighlight supports [layered hydration](https://github.com/PreventionWeb/und
 
 | Attribute                | Default   | Description                                                                                                                                   |
 | ------------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-quote`             | `''`      | Quote text (required). A value containing `<` is rendered as HTML, sanitised with DOMPurify — see [Quote HTML handling](#quote-html-handling) |
-| `data-attribution`       | —         | Attribution name. Always rendered as HTML, sanitised with DOMPurify                                                                           |
-| `data-attribution-title` | —         | Attribution title or role. Always rendered as HTML, sanitised with DOMPurify                                                                  |
-| `data-image-src`         | —         | Portrait or side image URL                                                                                                                    |
-| `data-image-alt`         | —         | Alt text for the image                                                                                                                        |
+| `data-quote`             | `''`      | Quote text (required). A value containing `<` is rendered as HTML, sanitised with DOMPurify (see [Quote HTML handling](#quote-html-handling)) |
+| `data-attribution`       | None      | Attribution name. Always rendered as HTML, sanitised with DOMPurify                                                                           |
+| `data-attribution-title` | None      | Attribution title or role. Always rendered as HTML, sanitised with DOMPurify                                                                  |
+| `data-image-src`         | None      | Portrait or side image URL                                                                                                                    |
+| `data-image-alt`         | None      | Alt text for the image                                                                                                                        |
 | `data-background-color`  | `'light'` | `'light'`, `'dark'`, or `'bright'`                                                                                                            |
 | `data-variant`           | `'line'`  | `'line'` or `'image'`                                                                                                                         |
 | `data-alignment`         | `'full'`  | `'full'`, `'left'`, or `'right'`                                                                                                              |

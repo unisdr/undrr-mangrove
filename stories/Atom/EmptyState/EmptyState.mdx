@@ -80,7 +80,7 @@ Three things follow from that:
 
 - The table keeps a valid row, so a screen reader in table navigation mode does not land in an empty grid or fall out of the table entirely.
 - `colspan` covering every column means the message is read once, not once per column.
-- `role="status"` makes it a polite live region, so when the rows disappear in response to a filter or a search the new message is announced without moving focus. **Only add `role="status"` when the emptiness is the result of something the user just did.** A page that renders empty on first load should omit it — a live region that fires on page load is noise.
+- `role="status"` makes it a polite live region, so when the rows disappear in response to a filter or a search the new message is announced without moving focus. **Only add `role="status"` when the emptiness is the result of something the user just did.** A page that renders empty on first load should omit it: a live region that fires on page load is noise.
 
 The alternative, replacing the whole table with a `<div>`, also works and is simpler, but it loses the column headers, which are often the clearest signal about what the table would have contained.
 
@@ -89,7 +89,7 @@ The alternative, replacing the whole table with a `<div>`, also works and is sim
 ### Other notes
 
 - **SC 1.4.3 Contrast.** The title resolves to `--mg-color-text` (17.40:1 on white, 15.63:1 on the tinted panel). The description resolves to `--mg-color-neutral-500` (5.74:1 and 5.16:1).
-- **SC 1.4.11 Non-text contrast.** The glyph is decorative and is always accompanied by text, so it is exempt — but `--mg-empty-state-media-color` is `--mg-color-neutral-400` (3.96:1 on white, 3.56:1 on the panel) so it clears the threshold anyway.
+- **SC 1.4.11 Non-text contrast.** The glyph is decorative and is always accompanied by text, so it is exempt, but `--mg-empty-state-media-color` is `--mg-color-neutral-400` (3.96:1 on white, 3.56:1 on the panel) so it clears the threshold anyway.
 - **The glyph is decoration.** Give it `aria-hidden="true"` and `focusable="false"`. It must never be the only thing that says the list is empty.
 - **Actions.** The action slot takes ordinary `.mg-button` markup, so focus rings, hit targets and hover states are inherited rather than reimplemented.
 - **RTL.** Logical properties throughout. `--start` aligns to the inline start, so it is left-aligned in English and right-aligned in Arabic.

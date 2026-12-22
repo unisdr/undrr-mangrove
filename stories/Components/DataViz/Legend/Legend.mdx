@@ -11,7 +11,7 @@ A key for a map or chart: it names the colours and symbols a visualization uses
 so a reader can tell what a shade of red or a swatch of blue means.
 
 Legend renders the key only. It does not draw the map or the chart, and it does
-not read data — you pass it the same colours and breakpoints your visualization
+not read data: you pass it the same colours and breakpoints your visualization
 was drawn with.
 
 ## When to use
@@ -118,7 +118,7 @@ Legend has no JavaScript behaviour, so it needs neither hydration nor a vanilla
 lifecycle module, and there is no `js/legend.js` to wait for. This is a
 decision, not a gap: a legend is static presentation. It has no state, no
 interactive controls and no keyboard model, so there is nothing for a lifecycle
-to manage. The CSS-only path is the whole component here, not a subset of it —
+to manage. The CSS-only path is the whole component here, not a subset of it:
 emit the markup, load a Mangrove stylesheet, and you have everything the React
 version gives you.
 
@@ -126,8 +126,8 @@ In the AI manifest, Legend is `vanillaModule: false` with a
 `vanillaModuleNote` saying the same thing, so an agent reading the manifest
 does not have to probe `/js/` to find out.
 
-If your legend entries need to _do_ something — toggle a map layer, filter a
-chart series — that interactivity belongs to your own controls rather than to
+If your legend entries need to _do_ something (toggle a map layer, filter a
+chart series), that interactivity belongs to your own controls rather than to
 the legend. Put a [Checkbox or switch](?path=/docs/components-forms-checkbox--docs)
 beside each entry, or hold the list in a
 [Drawer or floating panel](?path=/docs/components-navigation-drawer--docs),
@@ -183,7 +183,7 @@ A server-rendered page can emit the same markup and load a Mangrove stylesheet:
 
 - The legend is a `role="group"` named by its title, so a screen reader
   announces the group before reading the entries. Without a `title` the group
-  is unnamed — give every legend a title.
+  is unnamed. Give every legend a title.
 - Colour is never the only cue: each categorical entry has a text label, and
   each step in a stepped ramp carries a visually hidden label for its band.
   Supply `label` on every `items` entry.
@@ -198,7 +198,7 @@ A server-rendered page can emit the same markup and load a Mangrove stylesheet:
 
 Legend uses shared Mangrove tokens for its title, labels and ticks, so it picks
 up each theme's type and neutral colours. The swatch and ramp colours come from
-your data, not from the theme — they are identical in UNDRR, PreventionWeb, IRP
+your data, not from the theme; they are identical in UNDRR, PreventionWeb, IRP
 and MCR2030.
 
 ## Prototype notice

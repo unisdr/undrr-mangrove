@@ -19,9 +19,9 @@ A versatile card with an icon or image, content, and optional call-to-action. Us
 
 ## When not to use
 
-- Image-heavy content — use VerticalCard or HorizontalCard instead
-- Numeric data — use StatsCard instead
-- Long-form content — use standard cards instead
+- Image-heavy content: use VerticalCard or HorizontalCard instead
+- Numeric data: use StatsCard instead
+- Long-form content: use standard cards instead
 
 ## RTL support
 
@@ -119,7 +119,7 @@ None of these is a theme token, so none of them appears in [`tokens.json`](https
 | --------------------- | -------------------------- | ---------------------------------- | ------------------------------------------------------ |
 | `--mg-card-border`    | `borderColor`              | `rgb(var(--mg-color-interactive))` | Colour of the 2px border on `.mg-card__icon--bordered` |
 | `--mg-icon-fg`        | `iconFgColor`              | `rgb(var(--mg-color-neutral-700))` | Glyph colour of the icon                               |
-| `--mg-icon-bg`        | `iconColor`                | none — the badge paints no fill    | Background colour of `.mg-card__icon-wrap--colored`    |
+| `--mg-icon-bg`        | `iconColor`                | none (the badge paints no fill)    | Background colour of `.mg-card__icon-wrap--colored`    |
 | `--mg-card-icon-size` | CSS on an ancestor or card | `3rem` on the horizontal variant   | Size of the visual, where the variant owns it          |
 
 Writing the class in plain HTML works without setting anything:
@@ -249,7 +249,7 @@ IconCard renders individual cards. When displaying multiple cards in a grid, wra
 
 - Mix icons and images in the same grid
 - Use overly complex icons
-- Write lengthy summaries — use regular cards instead
+- Write lengthy summaries: use regular cards instead
 - Manually set alignment for RTL (it's automatic)
 
 ## Migration from v1
