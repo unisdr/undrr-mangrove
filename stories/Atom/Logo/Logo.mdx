@@ -71,7 +71,7 @@ Language-specific wordmarks are published to [assets.undrr.org](https://assets.u
 
 The blue and white stories resolve these automatically via `getUndrrLogoAsset` (`undrr-logo-assets.js`). The `black` color is not surfaced by a story; call `getUndrrLogoAsset(locale, 'black')` directly if you need it.
 
-Pass the `lang` prop (a BCP 47 tag matching the wordmark's language) as correct, valid markup — treat it as a hint rather than a guarantee, since screen readers generally read `alt` text using the page's ambient language and support for honoring `lang` set directly on an `<img>` varies by browser/AT combination.
+Pass the `lang` prop (a BCP 47 tag matching the wordmark's language) as correct, valid markup; treat it as a hint rather than a guarantee, since screen readers generally read `alt` text using the page's ambient language and support for honoring `lang` set directly on an `<img>` varies by browser/AT combination.
 
 **Do not combine translated logos with `crop="autocrop"`** (below): the translated assets are much closer to square than the default English wordmark, so the crop box cuts off the subtitle line.
 

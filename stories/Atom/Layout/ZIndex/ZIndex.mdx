@@ -20,7 +20,7 @@ One token per UI concept. Backdrops and sub-layers are expressed as arithmetic o
 
 | Token                    | Value | Used by                                                                                                                                                            |
 | ------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `$mg-z-index-behind`     | -1    | Pseudo-element backgrounds placed behind sibling content (e.g. `.mg-container-full-width::before`). Only behind _siblings_ — see [the limit](#the-limit-of-behind) |
+| `$mg-z-index-behind`     | -1    | Pseudo-element backgrounds placed behind sibling content (e.g. `.mg-container-full-width::before`). Only behind _siblings_ (see [the limit](#the-limit-of-behind)) |
 | `$mg-z-index-nav`        | 10    | MegaMenu navigation bar, topbar, sidebar (mobile overlay uses `nav - 1` = 9)                                                                                       |
 | `$mg-z-index-sticky`     | 11    | Secondary sticky bars above the nav bar (OnThisPageNav)                                                                                                            |
 | `$mg-z-index-nav-toggle` | 14    | Mobile nav hamburger toggle (floats above all nav layers)                                                                                                          |
@@ -43,11 +43,11 @@ This is CSS painting order, not a quirk of the token. A negative-`z-index` desce
 </div>
 ```
 
-It fails silently. Nothing warns and nothing shifts — the background is simply absent.
+It fails silently. Nothing warns and nothing shifts: the background is simply absent.
 
 If you need a background that survives an ancestor background, use one of these instead:
 
-- **`isolation: isolate` on the element itself.** The element becomes its own stacking context, so the pseudo-element is painted with the element rather than behind the ancestor. Do not use it if a descendant has to escape the element — a dropdown, a sticky bar, a menu panel — because a stacking context traps those at the element's own layer.
+- **`isolation: isolate` on the element itself.** The element becomes its own stacking context, so the pseudo-element is painted with the element rather than behind the ancestor. Do not use it if a descendant has to escape the element (a dropdown, a sticky bar, a menu panel), because a stacking context traps those at the element's own layer.
 - **A real background on the element**, with the content pushed above it by `position: relative` rather than the pseudo-element pushed below.
 
 This affects `.mg-container-full-width`; its documentation covers the diagnosis and workarounds in full ([full-width utility](?path=/docs/components-fullwidth--docs)).
@@ -64,8 +64,8 @@ These values are frozen from production. Drupal themes that integrate Mangrove m
 
 ### What counts as a global vs a local layer?
 
-- **Global** — an element that establishes a stacking context relative to the page (fixed/sticky positioned, portaled to `<body>`, or deliberately negative). Use a token.
-- **Local** — an element that stacks within an already-isolated stacking context (e.g. a stretched-link cover inside `position: relative` card, a spinner above gallery images). Use a raw value with a comment explaining the intent.
+- **Global**: an element that establishes a stacking context relative to the page (fixed/sticky positioned, portaled to `<body>`, or deliberately negative). Use a token.
+- **Local**: an element that stacks within an already-isolated stacking context (e.g. a stretched-link cover inside `position: relative` card, a spinner above gallery images). Use a raw value with a comment explaining the intent.
 
 ### One token, relative offsets
 
@@ -85,13 +85,13 @@ Changing the token value automatically updates all related elements in that comp
 
 ### Why don't cards, tabs, or gallery have tokens?
 
-These components use small raw values (1, 2, 3) within their own `position: relative` stacking context — they are invisible to the page-level stacking order. Giving them tokens would imply they can conflict with navigation or modals, which they cannot. Raw values with explanatory comments are the correct approach here.
+These components use small raw values (1, 2, 3) within their own `position: relative` stacking context; they are invisible to the page-level stacking order. Giving them tokens would imply they can conflict with navigation or modals, which they cannot. Raw values with explanatory comments are the correct approach here.
 
 ## Usage
 
 ```scss
 // Variables are available globally through the compiled stylesheet.
-// No @use needed in component SCSS files — imported via _components.scss.
+// No @use needed in component SCSS files; imported via _components.scss.
 
 // Global stacking: use a token
 .my-sticky-bar {
@@ -141,4 +141,4 @@ These components use small raw values (1, 2, 3) within their own `position: rela
 4. Add the token to `stories/assets/scss/_variables.scss` inside the `@tokens Z-index layers` block with a comment.
 5. Update this page's layer reference table.
 
-Do **not** add a token for local stacking inside a component's own `position: relative` container — use a raw value with a comment instead. Do **not** change the navigation zone values (10–22) without coordinating downstream Drupal theme compatibility.
+Do **not** add a token for local stacking inside a component's own `position: relative` container. Use a raw value with a comment instead. Do **not** change the navigation zone values (10–22) without coordinating downstream Drupal theme compatibility.

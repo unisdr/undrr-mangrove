@@ -3,6 +3,7 @@ import { getCopyButtonLabels } from '../../stories/Components/Buttons/CopyButton
 import { getShareButtonsLabels } from '../../stories/Components/Buttons/ShareButtons/ShareButtons.hydrate';
 import { getServiceNoticeLabels } from '../../stories/Components/ServiceNotice/ServiceNotice.hydrate';
 import { getDrawerLabels } from '../../stories/Components/Navigation/Drawer/Drawer.hydrate';
+import { getDialogLabels } from '../../stories/Components/Dialog/Dialog';
 import { getGalleryLabels } from '../../stories/Components/Gallery/Gallery.hydrate';
 import { getScrollContainerLabels } from '../../stories/Components/ScrollContainer/ScrollContainer.hydrate';
 import { getMegaMenuLabels } from '../../stories/Components/MegaMenu/MegaMenu.hydrate';
@@ -28,6 +29,7 @@ const catalogues = [
     'Réessayer la connexion',
   ],
   ['Drawer', getDrawerLabels, 'closeLabel', 'Fermer'],
+  ['Dialog', getDialogLabels, 'closeLabel', 'Fermer'],
   ['Gallery', getGalleryLabels, 'galleryAriaLabel', 'Galerie'],
   [
     'ScrollContainer',

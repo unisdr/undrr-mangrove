@@ -185,7 +185,7 @@ Three markups are styled, in that order of preference:
 Notes on using it:
 
 - **Keep the message outside the `<label>`.** Anything inside the label becomes part of the switch's accessible name.
-- **The switch stays where the user put it.** Unlike the pending state, the error state does not move the thumb. For "the thing this switch controls failed", that is usually what you want: a controller whose latest intent wins would contradict the user by reverting. If the change itself failed to save and you are reverting, use the pending helper, which moves the switch back and announces the failure — see below.
+- **The switch stays where the user put it.** Unlike the pending state, the error state does not move the thumb. For "the thing this switch controls failed", that is usually what you want: a controller whose latest intent wins would contradict the user by reverting. If the change itself failed to save and you are reverting, use the pending helper, which moves the switch back and announces the failure; see below.
 - **The boundary is the track's inset, coloured.** The track carries its inset as a transparent border, so the error is a `border-color` change and nothing else. It cannot displace the focus ring, which is an outline plus a separator band. Do not paint an error with `box-shadow` on the track: that band is a `box-shadow`, and a consumer rule at the same specificity replaces it.
 - **Forced colours.** The track sets `forced-color-adjust: none`, so an author red would be painted unchanged while every state around it adapts. Mangrove's own error state goes back to `CanvasText` and shows a dashed edge instead, which survives a palette with no red in it.
 - Set `--mg-switch-track-border-color--error` to change the colour.
@@ -467,7 +467,7 @@ Some apps are latest-intent-wins: the control shows what the user last asked for
 
 The switch then keeps the requested position when a save fails, and the helper sets `aria-invalid="true"` on the input, because the position no longer matches what is saved. It is undone when the next save starts, and by `destroy()`: whatever the input had there before, including nothing, is put back, so an `aria-invalid` the page set itself survives the failure.
 
-`aria-invalid` alone is not enough. It tells assistive technology that the value is not accepted and gives you a CSS hook (`.mg-switch__input[aria-invalid='true']`), and it now also turns on the switch's error state, so the track takes its red boundary. What it does not do is say what went wrong or how to try again — and a boundary on its own is colour alone, so the message is not optional. Handle `mg-switch:failed` and put a message next to the switch, in the row or region the switch controls. Its `detail.reverted` says which of the two happened.
+`aria-invalid` alone is not enough. It tells assistive technology that the value is not accepted and gives you a CSS hook (`.mg-switch__input[aria-invalid='true']`), and it now also turns on the switch's error state, so the track takes its red boundary. What it does not do is say what went wrong or how to try again, and a boundary on its own is colour alone, so the message is not optional. Handle `mg-switch:failed` and put a message next to the switch, in the row or region the switch controls. Its `detail.reverted` says which of the two happened.
 
 ```js
 mgSwitchPending(input, {
@@ -561,7 +561,7 @@ toggleLayer(input.checked)
 
 `status` is the region the announcer resolves or creates, or `null`. `labels` is the merged set of labels. Resolution, placement, `data-mg-switch-labels`, `{label}` replacement, the re-announce trick for a repeated message, and staying silent about a switch that has left the page all work exactly as they do for the full helper, because the full helper runs this code. Several announcers and helpers can share one region, as long as you point them all at it with `status` or `data-mg-switch-status`: the region each call creates for itself belongs to that call alone, so an announcer added to a switch the helper already enhanced would announce into a second region.
 
-An announcer takes no `save`, `timeout`, `revert` or `signal`: there is no save for it to manage. If you want the guards as well — ignoring presses while a save runs, `aria-busy`, only the latest request settling — use `mgSwitchPending()` with `revert: false` and `timeout: 0` instead.
+An announcer takes no `save`, `timeout`, `revert` or `signal`: there is no save for it to manage. If you want the guards as well (ignoring presses while a save runs, `aria-busy`, only the latest request settling), use `mgSwitchPending()` with `revert: false` and `timeout: 0` instead.
 
 **Without the helper.** If you only want the styles, set `aria-busy="true"` on the input while your own request runs and `false` when it ends, and follow the accessibility notes below. The CSS needs nothing else.
 
@@ -611,7 +611,7 @@ Keep the ring at 3:1 or more against the thumb, and the thumb at 3:1 or more aga
 
 ## See also
 
-- [Form validation example](?path=/docs/example-form-validation--docs) — working form with error summary, inline errors, and toast mode
+- [Form validation example](?path=/docs/example-form-validation--docs): working form with error summary, inline errors, and toast mode
 
 ## Changelog
 

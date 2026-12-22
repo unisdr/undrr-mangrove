@@ -19,7 +19,7 @@ Latin rendering did not change with roles; the model primarily enables correct A
 | Role                       | Latin            | Arabic           | Used for                                                                                                |
 | -------------------------- | ---------------- | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | `--mg-font-family-text`    | Roboto           | Noto Sans Arabic | `body`, paragraphs, h4–h6, `th`, `td`, a bare `header`, form fields, chips, status labels, every button |
-| `--mg-font-family-heading` | Roboto           | Noto Kufi Arabic | narrative h1–h3, and only in Arabic — see below                                                         |
+| `--mg-font-family-heading` | Roboto           | Noto Kufi Arabic | narrative h1–h3, and only in Arabic; see below                                                          |
 | `--mg-font-family-display` | Roboto Condensed | Noto Kufi Arabic | the hero title, and nothing else today                                                                  |
 | `--mg-font-family-ui`      | Roboto Condensed | Noto Sans Arabic | scanned chrome: card and gallery titles, labels, tags, tabs, breadcrumbs, navigation links, stat values |
 | `--mg-font-family-code`    | mono stack       | mono stack       | `code`, `pre`                                                                                           |
@@ -32,7 +32,7 @@ Consume a role the same way as any other Mangrove token:
 }
 ```
 
-The roles are defined on `:root` in `_variables.scss`, and the Arabic script map lives in `_fonts.scss` alongside the `@font-face` blocks. Between them, every supported build path gets both halves — including the per-component Sass recipe in the <LinkTo kind="getting-started-integration-sass-integration" story="docs">Sass integration guide</LinkTo>, which imports no `style*.scss` entry point. That matters more than it sounds: the shared import list every UNDRR Drupal theme compiles reaches `_foundational.scss` and no entry point, and a build with the role definitions but no script map renders Arabic in Roboto, which has no Arabic coverage at all. Component stylesheets carry no `var()` fallbacks and do not need any.
+The roles are defined on `:root` in `_variables.scss`, and the Arabic script map lives in `_fonts.scss` alongside the `@font-face` blocks. Between them, every supported build path gets both halves, including the per-component Sass recipe in the <LinkTo kind="getting-started-integration-sass-integration" story="docs">Sass integration guide</LinkTo>, which imports no `style*.scss` entry point. That matters more than it sounds: the shared import list every UNDRR Drupal theme compiles reaches `_foundational.scss` and no entry point, and a build with the role definitions but no script map renders Arabic in Roboto, which has no Arabic coverage at all. Component stylesheets carry no `var()` fallbacks and do not need any.
 
 ### Why roles split this way
 
@@ -60,13 +60,13 @@ Faces are Sass variables, all `!default`.
 
 Do not reference a face from a component stylesheet. Faces exist so the role map has something to point at, and so a consumer compiling from source can substitute a licensed brand face.
 
-**Quote any family name that is not a plain CSS identifier** — anything containing a space, a digit-leading word or punctuation. `_variables.scss` renders a face into its role through `mg-font-stack()`, which preserves the quotes; plain Sass interpolation would strip them, and `Frutiger 55 Roman` unquoted is not a valid custom-ident, so the whole declaration would be invalid at computed-value time and every element would fall back to the browser's default serif. Frutiger, Univers and Helvetica Neue LT Std all name weights numerically, so this is the common case rather than the exotic one.
+**Quote any family name that is not a plain CSS identifier**: anything containing a space, a digit-leading word or punctuation. `_variables.scss` renders a face into its role through `mg-font-stack()`, which preserves the quotes; plain Sass interpolation would strip them, and `Frutiger 55 Roman` unquoted is not a valid custom-ident, so the whole declaration would be invalid at computed-value time and every element would fall back to the browser's default serif. Frutiger, Univers and Helvetica Neue LT Std all name weights numerically, so this is the common case rather than the exotic one.
 
 ## Overriding type
 
 There are two override paths; choose based on whether Mangrove already ships the target typeface.
 
-**Re-point a role — runtime, per brand, shipped faces only.** A CSS custom property override in a `.mg-theme-*` block (or `:root`) can send a role to any face Mangrove emits a `@font-face` for. No rebuild, and it affects only the brand you scope it to.
+**Re-point a role: runtime, per brand, shipped faces only.** A CSS custom property override in a `.mg-theme-*` block (or `:root`) can send a role to any face Mangrove emits a `@font-face` for. No rebuild, and it affects only the brand you scope it to.
 
 ```scss
 .mg-theme-myorg {
@@ -75,7 +75,7 @@ There are two override paths; choose based on whether Mangrove already ships the
 }
 ```
 
-**Override a face — build time, all brands, bring your own font.** Configuring a `$mg-font-face-*` variable with `@use ... with (...)` is the only way to introduce a typeface Mangrove does not ship, and you must load that typeface yourself. Faces are declared outside the brand mixins, so in the combined `style-all.css` one assignment applies to every brand.
+**Override a face: build time, all brands, bring your own font.** Configuring a `$mg-font-face-*` variable with `@use ... with (...)` is the only way to introduce a typeface Mangrove does not ship, and you must load that typeface yourself. Faces are declared outside the brand mixins, so in the combined `style-all.css` one assignment applies to every brand.
 
 ```scss
 @use '@undrr/undrr-mangrove/scss/assets/scss/style' with (
@@ -117,7 +117,7 @@ Script routing is a property of the roles, not of any component. One file, `_fon
 </div>
 ```
 
-There are three rules in the map. `:root:lang(ar)` handles an Arabic document. Two zero-specificity boundary rules handle a language island — an Arabic sub-root on a Latin page, or a Latin sub-root on an Arabic page — and are covered under [Language boundaries](#language-boundaries) below.
+There are three rules in the map. `:root:lang(ar)` handles an Arabic document. Two zero-specificity boundary rules handle a language island (an Arabic sub-root on a Latin page, or a Latin sub-root on an Arabic page) and are covered under [Language boundaries](#language-boundaries) below.
 
 ### Supported languages
 
@@ -136,7 +136,7 @@ Arabic content uses dedicated fonts, which cover the Arabic script that Roboto a
 | Purpose                                                     | Font                                              | Weight   | Roles                |
 | ----------------------------------------------------------- | ------------------------------------------------- | -------- | -------------------- |
 | Narrative h1–h3 and the hero title                          | Noto Kufi Arabic (`$mg-font-face-arabic-display`) | 400, 700 | `heading`, `display` |
-| Everything else — body text, h4–h6, `th`, and all UI chrome | Noto Sans Arabic (`$mg-font-face-arabic-sans`)    | 400, 700 | `text`, `ui`         |
+| Everything else (body text, h4–h6, `th`, and all UI chrome) | Noto Sans Arabic (`$mg-font-face-arabic-sans`)    | 400, 700 | `text`, `ui`         |
 
 > **Note**: This pairing was decided in [#1089](https://github.com/unisdr/undrr-mangrove/issues/1089), replacing Dubai across every brand. Kufi is a display style -- angular and high contrast -- so it belongs in headings and not at body size; Noto Sans Arabic carries the running text and shares Noto Sans' proportions. Both are SIL Open Font License 1.1.
 >
@@ -204,10 +204,10 @@ Choosing between the roles:
 
 | If the element is...                                                    | Use                                                                         |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| a title, label, value, tag, tab or navigation link — scanned, not read  | `ui`                                                                        |
+| a title, label, value, tag, tab or navigation link: scanned, not read   | `ui`                                                                        |
 | narrative running text, a form field, a button, a chip, or a table cell | `text`                                                                      |
-| a narrative h1–h3                                                       | nothing — `_foundational.scss` sets `heading` in Arabic, and Latin inherits |
-| an h4–h6, a `th`, a `td`, or a bare `header`                            | nothing — it inherits `text` from `body`                                    |
+| a narrative h1–h3                                                       | nothing (`_foundational.scss` sets `heading` in Arabic, and Latin inherits) |
+| an h4–h6, a `th`, a `td`, or a bare `header`                            | nothing (it inherits `text` from `body`)                                    |
 | the hero title                                                          | `display`                                                                   |
 | a code or preformatted block                                            | `code`                                                                      |
 
@@ -238,7 +238,7 @@ The mirror rule, `:where(:not(:lang(ar))) > :where([lang]:not([lang='']):lang(ar
 Three consequences worth knowing:
 
 - `lang=""` means _unknown_ in HTML, not _Latin_, so an element carrying it inherits rather than being reset.
-- The boundary rules can only reassert one `font-family`, and they reassert the text role. A language switch on a generic element (`<span>`, `<a>`) inside component chrome — an English link inside an Arabic `.mg-card__title` — therefore falls back to Roboto rather than Roboto Condensed. Put `lang` on the element that carries the component class instead; `:where()` gives the boundary rules zero specificity, so the component rule wins.
+- The boundary rules can only reassert one `font-family`, and they reassert the text role. A language switch on a generic element (`<span>`, `<a>`) inside component chrome (an English link inside an Arabic `.mg-card__title`) therefore falls back to Roboto rather than Roboto Condensed. Put `lang` on the element that carries the component class instead; `:where()` gives the boundary rules zero specificity, so the component rule wins.
 - `--mg-font-family-code` is absent from both rules by design. The monospace stack is the same in either script, so it inherits from `:root` and there is nothing to restore.
 
 See <LinkTo kind="Design decisions/Language boundaries">Language boundaries</LinkTo> for a live demo that reads the resolved font family back out of the rendered page.
@@ -247,7 +247,7 @@ See <LinkTo kind="Design decisions/Language boundaries">Language boundaries</Lin
 
 ## See also
 
-- [Favicons](?path=/docs/design-decisions-favicons--docs) — brand favicon sets hosted on the same CDN
+- [Favicons](?path=/docs/design-decisions-favicons--docs): brand favicon sets hosted on the same CDN
 
 ## References
 

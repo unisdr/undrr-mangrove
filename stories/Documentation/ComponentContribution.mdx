@@ -124,13 +124,13 @@ If none of the existing categories fit, discuss with the team before creating a 
    Never use module-level variables (e.g., `Set`, `Map`, `Array`, counters) to track state across function calls. These persist between component instances and across renders, causing bugs that are difficult to diagnose. Always declare mutable tracking variables inside the function that uses them.
 
    ```jsx
-   // Bad — accumulates across calls, leaks between instances
+   // Bad: accumulates across calls, leaks between instances
    const seenIds = new Set();
    export function processData(items) {
      items.forEach(item => seenIds.add(item.id));
    }
 
-   // Good — fresh state per call
+   // Good: fresh state per call
    export function processData(items) {
      const seenIds = new Set();
      items.forEach(item => seenIds.add(item.id));

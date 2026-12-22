@@ -47,8 +47,8 @@ screens in every supported language.
 
 | Class                                              | Purpose                                                    |
 | -------------------------------------------------- | ---------------------------------------------------------- |
-| `.mg-button.mg-button-primary`                     | Main call to action — filled background, high contrast     |
-| `.mg-button.mg-button-secondary`                   | Supporting action — lower visual weight than primary       |
+| `.mg-button.mg-button-primary`                     | Main call to action: filled background, high contrast      |
+| `.mg-button.mg-button-secondary`                   | Supporting action: lower visual weight than primary        |
 | `.mg-button.mg-button-primary.mg-button-outline`   | Primary emphasis with a transparent surface                |
 | `.mg-button.mg-button-secondary.mg-button-outline` | Secondary emphasis with a transparent surface              |
 | `.mg-button.mg-button-primary.mg-button-cta`       | Editorial navigation with a circular direction badge       |
@@ -56,9 +56,9 @@ screens in every supported language.
 | `.mg-button--icon--round`                          | Added to the row above: circular floating action button    |
 | `.mg-button--icon--small`                          | Added to the row above: dense 28px toolbar icon button     |
 | `.mg-button--responsive-icon`                      | Icon + text on desktop, collapses to icon-only on mobile   |
-| `.mg-icon-button`                                  | Standalone ghost icon button — takes no other button class |
+| `.mg-icon-button`                                  | Standalone ghost icon button (takes no other button class) |
 | `.mg-icon-button--round`, `.mg-icon-button--small` | Circular and 28px variants of the standalone ghost button  |
-| `.mg-button.disabled`                              | Inactive state — not clickable                             |
+| `.mg-button.disabled`                              | Inactive state: not clickable                              |
 
 ## Content
 
@@ -132,9 +132,9 @@ There are two of them, and they are not interchangeable.
 | An icon-only button in a brand colour                              | `.mg-button` + `.mg-button-{variant}` + `.mg-button--icon` | From the variant, exactly like a text button      |
 | A borderless control on an existing surface (dismiss, close, copy) | `.mg-icon-button` on its own                               | Transparent, inherits the surrounding text colour |
 
-`.mg-button--icon` is a shape modifier: it makes a `.mg-button` square and centres the icon, and everything else — foreground colour, typography, focus ring — still comes from `.mg-button`. Use it whenever the button should carry a variant colour.
+`.mg-button--icon` is a shape modifier: it makes a `.mg-button` square and centres the icon, and everything else (foreground colour, typography, focus ring) still comes from `.mg-button`. Use it whenever the button should carry a variant colour.
 
-`.mg-icon-button` is a standalone primitive with the same geometry plus its own reset, hover and focus ring. It is what Notice's dismiss control and Drawer's close control use. It deliberately carries no variant colours, so **do not add `.mg-button-primary`, `.mg-button-secondary` or `.mg-button-outline` to it** — those classes only paint a background, and the readable foreground that goes with them lives on `.mg-button`, which a `.mg-icon-button` never has. Since 1.5.2 the filled combination is caught by a contrast guard rather than rendering a dark glyph on the fill, but it is still the wrong markup: `.mg-button-outline` still draws no border on it, and nothing else `.mg-button` provides is there.
+`.mg-icon-button` is a standalone primitive with the same geometry plus its own reset, hover and focus ring. It is what Notice's dismiss control and Drawer's close control use. It deliberately carries no variant colours, so **do not add `.mg-button-primary`, `.mg-button-secondary` or `.mg-button-outline` to it**: those classes only paint a background, and the readable foreground that goes with them lives on `.mg-button`, which a `.mg-icon-button` never has. Since 1.5.2 the filled combination is caught by a contrast guard rather than rendering a dark glyph on the fill, but it is still the wrong markup: `.mg-button-outline` still draws no border on it, and nothing else `.mg-button` provides is there.
 
 ```html
 <!-- Wrong: .mg-icon-button takes no variant classes -->
@@ -186,11 +186,11 @@ For toolbars and headers where screen space is tight on mobile, use `.mg-button-
 
 ## Accessibility guidelines for icon buttons
 
-| Pattern                 | Markup Technique                                                                   | Screen Reader Announcement         | WCAG Compliance                                                   |
-| :---------------------- | :--------------------------------------------------------------------------------- | :--------------------------------- | :---------------------------------------------------------------- |
-| **Icon + visible text** | Visible `<span>Label</span>`, `<span class="mg-icon *" aria-hidden="true"></span>` | Reads visible text directly        | ✅ WCAG 2.5.3 (Label in Name) — DO NOT add redundant `aria-label` |
-| **Icon-only**           | `aria-label="Action description"`, `<span class="mg-icon *" aria-hidden="true">`   | Reads `aria-label` attribute       | ✅ WCAG 4.1.2 (Name, Role, Value) — `aria-label` is mandatory     |
-| **Responsive icon**     | `<span class="mg-button__label">Label</span>`                                      | Reads clipped label on all screens | ✅ WCAG 2.5.3 & 4.1.2 — seamless across mobile and desktop        |
+| Pattern                 | Markup Technique                                                                   | Screen Reader Announcement         | WCAG Compliance                                                  |
+| :---------------------- | :--------------------------------------------------------------------------------- | :--------------------------------- | :--------------------------------------------------------------- |
+| **Icon + visible text** | Visible `<span>Label</span>`, `<span class="mg-icon *" aria-hidden="true"></span>` | Reads visible text directly        | ✅ WCAG 2.5.3 (Label in Name): DO NOT add redundant `aria-label` |
+| **Icon-only**           | `aria-label="Action description"`, `<span class="mg-icon *" aria-hidden="true">`   | Reads `aria-label` attribute       | ✅ WCAG 4.1.2 (Name, Role, Value): `aria-label` is mandatory     |
+| **Responsive icon**     | `<span class="mg-button__label">Label</span>`                                      | Reads clipped label on all screens | ✅ WCAG 2.5.3 & 4.1.2: seamless across mobile and desktop        |
 
 > **Target size notice:** The `--small` variant (28 &times; 28px) meets the WCAG 2.5.8 minimum target size (24px) but not the enhanced target (44px); use it only in dense toolbars where surrounding spacing provides the necessary hit area.
 

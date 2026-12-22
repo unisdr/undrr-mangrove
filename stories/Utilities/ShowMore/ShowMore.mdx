@@ -38,10 +38,10 @@ The toggle button does not need to be inside or adjacent to the content containe
 
 ## Two on one page
 
-Two toggles may share a target selector — the default one, or the same class on
-two blocks — as long as each pair sits in its own parent. Each toggle then
+Two toggles may share a target selector (the default one, or the same class on
+two blocks), as long as each pair sits in its own parent. Each toggle then
 reveals its own content. Two toggles under the _same_ parent still cannot be
-told apart — see "How the target is resolved" below.
+told apart; see "How the target is resolved" below.
 
 <Canvas of={ShowMoreStories.TwoOnOnePage} />
 
@@ -98,20 +98,20 @@ A toggle's target selector is resolved nearest scope first: the script climbs
 the toggle's ancestors and takes the first match it finds inside one.
 
 Revealed content need not be a sibling or descendant of its toggle, so there is
-no container the lookup can be confined to — but it can be ordered. For the
+no container the lookup can be confined to, but it can be ordered. For the
 canonical markup the walk finds the adjacent wrapper. For two blocks in
 separate subtrees each toggle finds its own, so two toggles left on the default
 `.mg-show-more--container` no longer both drive the first block.
 
 A target elsewhere on the page is still found. For a toggle that is in the
 document the walk ends at `<html>`, which contains everything else, so its last
-step is the document-wide lookup — the detached button above resolves the same
+step is the document-wide lookup: the detached button above resolves the same
 way it always did. The walk is never worse than the old `document.querySelector`;
 it only prefers a nearer match when there is one.
 
 Two toggles inside the **same** parent cannot be told apart this way: the first
 scope holding one target holds both, and the earlier one in document order wins.
-Give each of those its own selector, ideally an `id` — which is what the React
+Give each of those its own selector, ideally an `id`, which is what the React
 wrapper does for you.
 
 ### HTML structure
@@ -142,7 +142,7 @@ keeps working, but new markup should use a button.
 
 ### Accessibility
 
-`mgShowMore()` wires these for you — do not hand-write them:
+`mgShowMore()` wires these for you. Do not hand-write them:
 
 - `aria-controls` on the toggle, pointing at the content container. If the
   container has no `id`, the script assigns one (`mg-show-more-target-N`).
@@ -160,7 +160,7 @@ not a disclosure widget in the WAI-ARIA sense. Collapsing is done with
 `max-height`, `overflow: hidden` and a `mask-image` fade. All three are paint
 and layout effects: the clipped text stays in the accessibility tree and the
 clipped controls stay in the tab order. Verified in Chromium against the
-collapsed container — the accessibility tree lists every clipped paragraph,
+collapsed container: the accessibility tree lists every clipped paragraph,
 and tabbing goes straight through a link below the clip line.
 
 So a screen reader reads the whole block whether it looks collapsed or not.
@@ -168,7 +168,7 @@ An `aria-expanded="false"` on the toggle would be a false statement about the
 content, which is worse than no statement: it tells a screen reader user
 there is hidden content to reveal when there is none, and it makes the toggle
 look like a control they need to operate when operating it changes nothing
-they can perceive. Nothing is lost to them — the content is all there.
+they can perceive. Nothing is lost to them: the content is all there.
 
 Making the toggle an honest disclosure would mean genuinely hiding the
 remainder (`hidden`, `display: none` or `content-visibility: hidden`), and
@@ -179,8 +179,8 @@ disclosure therefore means giving up the fade, which is a visual change for
 every consumer. Until that is decided, the component says nothing it cannot
 back up.
 
-If you need a true disclosure — content that is genuinely hidden until
-revealed — build it from whole elements and toggle `hidden` on them, rather
+If you need a true disclosure (content that is genuinely hidden until
+revealed), build it from whole elements and toggle `hidden` on them, rather
 than reaching for this utility.
 
 ### Data attributes
@@ -238,7 +238,7 @@ Add `data-mg-show-more-skip-auto-init` to skip a button during auto-init. This i
 
 `} />
 
-When you pass elements explicitly via `scope`, the skip attribute is ignored — the consumer is intentionally initializing.
+When you pass elements explicitly via `scope`, the skip attribute is ignored; the consumer is intentionally initializing.
 
 ### Customizing the collapse height
 

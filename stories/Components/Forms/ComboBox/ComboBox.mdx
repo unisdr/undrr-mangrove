@@ -63,6 +63,11 @@ A required field shows "(required)" in its label. Use `optional` instead on form
 <Canvas of={ComboBoxStories.Optional} />
 
 <Canvas
+  of={ComboBoxStories.InShortDialog}
+  story={{ inline: false, height: '600px' }}
+/>
+
+<Canvas
   of={ComboBoxStories.InDrawer}
   story={{ inline: false, height: '600px' }}
 />
@@ -78,6 +83,12 @@ Use Mangrove's field props `id`, `hideLabel`, `required`, `disabled`, `error`, `
 `required` adds `<span class="mg-form-label__required" aria-hidden="true">(required)</span>` to the label. The span is hidden from screen readers only because the input already announces "required". `optional` adds an audible `<span class="mg-form-label__optional">(optional)</span>` and is ignored when `required` is set. The marker text follows the `I18nProvider` locale; set `uiLang` to choose another language or `labels` to override the text. Keep `helpText` visible alongside `errorText`. See [Required and optional fields](?path=/docs/design-decisions-required-and-optional-fields--docs) for the full rules.
 
 React Aria portals the suggestion list. If the theme is scoped to a wrapper rather than `<body>`, pass that wrapper element as `popoverContainer` so the list inherits its tokens. This prop maps to React Aria's `UNSTABLE_portalContainer` and should be rechecked on library upgrades.
+
+Inside a modal dialog or Drawer, pass an element inside it as `popoverContainer`: the rest of the page is inert while the dialog is open. When that element sits in a scrolling or clipping box, such as a `<dialog>` or the Drawer body, the list fits inside that box. It opens above the field when there is more room there, and scrolls inside itself when it is taller than the space. If neither side has room for two options, for example at 400% zoom, the list extends the box's scroll area instead: above the field when the box has enough content above it to scroll to, otherwise below. When the list is positioned against that box, as in a `<dialog>` or the Drawer body, it moves with the field and stays open while the box scrolls: scroll the box to reach the rest of the list, or use the arrow keys. The list is then short enough for the field to stay in view beside it, but always tall enough for one option. In your own scrolling box, give the box `position: relative`, or an element inside it that holds both the field and `popoverContainer`, for the same behaviour.
+
+To keep the list open, ComboBox stops those `scroll` events on the window before React Aria sees them. React Aria 1.23.0 has no option to keep one list open on scroll. While the list is open, other listeners for `scroll` on that box, including capture listeners on the window or document and React `onScroll` handlers, don't run. Mangrove's Dialog and Drawer don't listen for them. Scrolling the page, the list itself, or a box that doesn't carry the list still closes it as before.
+
+The list lines up with the field's inline start edge and lays out its options in the page's direction. It reads the direction from the field's `dir`, not from React Aria's locale, so a right-to-left page without an `I18nProvider` still works.
 
 When ComboBox sits inside Mangrove Drawer, the open suggestion list owns the first Escape; a second Escape closes the Drawer. Test the portal container and focus behaviour in the consuming host.
 
@@ -103,6 +114,10 @@ See [React Aria inside Mangrove](?path=/docs/contributing-architecture--docs#rea
 
 - **2.1**, 2026-12-21: Delta 2027 supplies the control colours through its shared semantic roles. To check the popup inside Drawer, run `yarn example:aria:build` and `yarn example:aria:serve` from the v3 checkout and choose Delta 2027.
 - **2.0**, 2026-12-21 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): **Breaking:** A required field now shows a localised "(required)" text marker in its label instead of the red asterisk, and the label no longer gets `mg-combobox__label--required`. Added `optional`, `uiLang` and `labels` props. `css/combo-box.css` styles the marker, and the asterisk class is deprecated through 3.x.
-- **1.0.2**, 2026-12-16 — Added a React quick start and corrected the package imports in the examples.
-- **1.0.1**, 2026-12-16 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)) — Invalid fields show a dashed border in forced colours. The solid focus outline and the validation message remain visible. The required marker is decorative so the accessible name stays the same when suggestions open.
+- **1.0.6**, 2026-12-21 ([#1619](https://github.com/unisdr/undrr-mangrove/pull/1619)): At 400% zoom, the suggestion list stays open in a short Drawer whose body scrolls, and every option can be reached. Before, scrolling the body closed the list. When neither side of the field has room for two options and the list is positioned inside the scrolling box, as in a `<dialog>` or now the Drawer body, it opens above the field only when the box has enough content above it to scroll to, and otherwise opens below and extends the box's scroll area. The list is short enough for the field to stay in view beside it, and never shorter than one option.
+- **1.0.5**, 2026-12-21 ([#1618](https://github.com/unisdr/undrr-mangrove/pull/1618)): At 400% zoom, the suggestion list opens and stays open in a short dialog. Before, it closed as soon as the dialog scrolled, which happens when the field takes focus or an option is scrolled into view, so it could not be opened by keyboard or pointer. While the list is open, other `scroll` listeners don't receive the dialog's scroll events.
+- **1.0.4**, 2026-12-21 ([#1617](https://github.com/unisdr/undrr-mangrove/pull/1617)): In a right-to-left page whose React Aria locale is left to right, the suggestion list lines up with the field's right edge and lays out its options right to left. Before, it sat 44px to the right of the field, the width of the suggestions button, and could run past a dialog's edge.
+- **1.0.3**, 2026-12-21 ([#1614](https://github.com/unisdr/undrr-mangrove/issues/1614)): When `popoverContainer` is inside a short dialog or Drawer, the suggestion list stays inside it. It opens above the field or scrolls inside itself instead of running past the dialog's bottom edge.
+- **1.0.2**, 2026-12-16: Added a React quick start and corrected the package imports in the examples.
+- **1.0.1**, 2026-12-16 ([#1489](https://github.com/unisdr/undrr-mangrove/issues/1489)): Invalid fields show a dashed border in forced colours. The solid focus outline and the validation message remain visible. The required marker is decorative so the accessible name stays the same when suggestions open.
 - **1.0**, 2026-12-16: Added a searchable React choice field with optional free text, keyboard navigation, validation and scoped theme styles.

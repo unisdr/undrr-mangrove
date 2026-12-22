@@ -144,6 +144,18 @@
   z-index: var(--mg-z-index-dropdown);
 }
 
+// In a box too short for two options, the list extends the box's scroll area
+// above or below the field. React Aria sets an inline max-height that fits
+// the viewport, which can leave less than one option, so use the height
+// ComboBox fitted to the box instead, within the cap above.
+.mg-combobox__popover--extends-scroll-area {
+  max-block-size: min(
+    20rem,
+    60vh,
+    var(--mg-combobox-popover-max-block-size, 60vh)
+  ) !important;
+}
+
 .mg-combobox__listbox {
   outline: none;
 }

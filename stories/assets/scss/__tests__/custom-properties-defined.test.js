@@ -54,6 +54,8 @@ const INPUT_HOOKS = {
   '--mg-icon-bg': 'IconCard iconColor prop, set inline',
   '--mg-icon-fg': 'IconCard iconFgColor prop, set inline',
   '--mg-legend-tick-pos': 'Legend tick position, set inline per tick',
+  '--mg-combobox-popover-max-block-size':
+    'ComboBox list height, set inline by the component when the list extends a short box, with a 60vh fallback',
   '--mg-on-this-page-nav-offset':
     'Page-level docking offset for fixed headers, set by the consuming page',
   // Only the radius is genuinely undefined in the stylesheet. The height hook
@@ -250,8 +252,9 @@ describe('custom properties read by Mangrove are defined', () => {
   });
 
   test('every input hook is actually read somewhere', () => {
+    // The opt-in ComboBox stylesheet is not in a bundle but reads a hook.
     const allRead = new Set(
-      Object.values(compiled).flatMap(css => [...readIn(css)])
+      [...Object.values(compiled), field].flatMap(css => [...readIn(css)])
     );
     expect(Object.keys(INPUT_HOOKS).filter(name => !allRead.has(name))).toEqual(
       []

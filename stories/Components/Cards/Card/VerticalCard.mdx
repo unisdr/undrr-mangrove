@@ -71,7 +71,7 @@ Use the `variant` prop to change the title accent color. These match the Hero co
 
 | Variant             | Class                 | Color                                                                                    |
 | ------------------- | --------------------- | ---------------------------------------------------------------------------------------- |
-| `primary` (default) | —                     | `$mg-color-interactive` (blue)                                                           |
+| `primary` (default) | None                  | `$mg-color-interactive` (blue)                                                           |
 | `secondary`         | `mg-card--secondary`  | Title `$mg-color-interactive` (blue), plus a `$mg-color-secondary` (orange) leading rule |
 | `tertiary`          | `mg-card--tertiary`   | `$mg-color-tertiary` (black)                                                             |
 | `quaternary`        | `mg-card--quaternary` | `$mg-color-quaternary` (red)                                                             |
@@ -121,7 +121,7 @@ Set `buttonLink` and leave `link` empty. The title stays plain text and the CTA 
 
 ### Mixed groups
 
-Linked and unlinked cards frequently sit in the same row. They should read as one family: same height, same spacing, same type — differing only in whether the title is interactive.
+Linked and unlinked cards frequently sit in the same row. They should read as one family: same height, same spacing, same type, differing only in whether the title is interactive.
 
 <Canvas of={VerticalCardStories.MixedLinkVerticalCards} />
 
@@ -141,7 +141,7 @@ Linked and unlinked cards frequently sit in the same row. They should read as on
 | ----------- | ------ | ----------- | ----------------------------------------------------------------------- |
 | `data`      | Array  | Required    | Array of card data objects                                              |
 | `variant`   | String | `'primary'` | Color variant: `'primary'`, `'secondary'`, `'tertiary'`, `'quaternary'` |
-| `className` | String | —           | Additional CSS classes on the card element                              |
+| `className` | String | None        | Additional CSS classes on the card element                              |
 
 ### Data object properties
 
@@ -161,8 +161,8 @@ Linked and unlinked cards frequently sit in the same row. They should read as on
 
 ## Accessibility
 
-- The entire card surface is clickable as a single link (via the title link) — but only when the card has a destination. An unlinked card renders a plain-text title, so it exposes no link role and takes no place in the tab order
-- Inline links in the summary remain independently clickable (`z-index: 2`) — they are not overridden by the card link
+- The entire card surface is clickable as a single link (via the title link), but only when the card has a destination. An unlinked card renders a plain-text title, so it exposes no link role and takes no place in the tab order
+- Inline links in the summary remain independently clickable (`z-index: 2`); they are not overridden by the card link
 - Focus states are visible on all interactive elements
 - RTL layout is automatic when `dir="rtl"` is set on the document
 

@@ -203,7 +203,7 @@ export function Ramp({ label, tokens, note }) {
           return (
             <div
               key={t}
-              title={`${t} — ${toHex(value)}`}
+              title={`${t}: ${toHex(value)}`}
               style={{
                 flex: 1,
                 height: '36px',
@@ -262,9 +262,9 @@ Nothing here was invented or interpolated.
 
 ## Three different jobs
 
-- **Categorical** — unordered series (countries, hazard types, sectors).
-- **Sequential** — ordered magnitude (a choropleth, a density scale).
-- **Sendai target** — the fixed semantic identity of a Sendai Framework
+- **Categorical**: unordered series (countries, hazard types, sectors).
+- **Sequential**: ordered magnitude (a choropleth, a density scale).
+- **Sendai target**: the fixed semantic identity of a Sendai Framework
   target. Damage is Target D whether or not teal suits the page.
 
 Mixing them misleads: a sequential ramp on unordered series implies a
@@ -288,7 +288,7 @@ smaller of the deuteranope and protanope CIEDE2000 distance
 | 7           | 1 / 7      | 3.2                | **not safe on colour alone** |
 
 **Use at most four slots when colour is the only encoding.** Beyond five, add a
-second channel — direct labels, patterns, or shape. Slots 1 and 7 are
+second channel: direct labels, patterns, or shape. Slots 1 and 7 are
 effectively the same colour to a protanope (ΔE₀₀ 3.2), and slots 3 and 7
 differ by only 6.3 to a deuteranope.
 
@@ -297,7 +297,7 @@ differ by only 6.3 to a deuteranope.
 Adjacent-slot contrast ratios are low by design (1.0–2.6:1); series fills are
 distinguished by hue and by their own labels, not by luminance against each
 other. WCAG has no contrast requirement between two adjacent data marks, but
-it does require 4.5:1 for any text drawn on one — which is why the palette
+it does require 4.5:1 for any text drawn on one, which is why the palette
 also ships `--mg-dataviz-on-categorical-*`. Only slot 2 (`#D87838`, 3.15:1 on
 white) needs black text; every other slot clears 4.5:1 with white.
 
@@ -315,19 +315,19 @@ the darkest stop. The colours are the same, so swap `-1` and `-5`, and `-2` and
 [3.0 upgrade notes](https://github.com/unisdr/undrr-mangrove/blob/release/3.0/docs/RELEASE-3.0.md#sequential-chart-colours-run-light-to-dark).
 
 <Ramp
-  label="Blue (DELTA cerulean) — 5 stops"
+  label="Blue (DELTA cerulean): 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-blue-${i}`)}
   note="The DELTA chart component's colours, listed lightest first (DELTA's code lists them darkest first). Five stops. If a chart needs more classes, bin the data to five or use the map ramp. Do not interpolate."
 />
 
 <Ramp
-  label="Magenta (DELTA violet) — 5 stops"
+  label="Magenta (DELTA violet): 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-magenta-${i}`)}
   note="These are the same five colours as --mg-dataviz-sendai-b-50 to -400, the light half of the Figma Target B ramp: the second DELTA chart scheme is the light half of 'Human Direct Effects' reused generically. Its darkest stop is only 4.04:1 on white, so it cannot carry white text at any stop."
 />
 
 <Ramp
-  label="Map — 10 stops"
+  label="Map: 10 stops"
   tokens={rampTokens('--mg-dataviz-sequential-map', [...TEN].reverse())}
   note="The documented choropleth scale from the Figma 'Map Colours' board."
 />
@@ -343,28 +343,28 @@ so use `var(--mg-semantic-chart-magnitude-1)` without `rgb()`. See the
 
 ## Sendai target ramps
 
-These are Sendai Framework semantics, not a DELTA design decision — they apply
+These are Sendai Framework semantics, not a DELTA design decision; they apply
 to any UNDRR product reporting against the framework.
 
 <Ramp
   label="Target A"
   tokens={rampTokens('--mg-dataviz-sendai-a', [500, 400, 300, 200, 100, 50])}
-  note="Deliberately six stops, not ten. The design file's four darkest Target A swatches (#002323 #004646 #006968 #008C8B) are teal — unedited copy-paste residue from the UNDRR teal stack in a ramp whose labelled colour is #000000. They are not tokenised. Stop 500 is pure black; prefer 400 for chart marks so fills are not confused with axes and body text."
+  note="Deliberately six stops, not ten. The design file's four darkest Target A swatches (#002323 #004646 #006968 #008C8B) are teal: unedited copy-paste residue from the UNDRR teal stack in a ramp whose labelled colour is #000000. They are not tokenised. Stop 500 is pure black; prefer 400 for chart marks so fills are not confused with axes and body text."
 />
 
 <Ramp
-  label="Target B — Human Direct Effects"
+  label="Target B: Human Direct Effects"
   tokens={rampTokens('--mg-dataviz-sendai-b', TEN)}
 />
 
 <Ramp
-  label="Target C — Loss"
+  label="Target C: Loss"
   tokens={rampTokens('--mg-dataviz-sendai-c', TEN)}
   note="The labelled base #D87838 is 3.15:1 on white, so it is fill-only. Target C text on white must use stop 600 (#9D5423, 5.64:1) or darker."
 />
 
 <Ramp
-  label="Target D — Damage"
+  label="Target D: Damage"
   tokens={rampTokens('--mg-dataviz-sendai-d', TEN)}
 />
 
@@ -378,8 +378,8 @@ to any UNDRR product reporting against the framework.
 
 Mangrove's `--sendai-red|orange|purple|turquoise` ramps are named by colour and
 carry no target semantics. Numerically they are a renumbered slice of
-Mangrove's own brand palette — `--sendai-red-400` is byte-identical to
-`--mg-color-red-600`, `--sendai-red-900` to `--mg-color-red-900`, and so on —
+Mangrove's own brand palette (`--sendai-red-400` is byte-identical to
+`--mg-color-red-600`, `--sendai-red-900` to `--mg-color-red-900`, and so on),
 so they encode PreventionWeb brand hues, not Sendai Framework identities.
 They do not agree with the target ramps above:
 
@@ -389,7 +389,7 @@ They do not agree with the target ramps above:
 | `--sendai-orange-900` `#eb752a`    | Target C `#D87838`  | 3.7  | no                    |
 | `--sendai-turquoise-900` `#00afae` | Target D `#037F7F`  | 16.0 | no                    |
 | `--sendai-red-900` `#c10920`       | Target G `#833640`  | 15.3 | no                    |
-| —                                  | Targets A, E, F     | —    | no counterpart at all |
+| None                               | Targets A, E, F     | n/a  | no counterpart at all |
 
 The new tokens are additive. Nothing in this file changes `--sendai-*`; the two
 sets are documented side by side so the conflict is visible rather than
@@ -399,6 +399,6 @@ averaged away.
 
 `--mg-dataviz-surface`, `--mg-dataviz-gridline`, `--mg-dataviz-axis`,
 `--mg-dataviz-label` and `--mg-dataviz-muted-label` alias the neutral palette
-so a theme swap carries them. Gridlines sit below 3:1 on purpose — they are
+so a theme swap carries them. Gridlines sit below 3:1 on purpose; they are
 decoration and SC 1.4.11 does not apply. The axis line (3.96:1) and tick
 labels (12.63:1 / 5.74:1 on white) are informational and do meet it.
