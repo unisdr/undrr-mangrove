@@ -47,13 +47,13 @@ This is the part that is easiest to get wrong. The element the link points at mu
 </main>
 `} />
 
-Without `tabindex="-1"` the browser scrolls to the target but leaves focus on the link, so the next Tab press lands back in the navigation the user just skipped — the link appears to do nothing. `tabindex="-1"` makes the element programmatically focusable without adding it to the tab order.
+Without `tabindex="-1"` the browser scrolls to the target but leaves focus on the link, so the next Tab press lands back in the navigation the user just skipped; the link appears to do nothing. `tabindex="-1"` makes the element programmatically focusable without adding it to the tab order.
 
 The React component also calls `focus()` on the target when the link is activated, because whether fragment navigation moves focus on its own has never been consistent across browsers. The `href` still works without JavaScript.
 
 ## Where it goes
 
-First focusable element inside the page wrapper, before the brand bar. Anything focusable placed above it — a cookie banner control, a preview bar — is something a keyboard user meets before the bypass, which defeats the purpose.
+First focusable element inside the page wrapper, before the brand bar. Anything focusable placed above it (a cookie banner control, a preview bar) is something a keyboard user meets before the bypass, which defeats the purpose.
 
 ## Should `PageHeader` carry it?
 
@@ -84,8 +84,8 @@ import { SkipLink } from '@undrr/undrr-mangrove/components/SkipLink.js';
 | ----------- | -------- | ------------------------ | ------------------------------------------------------------------------------- |
 | `targetId`  | string   | `'main-content'`         | Id of the `<main>` element to skip to. That element also needs `tabIndex={-1}`. |
 | `label`     | string   | `'Skip to main content'` | Visible link text. Supply a translated string on non-English pages.             |
-| `className` | string   | —                        | Additional CSS classes                                                          |
-| `onClick`   | function | —                        | Additional click handler, called after focus moves to the target                |
+| `className` | string   | None                     | Additional CSS classes                                                          |
+| `onClick`   | function | None                     | Additional click handler, called after focus moves to the target                |
 
 ## Plain HTML
 
@@ -104,7 +104,7 @@ The component is one anchor and one class, so a Twig template or a static page c
 | -------------- | ----------------------------------------------------------------------------------- |
 | `mg-skip-link` | Visually hidden until focused, then shown in normal flow with a bordered white band |
 
-`mg-skip-link` is deliberately not built on `mg-u-sr-only`. That utility has no `:focus` reveal — correct for permanently hidden text, wrong for a link whose whole behaviour is _becomes visible when focused_.
+`mg-skip-link` is deliberately not built on `mg-u-sr-only`. That utility has no `:focus` reveal: correct for permanently hidden text, wrong for a link whose whole behaviour is _becomes visible when focused_.
 
 Colours come from `--mg-color-neutral-0` and `--mg-color-text`, the same theme-invariant pair body copy uses, so the revealed link grades in all five themes whatever it happens to sit on. The focus ring is the inset variant, because the link spans the full width at the very top of the viewport where an outward ring would be drawn off-screen.
 

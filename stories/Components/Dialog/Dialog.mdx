@@ -1,4 +1,4 @@
-import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
 import * as Stories from './Dialog.stories';
 
 <Meta of={Stories} />
@@ -10,6 +10,8 @@ import * as Stories from './Dialog.stories';
 A native modal for a short message or optional, focused reading. The dependency-free module enhances authored HTML; it does not require React, an import map or a hydration adapter. Its content remains in a disclosure if JavaScript or native dialog support is unavailable.
 
 An opt-in [transactional mode](#transactional-mode) covers short edit forms and confirmations. It adds a footer for actions, ignores backdrop presses and lets the application keep the dialog open when a user would lose unsaved work.
+
+React applications use the [`Dialog` wrapper](#react). It renders the same markup and drives the same module, so focus, the scroll lock, Escape and the backdrop behave the same in React, Drupal and static HTML.
 
 ## When to use
 
@@ -119,7 +121,24 @@ There is no shipped Dialog Gutenberg block or validated editor round trip. A hos
 
 The shared geometry and theme colour roles come from `dialog.scss`. The header wraps its Close control when the title and translated label need more room; both remain readable without collapsing the title column. The automatically managed `mg-dialog--sticky-header` class is internal enhancement state, not an authored styling API. The backdrop reads the existing complete-colour `--mg-color-modal-scrim` token directly, matching the citation dialog surface contract. The reading dialog has no public component properties of its own; ordinary theme tokens supply colour, spacing, radius and typography. Transactional mode adds one override hook, [`--mg-dialog-viewport-gap`](#css-reference). Use a narrowly scoped wrapper for report expression and preserve the bounded scrolling, readable contrast and focus states.
 
-The module exports `mgDialog`, `mgDialogDestroy` and `mgDialogClose` (added in component version 0.2.0). It does not refactor Drawer, ShareButtons or CiteThis, whose existing APIs remain independent.
+The module exports `mgDialog`, `mgDialogDestroy`, `mgDialogClose` (added in component version 0.2.0) and `mgDialogOpen` (added in 0.3.0). It does not refactor Drawer, ShareButtons or CiteThis, whose existing APIs remain independent.
+
+### Opening from your own code
+
+`mgDialogOpen(root, { returnFocus })` opens an enhanced dialog without a click on its trigger, for example from a keyboard shortcut or after a fetch. It takes the same path as the trigger: the modal, the scroll lock and the mode's starting focus.
+
+```js
+import { mgDialogOpen } from 'https://assets.undrr.org/mangrove/{release}/js/dialog.js';
+
+const root = document.querySelector('#contact-edit');
+mgDialogOpen(root); // Focus returns to the element focused now.
+mgDialogOpen(root, { returnFocus: document.querySelector('#edit-button') });
+```
+
+- **Focus return.** When the dialog closes, focus goes to `returnFocus`. It defaults to the element that has focus when you call `mgDialogOpen`, or to the trigger when nothing has focus. A trigger click still returns focus to the trigger.
+- **Return value.** `true` when the dialog is open afterwards. Opening a dialog that is already open does nothing and returns `true`; it does not change where focus returns.
+- **Before `mgDialog` or after `mgDialogDestroy`.** It does nothing and returns `false`, as does `mgDialogClose`. Call `mgDialog(scope)` first.
+- **The markup still needs a trigger.** A reading root without `data-mg-dialog-trigger` stays a plain disclosure, which is how markup without a trigger has always behaved. Enhancing it would hide the disclosure with no visible way to open it. For a dialog that only your code opens, keep a trigger and hide it with CSS, such as an inline `display: none`, as the React wrapper does. The `hidden` attribute is not enough: the module removes it when it enhances the trigger.
 
 ## Transactional mode
 
@@ -390,8 +409,110 @@ Close requests that are not key presses, such as the Android back gesture, still
 | -------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--mg-dialog-viewport-gap` | `1rem` (16px) | Gap between a transactional dialog and every viewport edge. It is declared on `.mg-dialog`, so set it there in a scoped rule, for example `.my-app .mg-dialog { --mg-dialog-viewport-gap: 0.5rem; }`. The reading dialog does not use it. |
 
+## React
+
+`Dialog` is a thin React wrapper for this module, not a second implementation. It renders the markup described above and lets `dialog.js` enhance it on mount. It restores the markup with `mgDialogDestroy` on unmount. React maps props to the module and the module's `mg-dialog:*` events back to callbacks. There is no portal: `showModal()` already puts the dialog in the browser's top layer.
+
+```jsx
+import { Dialog } from '@undrr/undrr-mangrove/components/Dialog.js';
+
+function EditSettings() {
+  const [open, setOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="mg-button mg-button-primary"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        Edit settings
+      </button>
+      <Dialog
+        mode="transactional"
+        title="Edit settings"
+        open={open}
+        onOpenChange={setOpen}
+        onBeforeClose={event => {
+          if (dirty) event.preventDefault(); // Show a discard bar instead.
+        }}
+        onClose={reason => console.log(reason)}
+        formProps={{
+          onInput: () => setDirty(true),
+          onSubmit: event => {
+            event.preventDefault();
+            save().then(() => setOpen(false));
+          },
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="mg-button mg-button-secondary"
+              data-mg-dialog-close=""
+            >
+              Cancel
+            </button>
+            <button type="submit" className="mg-button mg-button-primary">
+              Save changes
+            </button>
+          </>
+        }
+      >
+        {/* Fields */}
+      </Dialog>
+    </>
+  );
+}
+```
+
+<Canvas of={Stories.ReactReading} story={{ inline: false, height: '600px' }} />
+<Canvas of={Stories.ReactEditForm} story={{ inline: false, height: '600px' }} />
+<Canvas
+  of={Stories.ReactDestructive}
+  story={{ inline: false, height: '600px' }}
+/>
+<Canvas
+  of={Stories.ReactUnsavedChanges}
+  story={{ inline: false, height: '600px' }}
+/>
+
+The React stories use English copy for the transactional examples; direction follows the toolbar. The reading example takes its copy and its Close label from the locale toolbar.
+
+### Opening and closing
+
+| You want to                    | Do this                                                                   | `onBeforeClose`  | `onClose`        | `onOpenChange` |
+| ------------------------------ | ------------------------------------------------------------------------- | ---------------- | ---------------- | -------------- |
+| Open from your own button      | Set `open` to `true`                                                      | n/a              | n/a              | Not called     |
+| Open from the built-in trigger | Pass `trigger` (a label) and let people click it                          | n/a              | n/a              | `true`         |
+| Close after saving or deleting | Set `open` to `false`                                                     | Not called       | `'programmatic'` | Not called     |
+| Let people close it            | Escape, the header Close, or a footer control with `data-mg-dialog-close` | Called, can veto | The reason       | `false`        |
+
+- **Controlled.** Pass `open` and update it from `onOpenChange`. Without `open`, the dialog is uncontrolled: `defaultOpen` sets its first state and the built-in trigger and Close controls change it.
+- **A close from the parent is authoritative.** Setting `open` to `false` closes through `mgDialogClose`, so the scroll lock, focus return and `mg-dialog:close` work as for any close, and `onClose` receives `'programmatic'`. The wrapper does not ask `onBeforeClose`, because the parent has already decided. If another `mg-dialog:beforeclose` listener on the page cancels it, the wrapper still closes the `<dialog>`, and `onClose` then receives `'native'`.
+- **A user close is decided in `onBeforeClose`.** Call `event.preventDefault()` to keep the dialog open, for example when a form has unsaved changes. `event.detail.reason` is `'escape'` or `'close-button'`, and `event.detail.source` is the control. If you allow it, the module closes the dialog straight away and `onOpenChange(false)` tells you. Ignoring that call does not keep the dialog open: the module has already closed it. Only transactional mode asks; a reading dialog always closes.
+- **Unmounting is silent.** Unmounting an open dialog runs `mgDialogDestroy`: it releases the scroll lock, calls none of the callbacks and dispatches no event, like removing a native `<dialog>`. It moves no focus, so if focus was inside the dialog, move it where your application needs it next.
+- **Focus.** When the parent opens the dialog, the wrapper calls `mgDialogOpen`, so focus returns afterwards to the element that had focus before, usually your button. With the built-in trigger, the module returns focus to the trigger. Starting focus follows the rules of each mode: the heading for a reading dialog; the first field, or Cancel for a destructive confirmation, in transactional mode. Mark another element with `data-mg-dialog-initial-focus` to start there.
+
+### Props
+
+<ArgTypes of={Stories} />
+
+### Things to know
+
+- **Close and Cancel controls are wired once.** The module finds the `data-mg-dialog-close` controls when it enhances the dialog. Render them on every render; do not add or swap them conditionally while the dialog is mounted. A transactional dialog needs at least one: with `closeButton={false}` and no footer control marked `data-mg-dialog-close`, it is not enhanced, cannot open, and the wrapper logs a warning. Changing `mode`, `destructive`, `closeButton`, or whether there is a `description`, `footer` or `formProps`, re-enhances the dialog. If it was open, it stays open, controlled or not, and focus still returns to the element that opened it.
+- **Forms.** `formProps` wraps the body and footer in a `<form>`, so a `type="submit"` button in the footer submits it. Pass `onSubmit`, `action`, `method` or a `ref` through it. To close after saving, set `open` to `false`.
+- **Widgets that handle Escape.** The module listens for Escape on the document, after React's own listeners. A widget that handles Escape and calls `preventDefault()`, such as an open ComboBox list, keeps the dialog open. The next Escape asks `onBeforeClose`. Portalled lists must render inside the dialog, because the rest of the page is inert while it is open: pass a host element inside the dialog as ComboBox's `popoverContainer`, as the edit form story does. The dialog is its own scroll container, so ComboBox fits its list inside it: near the bottom of a short dialog, the list opens above the field or scrolls inside itself ([#1614](https://github.com/unisdr/undrr-mangrove/issues/1614)).
+- **Labels.** `lang` selects the built-in Close label (English, Arabic, Chinese, French, Japanese, Russian and Spanish); `labels.closeLabel` overrides it. Translate the title, trigger, body and footer yourself.
+- **Styling.** `className` and `id` go on the root element, which contains the `<dialog>`. Set `--mg-dialog-viewport-gap` with a rule such as `.my-app .mg-dialog { … }`.
+- **Server rendering.** The wrapper renders on the server and hydrates. It adds `data-mg-dialog` to the root on the client, just before it enhances, so the module's own page scan cannot rewrite the server markup before React hydrates it. Until then a reading dialog shows its `<details>` fallback and transactional content stays hidden. There is no Drupal hydration adapter: server-rendered Drupal pages use the vanilla markup and `js/dialog.js`. The React bundle includes its own copy of the module, which shares state with `js/dialog.js` on the same page.
+- **The trigger without `trigger`.** The markup contract requires a trigger element, so without the `trigger` prop the wrapper renders one with `display: none`. The wrapper never clicks it: setting `open` calls `mgDialogOpen`.
+
 ## Changelog
 
+- **0.3.0**, 2026-12-21 ([#1613](https://github.com/unisdr/undrr-mangrove/pull/1613)): Added `Dialog`, a React wrapper for `js/dialog.js`. It renders the same markup and drives the same module, with `open`, `defaultOpen` and `onOpenChange`, `onBeforeClose` (cancellable, transactional mode only) and `onClose(reason)`. Setting `open` to `false` closes without asking `onBeforeClose`. Unmounting an open dialog is silent and releases the scroll lock. Published as `components/Dialog.js`.
+  - `dialog.js` exports `mgDialogOpen(root, { returnFocus })`, which opens an enhanced dialog through the same path as a trigger click. Focus returns to `returnFocus`, by default the element focused when it was called. The wrapper uses it. The markup still requires a trigger.
 - **0.2.0**, 2026-12-21 ([#1604](https://github.com/unisdr/undrr-mangrove/pull/1604)): Added an opt-in transactional mode with `data-mg-dialog="transactional"`. It adds a footer for actions, ignores backdrop presses and dispatches a cancellable `mg-dialog:beforeclose` event for Escape, Close controls and the new `mgDialogClose(root)`. `data-mg-dialog-destructive` sets `role="alertdialog"` and starts focus on Cancel. Header and footer stop pinning on short viewports, so the dialog scrolls as one surface at 400% zoom. The viewport gap defaults to 16px and is overridable with `--mg-dialog-viewport-gap`. Without JavaScript, the content stays hidden and the trigger can link to a server-rendered page.
   - **Visible change to the reading dialog:** its sticky header now stops being sticky when the viewport is `30rem` tall or less, including 400% zoom on a 1280×720 screen and most phones in landscape. Nothing else about its markup or dismissal changes.
   - Both modes dispatch a non-cancellable `mg-dialog:close` event on the root after the dialog closes, with `detail.reason` (and `detail.source` for Close controls). Use it to reset a form.

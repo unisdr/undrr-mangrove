@@ -12,13 +12,13 @@ import * as CookieConsentBannerStories from './CookieConsentBanner.stories';
 
 The Cookie Consent Banner component provides a configurable cookie consent solution for UNDRR websites, loading the official UNDRR cookie consent implementation directly from the UNDRR CDN.
 
-> **Before you report that the banner never renders:** with the configuration UNDRR ships, **no automated tool will ever see this bar** — not Playwright, not Puppeteer, not Selenium, not a headless screenshot run, not a Storybook play function. The library's `hideFromBots` option defaults to `true` and suppresses everything whenever `navigator.webdriver` is true, while still logging `Cookie banner initialized successfully`. It renders for a person. See [Why the bar can be missing in an automated browser](#why-the-bar-can-be-missing-in-an-automated-browser).
+> **Before you report that the banner never renders:** with the configuration UNDRR ships, **no automated tool will ever see this bar**: not Playwright, not Puppeteer, not Selenium, not a headless screenshot run, not a Storybook play function. The library's `hideFromBots` option defaults to `true` and suppresses everything whenever `navigator.webdriver` is true, while still logging `Cookie banner initialized successfully`. It renders for a person. See [Why the bar can be missing in an automated browser](#why-the-bar-can-be-missing-in-an-automated-browser).
 
-> **Quick start for Drupal / plain HTML integrators:** If you're integrating on a Drupal or plain HTML site, see [Plain HTML / CDN usage](#plain-html--cdn-usage) for the three-line include — no React wrapper needed.
+> **Quick start for Drupal / plain HTML integrators:** If you're integrating on a Drupal or plain HTML site, see [Plain HTML / CDN usage](#plain-html--cdn-usage) for the three-line include (no React wrapper needed).
 
 ## Plain HTML / CDN usage
 
-For plain HTML, Drupal, and other server-rendered contexts, use these three tags directly — no React wrapper needed:
+For plain HTML, Drupal, and other server-rendered contexts, use these three tags directly (no React wrapper needed):
 
 ```html
 <!-- UNDRR Cookie Banner Implementation -->
@@ -142,15 +142,15 @@ const ResetButton = () => {
 
 The consent API in vanilla-cookieconsent v3 is `show(createModal)`, `hide()`, `showPreferences()`, `hidePreferences()`, `reset(eraseCookie)` and `eraseCookies(name)`. There is no `showConsentModal()`; a guard on that name silently skips.
 
-`reset(eraseCookie)` tears down the library's state either way — it detaches its listeners, removes its `#cc-main` root and clears the `window._ccRun` guard, so nothing can be shown again until `run()` is called a second time. The argument gates one thing only: whether the visitor's stored consent cookie is erased along with it. Pass `true` only when you mean to make the visitor answer again; the component's own unmount cleanup passes `false`.
+`reset(eraseCookie)` tears down the library's state either way: it detaches its listeners, removes its `#cc-main` root and clears the `window._ccRun` guard, so nothing can be shown again until `run()` is called a second time. The argument gates one thing only: whether the visitor's stored consent cookie is erased along with it. Pass `true` only when you mean to make the visitor answer again; the component's own unmount cleanup passes `false`.
 
 ### Why the bar can be missing in an automated browser
 
-The library's `hideFromBots` option defaults to `true`, and the UNDRR CDN configuration leaves it that way. When it is on and `navigator.webdriver` is `true` — any Playwright, Puppeteer, Selenium or CDP-driven session — `run()` returns before it creates a single node. The library still reports success: `window.CookieConsent` is a populated object and the CDN configuration script logs `Cookie banner initialized successfully`. Only the DOM is missing, and `show(true)` then throws `Cannot read properties of undefined (reading 'addEventListener')` instead of doing nothing.
+The library's `hideFromBots` option defaults to `true`, and the UNDRR CDN configuration leaves it that way. When it is on and `navigator.webdriver` is `true` (any Playwright, Puppeteer, Selenium or CDP-driven session), `run()` returns before it creates a single node. The library still reports success: `window.CookieConsent` is a populated object and the CDN configuration script logs `Cookie banner initialized successfully`. Only the DOM is missing, and `show(true)` then throws `Cannot read properties of undefined (reading 'addEventListener')` instead of doing nothing.
 
 This matters for anything that drives the component in a browser: visual regression runs, end-to-end suites, and Storybook play functions all see no bar unless the configuration passed to the component sets `hideFromBots: false`. The "Rendering check" story does exactly that, and asserts the bar for real.
 
-Note what that story can and cannot prove. It runs the live CDN `config.json` with `hideFromBots` turned off, so it is not the configuration production ships, and it says so in its own canvas. Its play function pins the difference rather than describing it: it asserts that the configuration handed to the library differs from the live `config.json` by exactly that one flag, so nothing else can drift into the override and no later edit can quietly widen the gap. What it proves is that the library, the stylesheet, and the UNDRR categories and translations still build a visible bar. It does not, and cannot, prove that an automated visit to a UNDRR site sees one — that visit never will.
+Note what that story can and cannot prove. It runs the live CDN `config.json` with `hideFromBots` turned off, so it is not the configuration production ships, and it says so in its own canvas. Its play function pins the difference rather than describing it: it asserts that the configuration handed to the library differs from the live `config.json` by exactly that one flag, so nothing else can drift into the override and no later edit can quietly widen the gap. What it proves is that the library, the stylesheet, and the UNDRR categories and translations still build a visible bar. It does not, and cannot, prove that an automated visit to a UNDRR site sees one: that visit never will.
 
 Do not switch `hideFromBots` off in the component to make automation happy. Hiding the banner from crawlers is deliberate: it keeps consent markup out of search indexes and out of archived snapshots. Anything that genuinely needs the bar in an automated run should pass `hideFromBots: false` in its own `config` prop, the way the "Rendering check" story does.
 
@@ -190,7 +190,7 @@ const customConfig = {
 };
 ```
 
-> **Implementation note (for contributors):** Resources load in sequence: CSS first (prevents flashing), core library next, UNDRR configuration last. CDN requests carry no cache buster: the path is version-pinned (`/v1/`) and the CDN serves its own caching headers. Each resource is loaded at most once per page, and that check compares origin and path only — query strings and fragments are ignored, so no URL variant can slip a second copy of `cookieconsent-undrr.js` onto the page. It declares `const`s at classic-script top level and throws a redeclaration error if it runs twice.
+> **Implementation note (for contributors):** Resources load in sequence: CSS first (prevents flashing), core library next, UNDRR configuration last. CDN requests carry no cache buster: the path is version-pinned (`/v1/`) and the CDN serves its own caching headers. Each resource is loaded at most once per page, and that check compares origin and path only: query strings and fragments are ignored, so no URL variant can slip a second copy of `cookieconsent-undrr.js` onto the page. It declares `const`s at classic-script top level and throws a redeclaration error if it runs twice.
 
 ## API Reference
 

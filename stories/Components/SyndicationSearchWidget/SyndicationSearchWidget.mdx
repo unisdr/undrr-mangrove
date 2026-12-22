@@ -325,8 +325,8 @@ escaping the response would print those tags instead of emphasising the match.
 
 Point `searchEndpoint` only at a service you trust to return safe HTML. The
 default, `https://www.undrr.org/search-endpoint`, is a proxy that UNDRR runs over the
-syndication index. If you point it at your own service — through the
-`searchEndpoint` config value or the `data-search-endpoint` attribute — then
+syndication index. If you point it at your own service (through the
+`searchEndpoint` config value or the `data-search-endpoint` attribute), then
 whatever that service returns is rendered on your page, and you own what comes
 back. Sanitise in the endpoint, not in the widget.
 
@@ -776,7 +776,7 @@ The outline action, native controls and shared Dialog/button typography follow M
 
 | Prop                    | Type           | Default                                 | Description                                                                                                                                                                                              |
 | ----------------------- | -------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `searchEndpoint`        | string         | `https://www.undrr.org/search-endpoint` | API endpoint for Elasticsearch queries. Its HTML is rendered unsanitised — see [Endpoint trust contract](#endpoint-trust-contract)                                                                       |
+| `searchEndpoint`        | string         | `https://www.undrr.org/search-endpoint` | API endpoint for Elasticsearch queries. Its HTML is rendered unsanitised; see [Endpoint trust contract](#endpoint-trust-contract)                                                                        |
 | `taxonomyEndpoint`      | string         | PreventionWeb v1 taxonomy URL           | Taxonomy API for country, hazard and theme facet labels. See [Taxonomy endpoint](#taxonomy-endpoint)                                                                                                     |
 | `showExport`            | boolean        | `false`                                 | Show the outlined Download results utility and native modal with CSV/JSON, visitor quantity and optional metadata fields.                                                                                |
 | `exportDefaultCount`    | number         | 100                                     | Initial requested download quantity, not a visitor maximum. Opening bounds the default by exact availability; ranges stay within 1,000 per file and the 10,000-result window.                            |
@@ -809,9 +809,9 @@ The outline action, native controls and shared Dialog/button typography follow M
 | `interestingnessTiers`  | array          | `[]`                                    | Restrict by editorial weight tiers (e.g., `['promoted', 'announced']`)                                                                                                                                   |
 | `longevityTiers`        | array          | `[]`                                    | Restrict by content freshness tiers (e.g., `['year', 'longtime', 'always']`)                                                                                                                             |
 | `analyticsRegionPrefix` | string         | `'undrr-search'`                        | Stem for the analytics regions (`<prefix>-form`, `-results`, `-facets`). See [Analytics regions](#analytics-regions)                                                                                     |
-| `onResults`             | function       | —                                       | Called after each completed search with `{ total, query, page }`. See [Results notification](#results-notification)                                                                                      |
+| `onResults`             | function       | None                                    | Called after each completed search with `{ total, query, page }`. See [Results notification](#results-notification)                                                                                      |
 | `sourceFields`          | array          | `SOURCE_FIELDS`                         | `_source` fields requested per hit; the default is what the widget renders. Set only for an endpoint whose hits need other fields                                                                        |
-| `ssrResults`            | Element        | —                                       | Server-rendered results to keep on screen until the first client results. See [Server-rendered results](#server-rendered-results)                                                                        |
+| `ssrResults`            | Element        | None                                    | Server-rendered results to keep on screen until the first client results. See [Server-rendered results](#server-rendered-results)                                                                        |
 | `facetsTarget`          | string         | `null`                                  | CSS selector for an element outside the widget to render the facets into (Drupal: `data-facets-target`)                                                                                                  |
 | `searchTarget`          | string         | `null`                                  | CSS selector for an element outside the widget to render the search input into (Drupal: `data-search-target`)                                                                                            |
 
@@ -1199,7 +1199,7 @@ selections only.
 
 ### Mobile filter drawer
 
-On screens ≤800px, the sidebar is replaced with a drawer that slides in from the inline start — the left edge in English, the right edge in Arabic:
+On screens ≤800px, the sidebar is replaced with a drawer that slides in from the inline start: the left edge in English, the right edge in Arabic:
 
 - Amazon-style slide-in from the inline-start edge, with the shadow cast over the page content
 - Click backdrop to close (the inline-end side)

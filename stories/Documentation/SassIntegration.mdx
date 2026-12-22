@@ -49,7 +49,7 @@ npm install @undrr/undrr-mangrove
 
 The SCSS source files are in `scss/assets/scss/` within the installed package. Note that this is **not** the path they have in the repository: the tarball ships no `stories/` directory, and `scss/` is the flattened copy of it. Every path on this page is the published one.
 
-The token sources (`tokens/*.yaml`) are not published — the package ships the SCSS they generate, not the YAML. Read them in the [repository](https://github.com/PreventionWeb/undrr-mangrove/tree/main/tokens).
+The token sources (`tokens/*.yaml`) are not published; the package ships the SCSS they generate, not the YAML. Read them in the [repository](https://github.com/PreventionWeb/undrr-mangrove/tree/main/tokens).
 
 ## What is still Sass
 
@@ -69,11 +69,11 @@ scss/assets/scss/
   style-mcr.scss               # MCR2030 theme
   style-delta.scss             # DELTA Resilience theme
   style-arise.scss             # ARISE theme
-  style-all.scss               # Combined bundle — all brand blocks in one file
+  style-all.scss               # Combined bundle: all brand blocks in one file
   style-gutenberg.scss         # Legacy Gutenberg editor subset
   _variables.scss              # SCSS variables, mg-rem(), the :root token block
   _theme-{brand}.scss          # Wraps the generated token mixin in .mg-theme-{brand}
-  generated/_tokens-{brand}.scss  # Build output of `yarn build:tokens` — never edit
+  generated/_tokens-{brand}.scss  # Build output of `yarn build:tokens`; never edit
   _tokens-tabs.scss            # Tab token block
   _tokens-data-viz.scss        # Data-visualisation palettes
   _fonts.scss                  # @font-face blocks and the Arabic script map
@@ -138,11 +138,11 @@ padding: mg-rem(15); // 0.9375rem
 font-size: mg-rem(16); // 1rem
 ```
 
-`$mg-html-font-size` is the anchor `mg-rem()` divides by. **In 2.0 it is fixed at `16` and can no longer be overridden** — the `!default` is gone, and the `style-*-legacy.css` builds that served a 10px root are deleted. Sites on a 10px root must serve a 16px root and convert their own rem-based CSS to a 16px basis. See the [v2.0 release notes](?path=/docs/getting-started-release-notes-v2-0--docs) (breaking change #5).
+`$mg-html-font-size` is the anchor `mg-rem()` divides by. **In 2.0 it is fixed at `16` and can no longer be overridden**: the `!default` is gone, and the `style-*-legacy.css` builds that served a 10px root are deleted. Sites on a 10px root must serve a 16px root and convert their own rem-based CSS to a 16px basis. See the [v2.0 release notes](?path=/docs/getting-started-release-notes-v2-0--docs) (breaking change #5).
 
 ## SCSS variables reference
 
-This is the complete surviving SCSS variable API. Everything else is a CSS custom property — see <LinkTo kind="getting-started-integration-theming-guide" story="docs">Theming guide</LinkTo> for where those values live.
+This is the complete surviving SCSS variable API. Everything else is a CSS custom property; see <LinkTo kind="getting-started-integration-theming-guide" story="docs">Theming guide</LinkTo> for where those values live.
 
 ### Breakpoints
 
@@ -180,7 +180,7 @@ The matching `$mg-font-size-*` Sass variables, and the `$mg-font-body` / `$mg-fo
 
 Type is the one place where the SCSS layer and the custom-property layer both matter, so it has two token sets.
 
-**Faces** are Sass variables — one per typeface Mangrove ships a `@font-face` for. All `!default`.
+**Faces** are Sass variables, one per typeface Mangrove ships a `@font-face` for. All `!default`.
 
 | Variable                       | Value                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
@@ -200,9 +200,9 @@ Type is the one place where the SCSS layer and the custom-property layer both ma
 | `--mg-font-family-ui`      | `$mg-font-face-sans-condensed` | `$mg-font-face-arabic-sans`    |
 | `--mg-font-family-code`    | `$mg-font-face-mono`           | `$mg-font-face-mono`           |
 
-Latin resolves exactly as it did before the roles existed, and no new `font-family` declaration matches a Latin element, so a theme that sets its own face on `h1`–`h3` keeps it. To re-point a role for one brand, override the custom property in a `.mg-theme-*` block — but a role can only point at a face Mangrove already loads. To introduce a typeface Mangrove does not ship, configure the face with `@use ... with (...)` and load the font yourself; quote any family name that is not a plain CSS identifier. Note that faces sit outside the brand mixins, so a Sass override applies to every brand in `style-all.css`.
+Latin resolves exactly as it did before the roles existed, and no new `font-family` declaration matches a Latin element, so a theme that sets its own face on `h1`–`h3` keeps it. To re-point a role for one brand, override the custom property in a `.mg-theme-*` block, but a role can only point at a face Mangrove already loads. To introduce a typeface Mangrove does not ship, configure the face with `@use ... with (...)` and load the font yourself; quote any family name that is not a plain CSS identifier. Note that faces sit outside the brand mixins, so a Sass override applies to every brand in `style-all.css`.
 
-The six 1.x font variables — `$mg-font-family`, `-condensed`, `-headings`, `-icons`, `-arabic-headings`, `-arabic-body` — were removed in 2.0. See [breaking change #8](?path=/docs/getting-started-release-notes-v2-0--docs) in the v2.0 release notes for what to do if you set any of them.
+The six 1.x font variables (`$mg-font-family`, `-condensed`, `-headings`, `-icons`, `-arabic-headings`, `-arabic-body`) were removed in 2.0. See [breaking change #8](?path=/docs/getting-started-release-notes-v2-0--docs) in the v2.0 release notes for what to do if you set any of them.
 
 Arabic pairs Noto Kufi Arabic display type with Noto Sans Arabic body text, replacing Dubai; the reasoning is in the [v2.0 release notes](?path=/docs/getting-started-release-notes-v2-0--docs).
 
@@ -239,7 +239,7 @@ The responsive media query mixin used throughout Mangrove.
 
 ### Focus ring (from `_mixins.scss`)
 
-Mangrove's keyboard focus indicator is two bands — a light separator against the control, then the ring itself — with the ring drawn as an `outline` so it survives forced-colours mode. Use the mixin rather than restating the geometry; that is what keeps the indicator consistent and theme-aware.
+Mangrove's keyboard focus indicator is two bands (a light separator against the control, then the ring itself), with the ring drawn as an `outline` so it survives forced-colours mode. Use the mixin rather than restating the geometry; that is what keeps the indicator consistent and theme-aware.
 
 | Mixin                 | Use for                                          |
 | --------------------- | ------------------------------------------------ |
@@ -297,7 +297,7 @@ Use with `@extend`:
 
 ## Overriding tokens
 
-Tokens are CSS custom properties, so you override them by declaring them in a selector — not by reassigning a variable before an import. Order does not matter and Mangrove does not need rebuilding.
+Tokens are CSS custom properties, so you override them by declaring them in a selector, not by reassigning a variable before an import. Order does not matter and Mangrove does not need rebuilding.
 
 ```scss
 // Applies to the whole document
@@ -308,14 +308,14 @@ Tokens are CSS custom properties, so you override them by declaring them in a se
 // Or scoped to one brand
 .mg-theme-myorg {
   --mg-color-interactive: 46 125 50;
-  // These three tokens hold a finished colour, not channels — wrap them.
+  // These three tokens hold a finished colour, not channels, so wrap them.
   --mg-color-button-background: rgb(var(--mg-color-interactive));
   --mg-color-button-background--hover: rgb(var(--mg-color-interactive-active));
   --mg-border-color-button: transparent;
 }
 ```
 
-Most palette tokens hold bare channels so components can composite alpha — `rgb(var(--mg-color-interactive) / 0.1)`. `--mg-color-button-background`, `--mg-color-button-background--hover` and `--mg-border-color-button` are the exception: they hold a complete colour, because a channel triple cannot express `transparent`. Assigning the wrong shape produces an invalid declaration the browser drops without an error.
+Most palette tokens hold bare channels so components can composite alpha: `rgb(var(--mg-color-interactive) / 0.1)`. `--mg-color-button-background`, `--mg-color-button-background--hover` and `--mg-border-color-button` are the exception: they hold a complete colour, because a channel triple cannot express `transparent`. Assigning the wrong shape produces an invalid declaration the browser drops without an error.
 
 The <LinkTo kind="getting-started-integration-theming-guide" story="docs">Theming guide</LinkTo> covers the token sources, the tokens you are most likely to change, and how to build a full theme.
 
@@ -340,7 +340,7 @@ If you only need specific components, import the partials directly. The full lis
 
 This supported per-component recipe explicitly loads public `variables`, `fonts` and `foundational` before the selected components. `variables` emits the base palette, tab tokens and five `--mg-font-family-*` roles; components read those roles without fallbacks. Its public Sass API remains available through forwards. Internally, helper-only dependencies use the CSS-free `config` module for `mg-rem()`, faces, configuration and scale values so later legacy component imports cannot re-emit root defaults over caller overrides. `config` is an internal implementation detail; loading a bare component does not supply the complete foundation CSS. Components also load `breakpoints` / `mixins` when they need `devicebreak()` or the focus ring. Configure the public shared modules before loading components.
 
-`_fonts.scss` earns its place in that list twice over: it declares the `@font-face` blocks, and it carries the Arabic script map that re-points the roles. Drop it and the roles still resolve, but only to their Latin faces — Arabic text asks for Roboto, which has no Arabic coverage, and every glyph falls back to whatever the reader's OS supplies. Nothing warns you. Sass loads the font module once, so repeated `@use` references share the same 32 `@font-face` blocks.
+`_fonts.scss` earns its place in that list twice over: it declares the `@font-face` blocks, and it carries the Arabic script map that re-points the roles. Drop it and the roles still resolve, but only to their Latin faces: Arabic text asks for Roboto, which has no Arabic coverage, and every glyph falls back to whatever the reader's OS supplies. Nothing warns you. Sass loads the font module once, so repeated `@use` references share the same 32 `@font-face` blocks.
 
 This import list is checked by a test that compiles it and asserts both halves: the roles defined ahead of their first use, and the Arabic map present. If you shorten it, expect Times New Roman or an unstyled Arabic page.
 
@@ -404,7 +404,7 @@ With `includePaths` configured, imports resolve relative to the package root:
 @use 'scss/assets/scss/mixins' as *;
 ```
 
-The alternative is to put `node_modules` itself on the load path and name the package in each import — `@use '@undrr/undrr-mangrove/scss/assets/scss/variables' as *`. That is the form the rest of Mangrove's documentation uses. Dart Sass does not search `node_modules` by default, so one of the two is required either way; bundler Sass loaders usually add it for you.
+The alternative is to put `node_modules` itself on the load path and name the package in each import: `@use '@undrr/undrr-mangrove/scss/assets/scss/variables' as *`. That is the form the rest of Mangrove's documentation uses. Dart Sass does not search `node_modules` by default, so one of the two is required either way; bundler Sass loaders usually add it for you.
 
 ## Migrating from 1.x
 
@@ -414,7 +414,7 @@ The alternative is to put `node_modules` itself on the load path and name the pa
 | `color: $mg-color-interactive`                      | `color: rgb(var(--mg-color-interactive))`                                           |
 | `rgba($mg-color-interactive, 0.5)`                  | `rgb(var(--mg-color-interactive) / 0.5)`                                            |
 | `padding: $mg-spacing-150`                          | `padding: var(--mg-spacing-150)`                                                    |
-| `darken($mg-color-interactive, 10%)`                | a computed literal, or a second token — Sass colour functions cannot take a `var()` |
+| `darken($mg-color-interactive, 10%)`                | a computed literal, or a second token (Sass colour functions cannot take a `var()`) |
 | `@import "./variables-irp"`                         | `@use "./theme-irp"`                                                                |
 | `$mg-html-font-size: 10`                            | not supported; serve a 16px root                                                    |
 

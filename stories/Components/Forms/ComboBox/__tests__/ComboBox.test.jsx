@@ -3,6 +3,13 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { I18nProvider } from 'react-aria-components';
 import { axe } from 'jest-axe';
 import ComboBox from '../ComboBox';
+import {
+  getPhysicalPlacement,
+  getPopoverBoundary,
+  getPopoverFit,
+  keepFocusedOptionInView,
+  scrollCarriesPopover,
+} from '../popoverFit';
 import { Drawer } from '../../../Navigation/Drawer/Drawer';
 
 const items = [
@@ -244,5 +251,274 @@ describe('ComboBox', () => {
       <ComboBox label="Hazard type" items={items} />
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('suggestion list fitting', () => {
+  const rect = (top, height) => ({
+    top,
+    bottom: top + height,
+    height,
+    left: 0,
+    right: 300,
+    width: 300,
+  });
+
+  // A dialog at the top of the viewport, 300px inside by default, with a 1px
+  // border, and a field whose top edge is at `fieldTop`.
+  function setup({
+    fieldTop,
+    listHeight = 200,
+    optionHeight = 40,
+    boxHeight = 300,
+  }) {
+    document.body.innerHTML = `
+      <dialog style="overflow-y: auto">
+        <div class="field"></div>
+        <div class="host"><div class="list"><div role="option"></div></div></div>
+      </dialog>`;
+    const dialog = document.querySelector('dialog');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    dialog.getBoundingClientRect = () => rect(0, boxHeight + 2);
+    Object.defineProperty(dialog, 'clientTop', { value: 1 });
+    Object.defineProperty(dialog, 'clientHeight', { value: boxHeight });
+    field.getBoundingClientRect = () => rect(fieldTop, 40);
+    Object.defineProperty(list, 'scrollHeight', { value: listHeight });
+    Object.defineProperty(list.firstChild, 'offsetHeight', {
+      value: optionHeight,
+    });
+    return { host: document.querySelector('.host'), dialog, field, list };
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('finds the nearest clipping ancestor of the portal container', () => {
+    const { host, dialog } = setup({ fieldTop: 10 });
+    expect(getPopoverBoundary(host)).toBe(dialog);
+    expect(getPopoverBoundary(document.body)).toBeUndefined();
+    expect(getPopoverBoundary(undefined)).toBeUndefined();
+  });
+
+  test('leaves the list alone without a clipping ancestor', () => {
+    const { field, list } = setup({ fieldTop: 10 });
+    expect(getPopoverFit(undefined, field, list)).toBeNull();
+  });
+
+  test('keeps the list below the field when it fits', () => {
+    const { host, field, list } = setup({ fieldTop: 10 });
+    // 301 (inner bottom) - 50 (field bottom) - 20 (padding and offset)
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 231,
+    });
+  });
+
+  test('flips the list above the field near the bottom edge', () => {
+    const { host, field, list } = setup({ fieldTop: 220 });
+    // 220 (field top) - 1 (inner top) - 20 (padding and offset)
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 199,
+    });
+  });
+
+  test('shrinks the list below the field when that side has more room', () => {
+    const { host, field, list } = setup({ fieldTop: 100, listHeight: 400 });
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 141,
+    });
+  });
+
+  test('falls back when neither side has room for two options', () => {
+    const { host, field, list } = setup({ fieldTop: 100, optionHeight: 90 });
+    expect(getPopoverFit(host, field, list)).toBeNull();
+  });
+
+  // Positioned inside the box, as in a <dialog> or a Drawer body, the list is
+  // clipped by it and can only be seen where the box can scroll to.
+  test('opens above into scrolled content when the box positions the list', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    Object.defineProperty(dialog, 'scrollTop', { value: 200 });
+    // 100 (field top) - 1 (inner top) + 200 (scrolled) - 20 = 279 above,
+    // capped at 300 (box) - 40 (field) - 8 (offset) so the field stays in view
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 252,
+      extendsBoundary: true,
+    });
+  });
+
+  test('opens above only when the content above holds two options', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    let scrollTop = 101;
+    Object.defineProperty(dialog, 'scrollTop', { get: () => scrollTop });
+    // 100 - 1 + 101 - 20 = 180, two options
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'top start',
+      maxHeight: 180,
+      extendsBoundary: true,
+    });
+    scrollTop = 100;
+    expect(getPopoverFit(host, field, list)).toMatchObject({
+      placement: 'bottom start',
+    });
+  });
+
+  test('extends the scroll area below without content above the field', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 100,
+      optionHeight: 90,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    // 300 (box) - 40 (field) - 8 (offset)
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 252,
+      extendsBoundary: true,
+    });
+  });
+
+  test('keeps room for one option in a box shorter than the field and list', () => {
+    const { host, dialog, field, list } = setup({
+      fieldTop: 40,
+      optionHeight: 90,
+      boxHeight: 120,
+    });
+    Object.defineProperty(list, 'offsetParent', { value: dialog });
+    // 120 - 40 - 8 = 72 would cut the 90px option, so the list keeps 90
+    expect(getPopoverFit(host, field, list)).toEqual({
+      placement: 'bottom start',
+      maxHeight: 90,
+      extendsBoundary: true,
+    });
+  });
+});
+
+describe('suggestion list scrolling', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  test('keeps the list open only when a scroll carries it along', () => {
+    document.body.innerHTML = `
+      <div class="page">
+        <dialog class="dialog" style="position: fixed">
+          <div class="field"></div>
+          <div class="list"></div>
+        </dialog>
+      </div>`;
+    const dialog = document.querySelector('.dialog');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: dialog,
+      configurable: true,
+    });
+    expect(scrollCarriesPopover(dialog, field, list)).toBe(true);
+    // Scrolling inside the list, or a box outside the dialog.
+    expect(scrollCarriesPopover(list, field, list)).toBe(false);
+    expect(
+      scrollCarriesPopover(document.querySelector('.page'), field, list)
+    ).toBe(true);
+    expect(scrollCarriesPopover(document, field, list)).toBe(false);
+    // No open list, or a list positioned against an outside element.
+    expect(scrollCarriesPopover(dialog, field, null)).toBe(false);
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.body,
+      configurable: true,
+    });
+    expect(scrollCarriesPopover(dialog, field, list)).toBe(false);
+  });
+
+  test('closes the list when the page scrolls inside <body>', () => {
+    // Some pages make <body> the scroller. A list portalled to a static
+    // <body> reports it as offsetParent, but is positioned against the
+    // viewport, so it would be left behind.
+    document.body.innerHTML = `
+      <div class="field"></div>
+      <div class="list"></div>`;
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.body,
+      configurable: true,
+    });
+    expect(scrollCarriesPopover(document.body, field, list)).toBe(false);
+    document.body.style.position = 'relative';
+    expect(scrollCarriesPopover(document.body, field, list)).toBe(true);
+    document.body.style.position = '';
+  });
+
+  test('closes the list when its containing block does not hold the field', () => {
+    // A positioned host beside the field, for example a fixed toolbar inside
+    // the scroller, does not move with the field.
+    document.body.innerHTML = `
+      <div class="scroller">
+        <div class="field"></div>
+        <div class="host" style="position: fixed"><div class="list"></div></div>
+      </div>`;
+    const scroller = document.querySelector('.scroller');
+    const field = document.querySelector('.field');
+    const list = document.querySelector('.list');
+    Object.defineProperty(list, 'offsetParent', {
+      value: document.querySelector('.host'),
+    });
+    expect(scrollCarriesPopover(scroller, field, list)).toBe(false);
+  });
+
+  test('removes its scroll listener when it unmounts', () => {
+    const add = jest.spyOn(window, 'addEventListener');
+    const remove = jest.spyOn(window, 'removeEventListener');
+    const { unmount } = render(<ComboBox label="Hazard" items={items} />);
+    const added = add.mock.calls.filter(([type]) => type === 'scroll');
+    expect(added).toHaveLength(1);
+    unmount();
+    expect(remove).toHaveBeenCalledWith('scroll', added[0][1], true);
+    add.mockRestore();
+    remove.mockRestore();
+  });
+
+  test('scrolls the list back to its focused option', () => {
+    document.body.innerHTML = `
+      <div class="list">
+        <div role="option"></div>
+        <div role="option" data-focused="true"></div>
+      </div>`;
+    const list = document.querySelector('.list');
+    const focused = list.lastElementChild;
+    // The list shows 100px to 180px of the viewport.
+    list.getBoundingClientRect = () => ({ top: 100 });
+    Object.defineProperty(list, 'clientHeight', { value: 80 });
+    list.scrollTop = 50;
+    focused.getBoundingClientRect = () => ({ top: 120, bottom: 160 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(50);
+    focused.getBoundingClientRect = () => ({ top: 70, bottom: 110 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(20);
+    focused.getBoundingClientRect = () => ({ top: 170, bottom: 210 });
+    keepFocusedOptionInView(list);
+    expect(list.scrollTop).toBe(50);
+  });
+});
+
+describe('suggestion list placement', () => {
+  test('opens from the field edge that matches the page direction', () => {
+    expect(getPhysicalPlacement('bottom start', 'ltr')).toBe('bottom left');
+    expect(getPhysicalPlacement('bottom start', 'rtl')).toBe('bottom right');
+    expect(getPhysicalPlacement('top start', 'rtl')).toBe('top right');
+    expect(getPhysicalPlacement('top end', 'rtl')).toBe('top left');
   });
 });

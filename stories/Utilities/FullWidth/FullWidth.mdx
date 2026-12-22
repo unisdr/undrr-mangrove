@@ -17,7 +17,7 @@ Because the element's box does not move, the content inside it stays aligned wit
 
 ## Usage
 
-Put the class on the element that carries the background. Set the background on that same element — the bleed inherits it.
+Put the class on the element that carries the background. Set the background on that same element; the bleed inherits it.
 
 ### HTML
 
@@ -50,11 +50,11 @@ This directory also holds a small `FullWidth` wrapper component that renders a `
 import { FullWidth } from '@undrr/undrr-mangrove/components/FullWidth.js';
 ```
 
-There is no package root to import it from — every component is its own subpath (unisdr/undrr-mangrove#1252). In markup you are writing by hand, use the class directly; the component only saves you typing it.
+There is no package root to import it from; every component is its own subpath (unisdr/undrr-mangrove#1252). In markup you are writing by hand, use the class directly; the component only saves you typing it.
 
 ## When the bleed does not appear
 
-The utility fails silently. There is no console warning and no layout shift — the background simply stops at the container edge, which looks like the class did nothing.
+The utility fails silently. There is no console warning and no layout shift: the background simply stops at the container edge, which looks like the class did nothing.
 
 **Symptom:** the background is the width of `mg-container` instead of the width of the browser window.
 
@@ -94,7 +94,7 @@ Pick the first of these that fits.
 }
 ```
 
-Do not do this if the element contains something that has to escape it — a dropdown, a sticky bar, a menu panel. A stacking context traps those at the element's own layer.
+Do not do this if the element contains something that has to escape it: a dropdown, a sticky bar, a menu panel. A stacking context traps those at the element's own layer.
 
 **3. Switch to a self-contained breakout.** The element moves to the full viewport width itself, which no ancestor can defeat, and the content needs an inner `mg-container` to line back up.
 
@@ -123,7 +123,7 @@ These look like the same fault but have different causes.
 
 ## Page-level setup
 
-Every full-bleed escape in Mangrove — this utility, `mg-hero`, `mg-hub-header`, `mg-on-this-page-nav` — sizes itself with `100vw`. `vw` counts the classic vertical scrollbar; the containing block does not. So on any page that scrolls vertically, each escape overhangs by half a scrollbar on both sides and the page picks up a small horizontal scroll — about 8px at any viewport width with a classic 15px scrollbar, the same in both directions, on every variant.
+Every full-bleed escape in Mangrove (this utility, `mg-hero`, `mg-hub-header`, `mg-on-this-page-nav`) sizes itself with `100vw`. `vw` counts the classic vertical scrollbar; the containing block does not. So on any page that scrolls vertically, each escape overhangs by half a scrollbar on both sides and the page picks up a small horizontal scroll: about 8px at any viewport width with a classic 15px scrollbar, the same in both directions, on every variant.
 
 Nothing inside a component can measure the scrollbar, so the page root has to absorb it. Mangrove deliberately does not ship this rule, because it clips content the library cannot see. Add it to your own site stylesheet:
 
@@ -136,7 +136,7 @@ body {
 
 ### What it costs
 
-`clip` does not merely stop the page scrolling sideways. **It makes anything wider than the page permanently unreachable.** There is no scrollbar, and `scrollIntoView()` cannot pan to it either — a cell at `left: 1267` in a 1265px viewport stays off-screen and `scrollX` does not move. Whatever is past the edge is simply gone.
+`clip` does not merely stop the page scrolling sideways. **It makes anything wider than the page permanently unreachable.** There is no scrollbar, and `scrollIntoView()` cannot pan to it either: a cell at `left: 1267` in a 1265px viewport stays off-screen and `scrollX` does not move. Whatever is past the edge is simply gone.
 
 So before you add the rule, find the content on your site that is wider than the page and give it its own scroll container:
 
@@ -152,13 +152,13 @@ Mangrove's own `Table` and `ScrollContainer` already scroll themselves, so compo
 
 ### Both `html` and `body` are needed
 
-Neither declaration is redundant and neither is tidiness. Measured in Chrome, `html` alone and `body` alone each leave 784px of overflow in place — the page still scrolls sideways by the full amount. Only the pair clips.
+Neither declaration is redundant and neither is tidiness. Measured in Chrome, `html` alone and `body` alone each leave 784px of overflow in place; the page still scrolls sideways by the full amount. Only the pair clips.
 
 The reason is overflow propagation to the viewport: the user agent takes the viewport's overflow from `html`, or from `body` when `html` is `visible`, and whichever element it was taken from then renders as `visible` itself. A lone declaration is therefore always the one that gets neutralised. Do not "simplify" this to a single selector.
 
 ### Use `clip`, never `hidden`
 
-`overflow-x: hidden` alongside an `overflow-y` of `visible` computes that `visible` to `auto`, which makes the element a scroll container and detaches every `position: sticky` descendant — in testing, a sticky header jumped to `top: -800px`. `clip` creates no scroll container, so sticky and fixed positioning keep working.
+`overflow-x: hidden` alongside an `overflow-y` of `visible` computes that `visible` to `auto`, which makes the element a scroll container and detaches every `position: sticky` descendant: in testing, a sticky header jumped to `top: -800px`. `clip` creates no scroll container, so sticky and fixed positioning keep working.
 
 ### Browser support
 
@@ -168,7 +168,7 @@ Safari below 16 does not support `overflow: clip`. It drops the declaration and 
 
 The bleed flips automatically under `[dir="rtl"]`. No extra class is needed.
 
-Under `[dir="rtl"]` the pseudo-element is anchored explicitly, with `left: 50%` and `margin-left: -50vw`, instead of hanging off its static position. Static position is what a right-to-left flex or grid container resolves from its inline-end edge, and that put the bleed about 13px off centre on `mg-mega-topbar` — which is itself the flex container — leaving an unpainted strip at one edge.
+Under `[dir="rtl"]` the pseudo-element is anchored explicitly, with `left: 50%` and `margin-left: -50vw`, instead of hanging off its static position. Static position is what a right-to-left flex or grid container resolves from its inline-end edge, and that put the bleed about 13px off centre on `mg-mega-topbar` (which is itself the flex container), leaving an unpainted strip at one edge.
 
 The explicit anchor gives the same box in both directions **as long as the full-width element has no inline padding**. `left: 50%` is measured from the element's padding box, while the left-to-right rule's static position starts at its content box, so an element with `padding-inline-start` set gets a right-to-left bleed centred on the element and a left-to-right bleed pushed sideways by the padding. Where the two differ it is the right-to-left one that is correct; the left-to-right offset is a pre-existing quirk of the static-position anchor. Keep `padding-inline-start` off the element carrying `mg-container-full-width` and put it on a child instead.
 
@@ -176,16 +176,16 @@ The explicit anchor gives the same box in both directions **as long as the full-
 
 ## Theme behaviour
 
-The utility has no colour of its own — it inherits `background-color` and `background-image` from the element it is on. It behaves the same across the UNDRR, PreventionWeb, IRP, and MCR2030 themes.
+The utility has no colour of its own; it inherits `background-color` and `background-image` from the element it is on. It behaves the same across the UNDRR, PreventionWeb, IRP, and MCR2030 themes.
 
 <details>
 <summary>Why it works this way (for contributors)</summary>
 
 The bleed comes from a `::before` pseudo-element at `z-index: var(--mg-z-index-behind)` (`-1`), sized to `100vw` and pulled left by `calc(50% - 50vw)`.
 
-Negative-`z-index` descendants are painted early — after the backgrounds of the stacking context they belong to, but before the block backgrounds of the in-flow ancestors between them and that stacking context. So an ancestor background always wins. This is CSS painting order, not a bug in the rule, and it applies to every `--mg-z-index-behind` use. See [Z-index layers](?path=/docs/design-decisions-z-index-layers--docs).
+Negative-`z-index` descendants are painted early: after the backgrounds of the stacking context they belong to, but before the block backgrounds of the in-flow ancestors between them and that stacking context. So an ancestor background always wins. This is CSS painting order, not a bug in the rule, and it applies to every `--mg-z-index-behind` use. See [Z-index layers](?path=/docs/design-decisions-z-index-layers--docs).
 
-The alternative — moving the box with `margin-inline-start: calc(50% - 50vw)` — is immune to ancestors but relocates the element, so every consumer would need an inner `mg-container` to restore content alignment. The current mechanism was kept because that would be a breaking change for `mg-mega-topbar`, `mg-mega-content`, and every Drupal site using the class today.
+The alternative, moving the box with `margin-inline-start: calc(50% - 50vw)`, is immune to ancestors but relocates the element, so every consumer would need an inner `mg-container` to restore content alignment. The current mechanism was kept because that would be a breaking change for `mg-mega-topbar`, `mg-mega-content`, and every Drupal site using the class today.
 
 </details>
 

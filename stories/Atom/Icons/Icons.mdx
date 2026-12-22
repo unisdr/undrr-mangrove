@@ -12,9 +12,9 @@ Icons help users quickly understand context and available actions. They render v
 
 Icons come from three sources, shown with colored badges in the gallery below:
 
-- **Lucide** (green) — general UI icons (search, menu, arrows, etc.). [lucide.dev](https://lucide.dev), MIT license.
-- **OCHA** (blue) — humanitarian and disaster risk reduction icons (earthquake, flood, cyclone, etc.). [OCHA Humanitarian Icons](https://github.com/UN-OCHA/humanitarian-icons), CC0-1.0 license.
-- **Custom** (orange) — brand logos and UNDRR-specific icons maintained in `stories/assets/icons/custom/`.
+- **Lucide** (green): general UI icons (search, menu, arrows, etc.). [lucide.dev](https://lucide.dev), MIT license.
+- **OCHA** (blue): humanitarian and disaster risk reduction icons (earthquake, flood, cyclone, etc.). [OCHA Humanitarian Icons](https://github.com/UN-OCHA/humanitarian-icons), CC0-1.0 license.
+- **Custom** (orange): brand logos and UNDRR-specific icons maintained in `stories/assets/icons/custom/`.
 
 Some icons have aliases for backward compatibility (e.g., `close` maps to `times`, `copy` to `clone`, `twitter` to `x-social`). Aliases appear in the gallery and work identically to the canonical name. See `scripts/icon-map.cjs` for the full alias list.
 
@@ -88,7 +88,7 @@ The icon font and its `fa-*`, `.fa`, `.fas` and `.fab` aliases have been removed
 
 Icons use `currentColor`, so they respond to any method of setting `color`:
 
-**Color utility classes** — the existing `mg-u-color--*` utilities work directly on icons:
+**Color utility classes**: the existing `mg-u-color--*` utilities work directly on icons:
 
 ```html
 <span class="mg-icon mg-icon-globe mg-u-color--interactive"></span>
@@ -96,7 +96,7 @@ Icons use `currentColor`, so they respond to any method of setting `color`:
 <span class="mg-icon mg-icon-power-off mg-u-color--white"></span>
 ```
 
-**Parent inheritance** — icons inside a colored element inherit that color:
+**Parent inheritance**: icons inside a colored element inherit that color:
 
 ```html
 <div class="mg-u-color--interactive">
@@ -105,26 +105,26 @@ Icons use `currentColor`, so they respond to any method of setting `color`:
 </div>
 ```
 
-**Inline style** — for one-off colors (e.g. brand logos):
+**Inline style**: for one-off colors (e.g. brand logos):
 
 ```html
 <span class="mg-icon mg-icon-facebook" style="color: #1877f2"></span>
 ```
 
-**Multi-color** — by default icons are single-color (the mask fills everything with `currentColor`). Add `mg-icon--multicolor` to render the SVG with its original fill/stroke colors preserved:
+**Multi-color**: by default icons are single-color (the mask fills everything with `currentColor`). Add `mg-icon--multicolor` to render the SVG with its original fill/stroke colors preserved:
 
 ```html
-<!-- Single-color (default) — SVG rendered as currentColor silhouette -->
+<!-- Single-color (default): SVG rendered as currentColor silhouette -->
 <span class="mg-icon mg-icon-sdg-wheel"></span>
 
-<!-- Multi-color — SVG rendered with its original colors -->
+<!-- Multi-color: SVG rendered with its original colors -->
 <span class="mg-icon mg-icon-sdg-wheel mg-icon--multicolor"></span>
 ```
 
 Multi-color only works with SVGs that have explicit fill/stroke color values in the source file (like the SDG wheel or brand logos).
 
-- **Lucide icons** use `currentColor` in their source SVGs, so `mg-icon--multicolor` won't produce a visible difference — the icon remains a single-color silhouette.
-- **OCHA icons** don't respond to the `mg-icon--multicolor` modifier — they always render in their built-in navy color, regardless of the current theme. Avoid `mg-icon--multicolor` with OCHA icons; use the default (single-color) mode so they follow the theme color.
+- **Lucide icons** use `currentColor` in their source SVGs, so `mg-icon--multicolor` won't produce a visible difference; the icon remains a single-color silhouette.
+- **OCHA icons** don't respond to the `mg-icon--multicolor` modifier; they always render in their built-in navy color, regardless of the current theme. Avoid `mg-icon--multicolor` with OCHA icons; use the default (single-color) mode so they follow the theme color.
 
 > **Implementation note (for contributors):** OCHA icons contain hardcoded fill values from the OCHA brand palette (`#011E41` navy) in their source SVGs. Because `mg-icon--multicolor` switches from `mask-image` (which ignores fill colors) to `background-image` (which preserves them), OCHA icons always render in navy when the modifier is applied.
 
@@ -172,7 +172,7 @@ Custom CSS using `font-family: FontAwesome` and private-use `content` codepoints
    'my-icon': OCHA('my-icon'),
    ```
 
-3. **Add the icon to `Icons.json`** with `name`, `label`, and `source` fields. This drives the Storybook gallery — icons not in this file won't appear in the gallery but will still work in CSS.
+3. **Add the icon to `Icons.json`** with `name`, `label`, and `source` fields. This drives the Storybook gallery. Icons not in this file won't appear in the gallery but will still work in CSS.
 
 4. **Run `yarn build:icons`** to regenerate `_icon-definitions.scss`. The generated file is already imported by `icons.scss`, so no manual import step is needed.
 
@@ -189,7 +189,7 @@ Custom CSS using `font-family: FontAwesome` and private-use `content` codepoints
 > Key implementation details:
 >
 > - Icon definitions are auto-generated by `scripts/icon-build.cjs` from the mapping in `scripts/icon-map.cjs` (`yarn build:icons`)
-> - Imported into the theme SCSS build via `stories/assets/scss/_components.scss` — icon styles ship with each theme's CSS rather than a separate file
+> - Imported into the theme SCSS build via `stories/assets/scss/_components.scss`; icon styles ship with each theme's CSS rather than a separate file
 > - HCFM: `forced-color-adjust: none` prevents browser color overrides; a `@media (forced-colors: active)` fallback sets `background-color: CanvasText`
 
 ## Accessibility

@@ -16,6 +16,7 @@ The `Drawer` component provides an accessible off-canvas drawer and floating pan
 - **Accessibility**: `role="dialog"` named by the title, `aria-modal` while a backdrop drawer is open, focus moves to the close button on open, Tab stays inside a modal drawer, focus returns to the trigger on close, and Escape closes it. In React, a nested popup can call `event.preventDefault()` when it handles Escape. Focus then stays in the drawer until the next unhandled Escape. A closed drawer is `inert` and hidden, so its controls cannot be reached.
 - **Content safety**: string `children` and `footer` render as plain text. Server-rendered markup goes through `bodyHtml` / `footerHtml`, which are sanitised with DOMPurify.
 - **Translations**: the close button label comes from `labels.closeLabel`.
+- **Popups in the body**: the body is `position: relative`, so an absolutely positioned popup inside it, such as a ComboBox list hosted there with `popoverContainer`, scrolls with the body and is clipped by it.
 
 ## Storybook variations
 
@@ -68,8 +69,8 @@ import { Drawer } from '@undrr/undrr-mangrove/components/Drawer.js';
 ### Vanilla HTML (`js/drawer.js`)
 
 For a page with no React, load `js/drawer.js`. It gives you the same
-behaviour the React component has — open and close, Escape, focus management,
-a focus trap while a modal drawer is open, and cleanup — against markup you
+behaviour the React component has (open and close, Escape, focus management,
+a focus trap while a modal drawer is open, and cleanup) against markup you
 wrote yourself.
 
 The module never builds a drawer. It enhances the one in your HTML, so the
@@ -78,8 +79,8 @@ renders them and translation stays with your CMS. The only element it creates
 is the backdrop, which carries no text.
 
 There is no `js/floating-panel.js`, and there will not be. A floating panel is
-the same component as a drawer with `isFloatingPanel` set — the React
-`Drawer` only switches its base class — so one module drives both. Give the
+the same component as a drawer with `isFloatingPanel` set (the React
+`Drawer` only switches its base class), so one module drives both. Give the
 container `class="mg-floating-panel"` and load `js/drawer.js`.
 
 > **Available from `2.0.0-rc.3`.** The vanilla module is absent from rc.2 and
@@ -146,7 +147,7 @@ drawer you do not hold a handle for.
 
 | Markup                             | Effect                                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `data-mg-js-drawer`                | Marks the container. Required, and distinct from the `data-mg-drawer` hydration marker — use one path, not both      |
+| `data-mg-js-drawer`                | Marks the container. Required, and distinct from the `data-mg-drawer` hydration marker. Use one path, not both       |
 | `id`                               | Required, so `data-mg-drawer-trigger` buttons can find the drawer                                                    |
 | `data-mg-drawer-trigger="<id>"`    | On a button anywhere in the page. Clicking toggles the drawer; the button gets `aria-expanded` and `aria-controls`   |
 | `class="mg-floating-panel"`        | Non-modal floating panel: no backdrop, no `aria-modal`, no focus trap, and Escape only from inside it or its trigger |
@@ -155,7 +156,7 @@ drawer you do not hold a handle for.
 | `data-mg-js-drawer-skip-auto-init` | Skips this container on page-load auto-init; an explicit `mgDrawer()` call still enhances it                         |
 
 Dispatch `mg-drawer:open`, `mg-drawer:close` or `mg-drawer:toggle` on the
-container to drive it from script — the same event names the hydrated drawer
+container to drive it from script: the same event names the hydrated drawer
 answers. The module also dispatches `mg-drawer:opened` and `mg-drawer:closed`
 after the drawer has moved; both bubble.
 
@@ -171,26 +172,26 @@ deliberately left untrapped: the rest of the page is still operable, and
 trapping Tab there would be wrong.
 
 The trap counts anything the browser will stop on, not just links and form
-controls — an `<iframe>`, a `contenteditable` region, a `<summary>` — and
+controls (an `<iframe>`, a `contenteditable` region, a `<summary>`), and
 ignores anything it will skip: a `display:none` or `visibility:hidden`
 element, a control in a closed `<details>`, and every radio in a group but the
 one that is actually a tab stop. Getting either half of that wrong is how a
 trap leaks: a hidden element at the end of the drawer means Tab never reaches
 the wrap point and walks out into the page behind the backdrop, and a hidden
 element at the start means Shift+Tab calls `focus()` on something that cannot
-take it and focus stops moving at all. If focus does get out — the one case
+take it and focus stops moving at all. If focus does get out (the one case
 that remains is tabbing through an `<iframe>`'s own document, which the
-parent page cannot see — the next Tab pulls it back.
+parent page cannot see), the next Tab pulls it back.
 
 On close, focus goes to whatever opened the drawer. When that is gone, hidden,
-or never existed — a drawer opened from script, or an opener the app has since
-re-rendered away — it falls back to a trigger for the drawer, and then to the
+or never existed (a drawer opened from script, or an opener the app has since
+re-rendered away), it falls back to a trigger for the drawer, and then to the
 document body. It is never left on a control inside the drawer that has just
 been made `inert`.
 
 Escape closes the innermost open drawer only, so a drawer opened from inside
 another peels one layer at a time, and it leaves an Escape alone when
-something nearer the user has already answered it — a nested `<dialog>`, a
+something nearer the user has already answered it: a nested `<dialog>`, a
 date picker, an open `<select>`. A modal drawer answers Escape from anywhere
 on the page, because it owns the page while it is open. A **non-modal floating
 panel only answers Escape from inside itself or from its trigger**: the page
@@ -199,7 +200,7 @@ not dismiss the panel.
 
 The dialog name is a loan, not a repair. If your markup has a
 `.mg-drawer__title` but nothing naming the dialog, the module points
-`aria-labelledby` at it — and hands that back on destroy, along with the id it
+`aria-labelledby` at it, and hands that back on destroy, along with the id it
 minted. Markup that carries `role="dialog"` with no name is therefore unnamed
 again once the module is gone. Name the dialog in your own markup if you want
 that fixed for good.
@@ -218,7 +219,7 @@ built from server-rendered markup you want sanitised on mount. For a page with
 no React, prefer `js/drawer.js` above: it is smaller, needs no import map, and
 keeps your own markup. Pick one. A container marked with both
 `data-mg-drawer` and `data-mg-js-drawer` is left to hydration and skipped by
-`mgDrawer()`, with a console warning naming the container — React would
+`mgDrawer()`, with a console warning naming the container. React would
 otherwise re-render away the markup the vanilla module had just bound
 listeners to.
 
@@ -266,9 +267,9 @@ The hydrated drawer keeps its own open state. Clicking a trigger toggles it and 
 
 | Attribute                | Default   | Description                                                            |
 | ------------------------ | --------- | ---------------------------------------------------------------------- |
-| `id`                     | —         | Required for `data-mg-drawer-trigger` buttons to find the drawer       |
+| `id`                     | None      | Required for `data-mg-drawer-trigger` buttons to find the drawer       |
 | `data-position`          | `'start'` | Drawer edge placement (`'start'`, `'end'`, `'bottom'`)                 |
-| `data-title`             | —         | Drawer header title text                                               |
+| `data-title`             | None      | Drawer header title text                                               |
 | `data-backdrop`          | `'true'`  | Whether to render the semi-transparent backdrop (`'true'` / `'false'`) |
 | `data-is-floating-panel` | `'false'` | Whether to render as a floating panel                                  |
 | `data-is-open`           | `'false'` | Initial open state                                                     |
@@ -293,7 +294,9 @@ for consumers needing the same strings outside React.
 
 ## Changelog
 
-- **1.2.1**, 2026-12-16 ([#1088](https://github.com/unisdr/undrr-mangrove/pull/1088)) — React drawers and floating panels stay open when a nested control consumes Escape with `preventDefault()`.
+- **1.2.2**, 2026-12-21 ([#1619](https://github.com/unisdr/undrr-mangrove/pull/1619)): The drawer and floating panel bodies are `position: relative`. A popup hosted in the body, such as a ComboBox list, now scrolls with the body instead of staying where it opened, so scrolling the body no longer closes it. Absolutely positioned content inside the body is now placed against the body, not the drawer, so it scrolls with the body and is clipped at its edges.
+
+- **1.2.1**, 2026-12-16 ([#1088](https://github.com/unisdr/undrr-mangrove/pull/1088)): React drawers and floating panels stay open when a nested control consumes Escape with `preventDefault()`.
 
 - **1.2**, 2026-10-26 ([unisdr/undrr-mangrove#1428](https://github.com/unisdr/undrr-mangrove/issues/1428)): Adopts the shared runtime UI translation contract, preserving explicit label overrides and language metadata. Storybook uses the production language selection; contributor guidance describes catalogue maintenance.
 

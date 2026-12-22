@@ -1,5 +1,11 @@
 /** A React-only Combobox using Mangrove's control roles and React Aria behaviour. */
-import React from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import PropTypes from 'prop-types';
 import {
   Button,
@@ -14,6 +20,13 @@ import {
   useLocale,
 } from 'react-aria-components';
 import { createLabelResolver } from '../../../../src/i18n';
+import {
+  getPhysicalPlacement,
+  getPopoverFit,
+  keepFocusedOptionInView,
+  POPOVER_OFFSET,
+  scrollCarriesPopover,
+} from './popoverFit';
 import { FieldMarker } from '../_FieldMarker';
 import { getFormFieldLabels } from '../_labels';
 
@@ -66,7 +79,7 @@ const resolveLabels = createLabelResolver(
  * @param {string} [props.helpText] Help text below the field
  * @param {string} [props.errorText] Message shown when the field is invalid
  * @param {string} [props.openButtonLabel] Override the suggestions button label for the current locale
- * @param {Element} [props.popoverContainer] Host element for the suggestion list portal
+ * @param {Element} [props.popoverContainer] Host element for the suggestion list portal. The list flips or shrinks to fit the nearest scrolling ancestor of this element.
  * @param {string} [props.name] Form field name
  * @param {string} [props.className] Additional class for the root element
  */
@@ -99,6 +112,78 @@ export function ComboBox({
   const { locale } = useLocale();
   const controlLabels = resolveLabels(locale);
   const markerLabels = getFormFieldLabels(uiLang ?? locale, labels);
+  const fieldRef = useRef(null);
+  const popoverRef = useRef(null);
+  const [popover, setPopover] = useState(null);
+  const [isOpen, setOpen] = useState(false);
+  const [fit, setFit] = useState(null);
+  const [direction, setDirection] = useState(null);
+  const popoverNode = useCallback(node => {
+    popoverRef.current = node;
+    setPopover(node);
+  }, []);
+  // React Aria closes the list when an ancestor of the field scrolls, because
+  // a list portalled to the body would be left behind. A list hosted inside
+  // that ancestor, such as a modal <dialog>, moves with the field instead. In
+  // a short dialog, for example at 400% zoom, that ancestor scrolls as soon as
+  // the field takes focus or the first option is scrolled into view, so the
+  // list closed before anyone could use it.
+  //
+  // This listener is added on mount, before React Aria adds its own when the
+  // list opens, so it runs first and can keep the list open. It only stops
+  // scroll events, while the list is open, from a box that holds the list's
+  // containing block, which in turn holds the field. Stopping them also hides
+  // them from every other scroll listener; see the docs page.
+  useEffect(() => {
+    const view = fieldRef.current?.ownerDocument.defaultView;
+    if (!view) return undefined;
+    const onScroll = event => {
+      if (
+        scrollCarriesPopover(event.target, fieldRef.current, popoverRef.current)
+      ) {
+        event.stopImmediatePropagation();
+      }
+    };
+    view.addEventListener('scroll', onScroll, true);
+    return () => view.removeEventListener('scroll', onScroll, true);
+  }, []);
+  // Fit the list to a clipping ancestor, such as a modal <dialog>, once it
+  // has rendered, and again when it or the window resizes.
+  useLayoutEffect(() => {
+    if (!isOpen || !popover) {
+      setFit(null);
+      return undefined;
+    }
+    // Follow the page's direction, which can differ from React Aria's locale.
+    setDirection(
+      popover.ownerDocument.defaultView.getComputedStyle(fieldRef.current)
+        .direction
+    );
+    const update = () => {
+      const next = getPopoverFit(popoverContainer, fieldRef.current, popover);
+      setFit(current =>
+        current?.placement === next?.placement &&
+        current?.maxHeight === next?.maxHeight &&
+        current?.extendsBoundary === next?.extendsBoundary
+          ? current
+          : next
+      );
+      // React Aria scrolls the focused option into view a frame after the
+      // list opens. Resizing or moving the list later can hide it again.
+      keepFocusedOptionInView(popover);
+    };
+    update();
+    const view = popover.ownerDocument.defaultView;
+    const observer = view.ResizeObserver && new view.ResizeObserver(update);
+    // The first layout can precede React Aria's width and items, so refit
+    // when the list's size settles.
+    observer?.observe(popover);
+    view.addEventListener('resize', update);
+    return () => {
+      observer?.disconnect();
+      view.removeEventListener('resize', update);
+    };
+  }, [isOpen, popover, popoverContainer]);
   // Native required checks the visible text. The submitted key can still be
   // empty when the form is submitted before the input loses focus.
   const requiresKey = required && !allowsCustomValue;
@@ -128,6 +213,7 @@ export function ComboBox({
           : undefined
       }
       name={disabled ? undefined : name}
+      onOpenChange={setOpen}
     >
       <Label
         className={['mg-combobox__label', hideLabel && 'mg-u-sr-only']
@@ -144,7 +230,7 @@ export function ComboBox({
           labels={markerLabels}
         />
       </Label>
-      <div className="mg-combobox__control">
+      <div className="mg-combobox__control" ref={fieldRef}>
         <Input
           id={id}
           className="mg-combobox__input"
@@ -158,10 +244,41 @@ export function ComboBox({
         </Button>
       </div>
       <Popover
-        className="mg-combobox__popover"
+        // React Aria caps the list's height at the viewport space beside the
+        // field, so it cannot extend a short box's scroll area. The modifier
+        // replaces that cap with the fitted height, and React Aria writes
+        // max-height straight onto the node, so it needs a custom property.
+        className={
+          fit?.extendsBoundary
+            ? 'mg-combobox__popover mg-combobox__popover--extends-scroll-area'
+            : 'mg-combobox__popover'
+        }
+        style={
+          fit?.extendsBoundary
+            ? { '--mg-combobox-popover-max-block-size': `${fit.maxHeight}px` }
+            : undefined
+        }
+        ref={popoverNode}
+        offset={POPOVER_OFFSET}
         UNSTABLE_portalContainer={popoverContainer}
+        // Anchor the list to the whole field, input and button. React Aria
+        // otherwise anchors it to the input. When the page is right to left
+        // but React Aria's locale is not, it then lines the list up with the
+        // input's left edge, 44px in from the field's, where the button is.
+        triggerRef={fieldRef}
+        {...(fit && {
+          placement: fit.placement,
+          maxHeight: fit.maxHeight,
+          shouldFlip: false,
+        })}
+        {...(direction && {
+          placement: getPhysicalPlacement(
+            fit?.placement || 'bottom start',
+            direction
+          ),
+        })}
       >
-        <ListBox className="mg-combobox__listbox">
+        <ListBox className="mg-combobox__listbox" dir={direction || undefined}>
           {item => (
             <ListBoxItem
               className="mg-combobox__option"
