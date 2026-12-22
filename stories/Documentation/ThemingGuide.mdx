@@ -201,7 +201,7 @@ color:
   $type: color
   interactive: { $value: '{=brand.primary}' }
   interactive-active: { $value: '{=brand.primary}' }
-  # $format states the shape at the point of use — this token is consumed
+  # $format states the shape at the point of use: this token is consumed
   # as a finished colour, not as channels.
   button-background:
     $value: '{=color.interactive}'
@@ -256,12 +256,12 @@ If the theme belongs to your own project rather than to the library, you do not 
 If you arrive with a 1.x theme, the mechanical change is this:
 
 ```scss
-// 1.x — reassign the SCSS variable before importing Mangrove
+// 1.x: reassign the SCSS variable before importing Mangrove
 $mg-color-interactive: #2e7d32 !default;
 $mg-color-button-background: #2e7d32 !default;
 @import '@undrr/undrr-mangrove/scss/assets/scss/style';
 
-// 2.0 — declare custom properties in a selector, order irrelevant
+// 2.0: declare custom properties in a selector, order irrelevant
 .mg-theme-myorg {
   --mg-color-interactive: 46 125 50;
   --mg-color-button-background: rgb(var(--mg-color-interactive));

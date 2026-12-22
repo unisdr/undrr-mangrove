@@ -69,11 +69,11 @@ scss/assets/scss/
   style-mcr.scss               # MCR2030 theme
   style-delta.scss             # DELTA Resilience theme
   style-arise.scss             # ARISE theme
-  style-all.scss               # Combined bundle — all brand blocks in one file
+  style-all.scss               # Combined bundle: all brand blocks in one file
   style-gutenberg.scss         # Legacy Gutenberg editor subset
   _variables.scss              # SCSS variables, mg-rem(), the :root token block
   _theme-{brand}.scss          # Wraps the generated token mixin in .mg-theme-{brand}
-  generated/_tokens-{brand}.scss  # Build output of `yarn build:tokens` — never edit
+  generated/_tokens-{brand}.scss  # Build output of `yarn build:tokens`; never edit
   _tokens-tabs.scss            # Tab token block
   _tokens-data-viz.scss        # Data-visualisation palettes
   _fonts.scss                  # @font-face blocks and the Arabic script map
@@ -308,7 +308,7 @@ Tokens are CSS custom properties, so you override them by declaring them in a se
 // Or scoped to one brand
 .mg-theme-myorg {
   --mg-color-interactive: 46 125 50;
-  // These three tokens hold a finished colour, not channels — wrap them.
+  // These three tokens hold a finished colour, not channels, so wrap them.
   --mg-color-button-background: rgb(var(--mg-color-interactive));
   --mg-color-button-background--hover: rgb(var(--mg-color-interactive-active));
   --mg-border-color-button: transparent;
