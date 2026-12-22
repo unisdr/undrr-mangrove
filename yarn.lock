@@ -9800,9 +9800,9 @@ __metadata:
   linkType: hard
 
 "lucide-static@npm:^1.55.0":
-  version: 1.89.0
-  resolution: "lucide-static@npm:1.89.0"
-  checksum: 10/fa2cdfdad2f8e0c82ed91be4ac06488929beb8bb56664c789734cde83b93cb78e5247016dd6b02c30f842eb9d3a0355297b712d0b49c129ea9576c2254f00104
+  version: 1.94.0
+  resolution: "lucide-static@npm:1.94.0"
+  checksum: 10/2454b5a4fc361f0485f9eb5127af81eeda40a0f824f87535c8e098e19141c389e48718e3e0359997b76f15d83220933071f9f293a17a0fbad3d708dc6b4639a1
   languageName: node
   linkType: hard
 
