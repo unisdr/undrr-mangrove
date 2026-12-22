@@ -9,13 +9,13 @@ import * as CodeBlockStories from './CodeBlock.stories';
 
 A component for displaying formatted source code. Supports plain blocks, syntax highlighting, and an optional filename header bar.
 
-For inline `<code>` snippets inside prose, use the bare HTML element — no component needed. See [Base Typography](?path=/docs/components-typography--docs#code) for inline code styling.
+For inline `<code>` snippets inside prose, use the bare HTML element (no component needed). See [Base Typography](?path=/docs/components-typography--docs#code) for inline code styling.
 
 ## Examples
 
 ### Plain block
 
-A plain dark block — use when no language label is needed:
+A plain dark block. Use when no language label is needed:
 
 <Canvas of={CodeBlockStories.Plain} />
 
@@ -49,7 +49,7 @@ Add `lineNumbers` to show a gutter (requires `language`):
 
 ### With filename header
 
-Pass a `filename` prop to wrap the block in a `<figure class="mg-code-block">` with a `<figcaption>` header — useful when the snippet has a clear paste destination:
+Pass a `filename` prop to wrap the block in a `<figure class="mg-code-block">` with a `<figcaption>` header, useful when the snippet has a clear paste destination:
 
 <Canvas of={CodeBlockStories.WithFilename} />
 

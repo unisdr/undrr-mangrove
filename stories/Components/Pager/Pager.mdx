@@ -172,13 +172,13 @@ The sliding window and ellipsis keep the list compact at high page counts.
 | `isLoading`    | `boolean`             | `false`                   | Disables all interactive controls               |
 | `layout`       | `'centered' \| 'bar'` | `'centered'`              | Layout mode                                     |
 | `ariaLabel`    | `string`              | `'Pagination'`            | Custom `aria-label` for the `<nav>`             |
-| `range`        | `{ start, end }`      | —                         | Result range (bar layout only)                  |
+| `range`        | `{ start, end }`      | None                      | Result range (bar layout only)                  |
 | `rangeLabel`   | `string`              | `'Showing {start}–{end}'` | Template for range text                         |
 | `showJumpTo`   | `boolean`             | `false`                   | Show jump-to-page form                          |
 | `jumpToLabel`  | `string`              | `'Go to page'`            | Label for the jump input                        |
 | `jumpToAction` | `string`              | `'Go'`                    | Submit button text                              |
-| `emptyState`   | `string`              | —                         | When set, shows a notice instead of pagination  |
-| `emptyAction`  | `{ label, onClick }`  | —                         | Optional action button inside the empty notice  |
+| `emptyState`   | `string`              | None                      | When set, shows a notice instead of pagination  |
+| `emptyAction`  | `{ label, onClick }`  | None                      | Optional action button inside the empty notice  |
 
 ## Drupal integration
 
@@ -193,11 +193,11 @@ The Pager supports [layered hydration](https://github.com/PreventionWeb/undrr-ma
 | `data-layout`         | `'centered'` \| `'bar'` | `'centered'`        | `layout`       |
 | `data-show-jump-to`   | `'true'` \| `'false'`   | `'false'`           | `showJumpTo`   |
 | `data-aria-label`     | string                  | `'Pagination'`      | `ariaLabel`    |
-| `data-range-label`    | string                  | —                   | `rangeLabel`   |
-| `data-jump-to-label`  | string                  | —                   | `jumpToLabel`  |
-| `data-jump-to-action` | string                  | —                   | `jumpToAction` |
+| `data-range-label`    | string                  | None                | `rangeLabel`   |
+| `data-jump-to-label`  | string                  | None                | `jumpToLabel`  |
+| `data-jump-to-action` | string                  | None                | `jumpToAction` |
 
-`onPageChange` is not extracted from the DOM — it must be provided by the consumer wrapper.
+`onPageChange` is not extracted from the DOM; it must be provided by the consumer wrapper.
 
 ### HTML
 

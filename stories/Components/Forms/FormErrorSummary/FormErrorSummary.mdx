@@ -18,13 +18,13 @@ This pattern follows the [GOV.UK error summary](https://design-system.service.go
 ## When to use
 
 - **Always** display an error summary at the top of the form when submission fails validation.
-- **Pair with inline errors** — show the same error message both in the summary and next to the field.
+- **Pair with inline errors**: show the same error message both in the summary and next to the field.
 - Use `id` attributes on your form fields that match the `id` values in the `errors` array so links work correctly.
 
 ## When not to use
 
-- **Not for async feedback** — use [Snackbar](?path=/docs/components-notice-snackbar--docs) for success messages, network errors, or session timeouts.
-- **Not for single-field inline validation** — use the `error`/`errorText` props on individual form components instead.
+- **Not for async feedback**: use [Snackbar](?path=/docs/components-notice-snackbar--docs) for success messages, network errors, or session timeouts.
+- **Not for single-field inline validation**: use the `error`/`errorText` props on individual form components instead.
 
 ## Single error
 
@@ -41,7 +41,7 @@ This pattern follows the [GOV.UK error summary](https://design-system.service.go
 1. The user submits a form with validation errors.
 2. The error summary renders at the top of the form with a list of all errors.
 3. Focus moves automatically to the summary so screen readers announce it immediately.
-4. Each error is a link — clicking it scrolls to and focuses the corresponding field.
+4. Each error is a link; clicking it scrolls to and focuses the corresponding field.
 5. The summary persists until all errors are resolved. It never auto-dismisses.
 
 ## Error message guidelines
@@ -63,7 +63,7 @@ Write error messages that tell users what went wrong and how to fix it:
 
 ## See also
 
-- [Form validation example](?path=/docs/example-form-validation--docs) — working form with error summary, inline errors, and toast mode
+- [Form validation example](?path=/docs/example-form-validation--docs): working form with error summary, inline errors, and toast mode
 
 ## Changelog
 

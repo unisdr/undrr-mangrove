@@ -144,7 +144,7 @@ Stripe-only toolbar context (no logo/account/language):
 <PageHeader showLogo={false} showAccount={false} showLanguage={false} />
 ```
 
-Locale-driven logo (no `logoUrl` needed — resolves the Spanish translated logo automatically):
+Locale-driven logo (no `logoUrl` needed; resolves the Spanish translated logo automatically):
 
 ```jsx
 <PageHeader locale="spanish" homeUrl="https://www.undrr.org/es" />
@@ -188,7 +188,7 @@ For non-React usage, use these HTML structures:
           </a>
         </section>
 
-        <!-- Account link — icon-only, with a visually hidden (not display:
+        <!-- Account link: icon-only, with a visually hidden (not display:
              none) text node for its accessible name -->
         <a title="My account" href="/user">
           <span
@@ -198,7 +198,7 @@ For non-React usage, use these HTML structures:
           <span class="mg-u-sr-only">My account</span>
         </a>
 
-        <!-- Language Dropdown Section — also icon-only; the <select> is a
+        <!-- Language Dropdown Section: also icon-only; the <select> is a
              real, full-size native control, just invisibly overlaid on the
              icon so it still opens the actual browser dropdown -->
         <section
@@ -283,10 +283,10 @@ The PageHeader component follows accessibility best practices:
 | logoUrl          | String             | 'https://assets.undrr.org/logos/undrr/undrr-logo-horizontal.svg'                                   | URL for the UNDRR logo image (ignored in decoration-only variant)                                                                                                                                                                                                   |
 | logoAlt          | String             | 'UNDRR Logo'                                                                                       | Alt text for the logo image (ignored in decoration-only variant)                                                                                                                                                                                                    |
 | logoTitle        | String             | 'UNDRR Logo'                                                                                       | Title attribute for the logo image (ignored in decoration-only variant)                                                                                                                                                                                             |
-| logoWidth        | String/Number      | '324' (English), or scaled from `logoHeight` and the resolved translated asset's real aspect ratio | Display width of the logo image — not necessarily the source file's raw pixel width. Set explicitly alongside `logoHeight` if `logoUrl` points to a custom, differently-proportioned asset                                                                          |
-| logoHeight       | String/Number      | '47'                                                                                               | Display height of the logo image. `logoWidth` is derived from this and the resolved asset's aspect ratio when not set explicitly — the header always renders the logo at this fixed height rather than the source file's raw pixel size                             |
+| logoWidth        | String/Number      | '324' (English), or scaled from `logoHeight` and the resolved translated asset's real aspect ratio | Display width of the logo image, not necessarily the source file's raw pixel width. Set explicitly alongside `logoHeight` if `logoUrl` points to a custom, differently-proportioned asset                                                                           |
+| logoHeight       | String/Number      | '47'                                                                                               | Display height of the logo image. `logoWidth` is derived from this and the resolved asset's aspect ratio when not set explicitly; the header always renders the logo at this fixed height rather than the source file's raw pixel size                              |
 | logoLang         | String             | undefined                                                                                          | BCP 47 language tag for the logo image, when `logoUrl` points to a translated wordmark                                                                                                                                                                              |
-| logoCrop         | 'autocrop' \| null | undefined (resolves to 'autocrop', or to `null` when `locale` resolves a translated logo)          | Crop variant passed to the underlying [Logo](?path=/docs/components-logos--docs) component. Set explicitly to override either resolution — e.g. `null` alongside a custom, differently-proportioned `logoUrl`                                                       |
+| logoCrop         | 'autocrop' \| null | undefined (resolves to 'autocrop', or to `null` when `locale` resolves a translated logo)          | Crop variant passed to the underlying [Logo](?path=/docs/components-logos--docs) component. Set explicitly to override either resolution, e.g. `null` alongside a custom, differently-proportioned `logoUrl`                                                        |
 | locale           | String             | 'english'                                                                                          | Storybook locale key (`'english'`, `'arabic'`, `'french'`, `'japanese'`, `'russian'`, `'spanish'`, `'chinese'`) used to resolve a translated `logoUrl`/`logoLang`/`logoCrop` automatically when `logoUrl` is not set. Unrecognized values keep the English default. |
 | homeUrl          | String             | '/'                                                                                                | URL for the logo link (ignored in decoration-only variant)                                                                                                                                                                                                          |
 | showLogo         | Boolean            | true                                                                                               | Show or hide the UNDRR logo section                                                                                                                                                                                                                                 |
