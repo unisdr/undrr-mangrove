@@ -89,7 +89,7 @@ The media column accepts three shapes, discriminated by `media.type`:
 | ------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `"image"` (default) | `src`, `alt` (empty string for decorative) | Rendered as a cover-fit `<img>`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `"video"`           | `src` (iframe-embeddable URL), `title`     | Rendered as a 16:9 `<iframe>`. Use the provider's embed URL (e.g. `https://www.youtube.com/embed/…`). `title` is required for screen reader users.                                                                                                                                                                                                                                                                                                                                                |
-| `"html"`            | `html` (pre-sanitized HTML string)         | Rendered via `dangerouslySetInnerHTML`. The **consumer must sanitize** — Mangrove does not escape this string. Use for custom embeds, figures with attribution overlays, or any markup that doesn't fit image/video. A `<figure>` dropped directly into the slot is styled by Mangrove as a full-bleed image with an attribution strip overlay. Wrap content in your own container (as in the example below) to add padding, decoration, or composition on top of the hero's coloured background. |
+| `"html"`            | `html` (pre-sanitized HTML string)         | Rendered via `dangerouslySetInnerHTML`. The **consumer must sanitize** (Mangrove does not escape this string). Use for custom embeds, figures with attribution overlays, or any markup that doesn't fit image/video. A `<figure>` dropped directly into the slot is styled by Mangrove as a full-bleed image with an attribution strip overlay. Wrap content in your own container (as in the example below) to add padding, decoration, or composition on top of the hero's coloured background. |
 
 If `media.type` is omitted, Hero falls back to `image` for backward compatibility.
 
@@ -110,43 +110,43 @@ The `split` prop controls the content/media column ratio, aligned to the MG 12-c
 
 ### Page-level setup
 
-The hero's full-bleed background is sized with `100vw`, which counts the vertical scrollbar while its containing block does not. On any page that scrolls vertically the hero therefore overhangs by half a scrollbar on each side and the page picks up about 8px of horizontal scroll. Nothing inside the component can measure the scrollbar, so the page root has to absorb it, and the library does not ship that rule. See [page-level setup on the full-width utility](?path=/docs/components-fullwidth--docs#page-level-setup) for the rule to add, and for what it costs — content wider than the page becomes unreachable, which matters for Drupal Views tables in particular.
+The hero's full-bleed background is sized with `100vw`, which counts the vertical scrollbar while its containing block does not. On any page that scrolls vertically the hero therefore overhangs by half a scrollbar on each side and the page picks up about 8px of horizontal scroll. Nothing inside the component can measure the scrollbar, so the page root has to absorb it, and the library does not ship that rule. See [page-level setup on the full-width utility](?path=/docs/components-fullwidth--docs#page-level-setup) for the rule to add, and for what it costs: content wider than the page becomes unreachable, which matters for Drupal Views tables in particular.
 
 ### Colour variants and contrast
 
-`variant="secondary"` no longer paints the hero in the orange accent. The orange carries no text — white body copy on it was 2.65 against WCAG's 4.5, and the orange CTA label on the white pill was the same 2.65 the other way round — so the variant now keeps the theme's own hero colour in both layouts, uses the default hero colour for its CTA ink, and wears the Sendai orange as an 8px rule along the leading edge, with no copy over it. `tertiary` and `quaternary` still change the surface. An orange rule is 2.95 on white, under the 3:1 of SC 1.4.11, so it is emphasis and not the only signal that a hero is secondary. See [the colour contrast methodology](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text) for the measurements.
+`variant="secondary"` no longer paints the hero in the orange accent. The orange carries no text: white body copy on it was 2.65 against WCAG's 4.5, and the orange CTA label on the white pill was the same 2.65 the other way round, so the variant now keeps the theme's own hero colour in both layouts, uses the default hero colour for its CTA ink, and wears the Sendai orange as an 8px rule along the leading edge, with no copy over it. `tertiary` and `quaternary` still change the surface. An orange rule is 2.95 on white, under the 3:1 of SC 1.4.11, so it is emphasis and not the only signal that a hero is secondary. See [the colour contrast methodology](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-orange-accent-carries-no-text) for the measurements.
 
-## Example — background (default)
+## Example: background (default)
 
 <Canvas of={HeroStories.Default} meta={HeroStories} />
 
-## Example — split layout
+## Example: split layout
 
 <Canvas of={HeroStories.SplitDefault} meta={HeroStories} />
 
-## Example — neutral surface
+## Example: neutral surface
 
 <Canvas of={HeroStories.SplitNeutral} meta={HeroStories} />
 
-## Example — tags on a coloured surface
+## Example: tags on a coloured surface
 
 <Canvas of={HeroStories.SplitWithTags} meta={HeroStories} />
 
-## Example — split with video
+## Example: split with video
 
 <Canvas of={HeroStories.SplitWithVideo} meta={HeroStories} />
 
-## Example — split with custom HTML
+## Example: split with custom HTML
 
 <Canvas of={HeroStories.SplitWithHtml} meta={HeroStories} />
 
-## Example — mobile banner and panel
+## Example: mobile banner and panel
 
 Below 900px the background layout is a different composition: the photograph is
 a banner across the top of the hero and the copy sits on the theme's hero
 colour beneath it. Copy over the frame could not be made to clear 4.5:1 in any
 theme at those widths, and veiling the frame far enough to fix it would have
-covered the photograph where it is smallest — so the copy moved instead. The
+covered the photograph where it is smallest, so the copy moved instead. The
 banner's depth is `--mg-hero-banner-block-size`. This story pins a phone
 viewport, because a desktop canvas cannot show it. See
 [the hero scrim](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/COLOUR-CONTRAST-METHODOLOGY.md#the-hero-scrim)
@@ -159,11 +159,11 @@ component adds `mg-hero--no-image` and the banner collapses to nothing rather
 than reserving a third of a phone screen for an image that never arrives. The
 copy keeps the solid panel and the same contrast. **Consumers who hand-author
 the markup must add that class themselves when they omit the background
-image** — a stylesheet cannot ask whether a background image resolved.
+image**: a stylesheet cannot ask whether a background image resolved.
 
 <Canvas of={HeroStories.NoBackgroundImage} meta={HeroStories} />
 
-## Example — immersive and contained
+## Example: immersive and contained
 
 Use `size="immersive"` for tall editorial layouts and `contained` when Hero
 should respect parent width. Content can include `logo` and `buttons`.

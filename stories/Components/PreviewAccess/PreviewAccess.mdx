@@ -79,7 +79,7 @@ All attributes go on the trigger element. All optional except the bare `data-mg-
 
 | Attribute                               | Default                                      | Purpose                                                                                             |
 | --------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `data-mg-preview-access`                | —                                            | Presence activates the gate. No value needed.                                                       |
+| `data-mg-preview-access`                | None                                         | Presence activates the gate. No value needed.                                                       |
 | `data-mg-preview-pin`                   | `5498`                                       | The PIN that unlocks the page.                                                                      |
 | `data-mg-preview-id`                    | `location.pathname`                          | Scope key for the stored unlock. Set the same id on multiple pages to share an unlock across them.  |
 | `data-mg-preview-persist`               | `session`                                    | Where the unlock is kept: `session` (this tab only) or `local` (across tabs and visits). See below. |
@@ -92,7 +92,7 @@ All attributes go on the trigger element. All optional except the bare `data-mg-
 | `data-mg-preview-pin-label`             | `Access PIN`                                 | Form label for the PIN input. Override for translation.                                             |
 | `data-mg-preview-submit-label`          | `Unlock`                                     | Submit button label. Override for translation.                                                      |
 | `data-mg-preview-error-message`         | `That PIN is not correct. Please try again.` | Error copy on a wrong PIN. Override for translation.                                                |
-| `data-mg-preview-access-skip-auto-init` | —                                            | Skips this gate during auto-init. Call `mgPreviewAccess([element])` manually when ready.            |
+| `data-mg-preview-access-skip-auto-init` | None                                         | Skips this gate during auto-init. Call `mgPreviewAccess([element])` manually when ready.            |
 
 ## Remembering an unlock
 
@@ -238,7 +238,7 @@ The component supports RTL automatically when `dir="rtl"` and `lang="ar"` are se
 
 ## Implementation notes
 
-> **Implementation note (for contributors):** Design decisions behind the gate. These choices were intentional — read before "fixing" them.
+> **Implementation note (for contributors):** Design decisions behind the gate. These choices were intentional. Read before "fixing" them.
 
 **CSS-first anti-flash via `:has()`.** The gate hides page content with CSS (not JS): `body:has([data-mg-preview-access]:not(.mg-preview-access--unlocked)) > *:not(.mg-preview-access__overlay) { visibility: hidden }`. This avoids FOUC and deferred-script races. Keep the trigger first in `<body>` to prevent earlier siblings from painting. `:has()` is supported in current evergreen browsers.
 

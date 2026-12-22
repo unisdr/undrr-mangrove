@@ -58,17 +58,17 @@ For static error pages (e.g., for CDN or upstream error handling), it is importa
 
 ## Challenge pages
 
-Challenge pages are shown when Cloudflare needs to verify a visitor (e.g., CAPTCHA or browser check). They are deliberately designed to look different from error pages so visitors understand they are being verified — not blocked by an error.
+Challenge pages are shown when Cloudflare needs to verify a visitor (e.g., CAPTCHA or browser check). They are deliberately designed to look different from error pages so visitors understand they are being verified, not blocked by an error.
 
 ### Design approach
 
-Challenge pages look different from error pages so visitors understand they are being verified — not blocked by an error:
+Challenge pages look different from error pages so visitors understand they are being verified, not blocked by an error:
 
-- Neutral grey background — distinct from the blue error page background
-- Centered card with rounded corners — focuses attention on the verification widget
-- UNDRR logo — brand presence reassures visitors they are in the right place
+- Neutral grey background: distinct from the blue error page background
+- Centered card with rounded corners: focuses attention on the verification widget
+- UNDRR logo: brand presence reassures visitors they are in the right place
 - Calm, plain language ("routine check", not "blocked" or "suspicious")
-- Generous whitespace — the Turnstile widget is the sole focus
+- Generous whitespace: the Turnstile widget is the sole focus
 
 The Cloudflare Turnstile widget (which replaces `::CAPTCHA_BOX::`) renders at 300 × 65 px (normal) or full-width with min 300 px (flexible mode), is [WCAG 2.1 Level AA compliant](https://developers.cloudflare.com/turnstile/frequently-asked-questions/), and usually passes managed challenges without interaction.
 
@@ -82,9 +82,9 @@ The Cloudflare Turnstile widget (which replaces `::CAPTCHA_BOX::`) renders at 30
 
 ### Important constraints
 
-- **Do not** include a `<meta name="referrer">` tag — it breaks the Cloudflare challenge flow
+- **Do not** include a `<meta name="referrer">` tag; it breaks the Cloudflare challenge flow
 - **Do not** use aggressive language ("blocked", "suspicious", "threat") on verification pages
-- The `::CAPTCHA_BOX::` token is **required** in both static HTML templates — Cloudflare replaces it with the actual widget at runtime
+- The `::CAPTCHA_BOX::` token is **required** in both static HTML templates; Cloudflare replaces it with the actual widget at runtime
 - Static templates must not exceed 1.5 MB (Cloudflare limit)
 
 ### Interactive challenge
@@ -174,7 +174,7 @@ Use these static HTML pages directly from the CDN when integrating with CDNs or 
 | 500 class errors                          | `5xx.html`               | `::CLOUDFLARE_ERROR_500S_BOX::`  | Covers all 5xx server errors with one page                 |
 | IP/Country challenge                      | `challenge.html`         | `::CAPTCHA_BOX::`                | Interactive challenge for visitors based on IP or country  |
 | Managed challenge / I'm Under Attack Mode | `managed-challenge.html` | `::CAPTCHA_BOX::`                | Managed challenge, returns 403 status                      |
-| 1000 class errors                         | —                        | `::CLOUDFLARE_ERROR_1000S_BOX::` | Cloudflare-specific errors (use 5xx.html or create custom) |
+| 1000 class errors                         | None                     | `::CLOUDFLARE_ERROR_1000S_BOX::` | Cloudflare-specific errors (use 5xx.html or create custom) |
 
 ### CDN links for Cloudflare
 

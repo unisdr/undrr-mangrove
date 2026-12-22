@@ -77,13 +77,13 @@ wrapper resolves `logoSrc` and `logoAlt` from body class; it does not infer
 | Prop             | Type    | Default     | Description                                                                                                             |
 | ---------------- | ------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
 | sections         | array   | []          | Array of menu sections to display                                                                                       |
-| delay            | number  | —           | Deprecated and ignored since 2.0: panels no longer close when the pointer leaves                                        |
-| hoverDelay       | number  | —           | Deprecated and ignored since 2.0: panels no longer open on hover                                                        |
-| logoSrc          | string  | —           | Image URL for the logo. When provided, enables the branded variant                                                      |
+| delay            | number  | None        | Deprecated and ignored since 2.0: panels no longer close when the pointer leaves                                        |
+| hoverDelay       | number  | None        | Deprecated and ignored since 2.0: panels no longer open on hover                                                        |
+| logoSrc          | string  | None        | Image URL for the logo. When provided, enables the branded variant                                                      |
 | logoAlt          | string  | ''          | Alt text for the logo image                                                                                             |
 | logoHref         | string  | '/'         | Where the logo links to. For multilingual sites, pass the language-prefixed root from the CMS (e.g. `/ar/`)             |
-| logoWidth        | number  | —           | Optional explicit width for CLS prevention                                                                              |
-| logoHeight       | number  | —           | Optional explicit height for CLS prevention                                                                             |
+| logoWidth        | number  | None        | Optional explicit width for CLS prevention                                                                              |
+| logoHeight       | number  | None        | Optional explicit height for CLS prevention                                                                             |
 | enableFilter     | boolean | false       | Enable a contextual menu-finder dialog from desktop left columns and filtering in the mobile drawer                     |
 | enableSiteSearch | boolean | true        | Offer full-site search option when filtering (default: true)                                                            |
 | searchUrl        | string  | '/search'   | Base URL for full-site search fallback (defaults to syndicated search page /search#query=)                              |
@@ -96,7 +96,7 @@ wrapper resolves `logoSrc` and `logoAlt` from body class; it does not infer
 | title             | string | Yes      | Top-level menu item label                                                                                                                 |
 | icon              | string | No       | Icon class name shown before the title (e.g., `"mg-icon mg-icon-chart-bar"`). Desktop topbar only; hidden in mobile sidebar.              |
 | bannerHeading     | string | No       | Heading text shown in the mega content panel                                                                                              |
-| bannerDescription | string | No       | Description shown in the mega content panel. Rendered as unsanitised HTML — see [Banner HTML trust contract](#banner-html-trust-contract) |
+| bannerDescription | string | No       | Description shown in the mega content panel. Rendered as unsanitised HTML (see [Banner HTML trust contract](#banner-html-trust-contract)) |
 | bannerButton      | object | No       | `{ url, label }`. The section's landing page. A section with a panel offers it inside the panel; one without a panel renders as a link    |
 | items             | array  | No       | Array of sub-items (triggers mega dropdown when present)                                                                                  |
 
@@ -344,14 +344,14 @@ MegaMenu supports [layered hydration](https://github.com/PreventionWeb/undrr-man
 
 | Attribute                         | Default     | Description                                                                                                          |
 | --------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| `data-delay`                      | —           | Deprecated and ignored since 2.0                                                                                     |
-| `data-hover-delay`                | —           | Deprecated and ignored since 2.0                                                                                     |
-| `data-sections`                   | —           | JSON array of menu sections (optional; most consumers provide this via API)                                          |
-| `data-logo-src`                   | —           | Logo image URL                                                                                                       |
+| `data-delay`                      | None        | Deprecated and ignored since 2.0                                                                                     |
+| `data-hover-delay`                | None        | Deprecated and ignored since 2.0                                                                                     |
+| `data-sections`                   | None        | JSON array of menu sections (optional; most consumers provide this via API)                                          |
+| `data-logo-src`                   | None        | Logo image URL                                                                                                       |
 | `data-logo-alt`                   | `''`        | Alt text for the logo image                                                                                          |
 | `data-logo-href`                  | `'/'`       | Where the logo links to (e.g., `/ar/` for language-prefixed root)                                                    |
-| `data-logo-width`                 | —           | Explicit width for CLS prevention                                                                                    |
-| `data-logo-height`                | —           | Explicit height for CLS prevention                                                                                   |
+| `data-logo-width`                 | None        | Explicit width for CLS prevention                                                                                    |
+| `data-logo-height`                | None        | Explicit height for CLS prevention                                                                                   |
 | `data-vf-google-analytics-region` | `mega-menu` | Click-tracker region for the menu; when set to a non-empty value on the host, the nav uses it instead of the default |
 
 > **Drupal note:** The Drupal wrapper reads prefixed attribute names (`data-mg-mega-menu-logo-src`, etc.) and falls back to a `SITE_LOGOS` body-class map when no logo attributes are set. CDN / vanilla HTML consumers use the short `data-logo-*` names above.

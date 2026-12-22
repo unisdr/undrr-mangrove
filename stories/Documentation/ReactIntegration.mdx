@@ -58,9 +58,9 @@ import ShareButtons from '@undrr/undrr-mangrove/components/ShareButtons.js';
 ```
 
 `import { StatsCard } from '@undrr/undrr-mangrove'` does not work, and never
-has on any published version. The tarball ships no bundled entry point — only
+has on any published version. The tarball ships no bundled entry point (only
 the `components/`, `css/`, `scss/`, `js/`, `fonts/` and `error-pages/`
-directories — so a bare root import fails to resolve. From 2.0.0 the package
+directories), so a bare root import fails to resolve. From 2.0.0 the package
 stops advertising one at all
 ([#1252](https://github.com/unisdr/undrr-mangrove/issues/1252)). Each component
 is its own bundle, which is also what keeps a page from downloading the whole
@@ -332,7 +332,7 @@ See the [hydration guide](https://github.com/PreventionWeb/undrr-mangrove/blob/m
 ## TypeScript
 
 TypeScript works in development, but the published package does not yet include
-`.d.ts` files. In consuming projects, declare the modules locally — one per
+`.d.ts` files. In consuming projects, declare the modules locally, one per
 subpath, matching the specifier you import and the binding that subpath
 exports, because there is no root module to declare:
 
