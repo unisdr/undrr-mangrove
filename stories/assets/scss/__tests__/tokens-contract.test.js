@@ -609,6 +609,14 @@ const PAGE = '--mg-color-neutral-0';
  * min — 4.5 (SC 1.4.3 normal text) or 3 (SC 1.4.3 large text / SC 1.4.11).
  */
 const COMPONENT_PAIRS = [
+  // FeaturePromo uses the same text colour for headings and body copy.
+  ...['--mg-color-interactive', '--sendai-purple'].map(background => ({
+    name: `FeaturePromo text on ${background}`,
+    fg: '--mg-color-neutral-0',
+    bg: [background],
+    min: 4.5,
+    why: 'SC 1.4.3 — FeaturePromo summary on the panel background',
+  })),
   // --- Buttons: cta-button.scss ------------------------------------------
   {
     name: 'button label on primary background',
@@ -2114,6 +2122,17 @@ describe('component token contrast, including hover and active states', () => {
       expect(parseColor(deref(vars, vars[PAGE]))).toEqual(WHITE);
     }
   );
+
+  test('FeaturePromo presets use the measured panel colours', () => {
+    const css = compile('style');
+    expect(css).toContain(
+      '--mg-feature-promo-panel-color: rgb(var(--mg-color-neutral-0));'
+    );
+    expect(css).toContain(
+      '--mg-feature-promo-panel-bg: rgb(var(--mg-color-interactive));'
+    );
+    expect(css).toContain('--mg-feature-promo-panel-bg: var(--sendai-purple);');
+  });
 
   test('tag.scss uses the foreground token measured by the filled tag pairs', () => {
     const source = fs.readFileSync(
