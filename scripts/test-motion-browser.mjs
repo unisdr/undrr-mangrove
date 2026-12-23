@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.MOTION_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('MOTION_STORYBOOK_URL');
 const output = process.env.MOTION_ARTIFACT_DIR || 'artifacts/motion';
 const themes = [
   'Global UNDRR Theme',

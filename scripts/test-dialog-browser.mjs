@@ -7,8 +7,9 @@
  */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.DIALOG_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('DIALOG_STORYBOOK_URL');
 const browser = await chromium.launch();
 const deadline = setTimeout(() => {
   console.error('Dialog browser gate exceeded two minutes');

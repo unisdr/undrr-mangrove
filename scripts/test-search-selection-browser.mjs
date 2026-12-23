@@ -1,8 +1,9 @@
 /** Hit testing and touch input are required: jsdom cannot catch stacked backdrops. */
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.SEARCH_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('SEARCH_STORYBOOK_URL');
 const engine = process.env.SEARCH_BROWSER || 'chromium';
 const forcedColors = process.env.SEARCH_FORCED_COLORS || 'none';
 assert(['chromium', 'webkit'].includes(engine));

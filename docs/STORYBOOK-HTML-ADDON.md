@@ -64,13 +64,11 @@ untrusted HTML.
 yarn test .storybook/addons/html/__tests__/capture.test.js .storybook/__tests__/docsSource.test.js --runInBand
 yarn build
 yarn validate-manifest
-yarn serve-storybook  # production build on 6099, in another terminal
-yarn test:storybook-html
-yarn test:storybook-themes
+node scripts/run-storybook-gates.mjs storybook-html storybook-themes
 ```
 
-`HTML_STORYBOOK_URL` can point the HTML gate at a different server, including a
-preview deployment with a path prefix. Unit checks cover cleanup, async races,
+`HTML_STORYBOOK_URL=<url> yarn test:storybook-html` points the HTML gate at a
+different server, including a preview deployment with a path prefix. Unit checks cover cleanup, async races,
 raw fallback, missing roots and comment/ID preservation. The production gate
 checks the real manager clipboard, inline punctuation, five themes, RTL, tab
 interaction, same-manager sidebar navigation, inactive capture and Controls.
