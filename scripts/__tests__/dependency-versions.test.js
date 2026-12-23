@@ -3,6 +3,7 @@ const {
   checkDependencyVersions,
   checkPatchResolutions,
 } = require('../lib/dependency-versions.cjs');
+const YAML = require('yaml');
 
 function fixture(entries = {}) {
   return Object.fromEntries(
@@ -63,45 +64,148 @@ test.each([
 });
 
 describe('checkPatchResolutions', () => {
-  const patch =
+  // Entries copied from main's yarn.lock (dependency lists trimmed) and from
+  // #1602's yarn.lock, which dropped both patches. They are parsed the way
+  // scripts/check-dependency-versions.mjs parses the real lockfile.
+  const lockfile = body =>
+    YAML.parse(`__metadata:\n  version: 8\n  cacheKey: 10c0\n\n${body}`);
+  const storybookPatch =
     'patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch';
-  const resolutions = { 'storybook@npm:11.0.3': patch, dompurify: '^3.5.1' };
+  const reactPatch =
+    'patch:@storybook/react@npm%3A11.0.3#~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch';
+  const resolutions = {
+    dompurify: '^3.5.1',
+    'minimatch@^9.0.0': '^11.0.0',
+    'storybook@npm:11.0.3': storybookPatch,
+    '@storybook/react@npm:11.0.3': reactPatch,
+  };
+  const patched = lockfile(`
+"@storybook/react@npm:11.0.3":
+  version: 11.0.3
+  resolution: "@storybook/react@npm:11.0.3"
+  languageName: node
+  linkType: hard
 
-  test('accepts a patch that the lockfile applies', () => {
-    expect(
-      checkPatchResolutions(resolutions, {
-        [`storybook@${patch}`]: { version: '11.0.3' },
-        'dompurify@npm:3.5.1': { version: '3.5.1' },
-      })
-    ).toEqual([]);
+"@storybook/react@patch:@storybook/react@npm%3A11.0.3#~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch":
+  version: 11.0.3
+  resolution: "@storybook/react@patch:@storybook/react@npm%3A11.0.3#~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch::version=11.0.3&hash=00ae7a"
+  languageName: node
+  linkType: hard
+
+"resolve@patch:resolve@npm%3A^1.19.0#optional!builtin<compat/resolve>, resolve@patch:resolve@npm%3A^1.22.4#optional!builtin<compat/resolve>":
+  version: 1.22.11
+  resolution: "resolve@patch:resolve@npm%3A1.22.11#optional!builtin<compat/resolve>::version=1.22.11&hash=9bd1a5"
+  languageName: node
+  linkType: hard
+
+"storybook@npm:11.0.3":
+  version: 11.0.3
+  resolution: "storybook@npm:11.0.3"
+  languageName: node
+  linkType: hard
+
+"storybook@patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch":
+  version: 11.0.3
+  resolution: "storybook@patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch::version=11.0.3&hash=971c1d"
+  languageName: node
+  linkType: hard
+`);
+
+  test('accepts the patches that main applies', () => {
+    expect(checkPatchResolutions(resolutions, patched)).toEqual([]);
   });
 
-  test('accepts a patch descriptor inside a combined lockfile key', () => {
-    expect(
-      checkPatchResolutions(resolutions, {
-        [`storybook@npm:11.0.3, storybook@${patch}`]: { version: '11.0.3' },
-      })
-    ).toEqual([]);
-  });
+  test('rejects the patches that #1602 dropped, naming the locked version', () => {
+    const dropped = lockfile(`
+"@storybook/react@npm:11.0.6":
+  version: 11.0.6
+  resolution: "@storybook/react@npm:11.0.6"
+  languageName: node
+  linkType: hard
 
-  test('rejects a patch dropped by a version update', () => {
-    expect(
-      checkPatchResolutions(resolutions, {
-        'storybook@npm:11.0.6': { version: '11.0.6' },
-      })
-    ).toEqual([
+"storybook@npm:11.0.6":
+  version: 11.0.6
+  resolution: "storybook@npm:11.0.6"
+  languageName: node
+  linkType: hard
+`);
+    expect(checkPatchResolutions(resolutions, dropped)).toEqual([
       'storybook@npm:11.0.3: the patch ~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch is no longer applied; storybook is locked at 11.0.6. Port the patch to that version or remove it deliberately.',
+      '@storybook/react@npm:11.0.3: the patch ~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch is no longer applied; @storybook/react is locked at 11.0.6. Port the patch to that version or remove it deliberately.',
     ]);
   });
 
-  test('reads scoped package names', () => {
-    const scoped =
-      'patch:@storybook/react@npm%3A11.0.3#~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch';
+  test('accepts a patch descriptor inside a combined lockfile key', () => {
+    const combined = lockfile(`
+"storybook@patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch, storybook@patch:storybook@npm%3A^11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch":
+  version: 11.0.3
+  resolution: "storybook@patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch::version=11.0.3&hash=971c1d"
+  languageName: node
+  linkType: hard
+`);
     expect(
       checkPatchResolutions(
-        { '@storybook/react@npm:11.0.3': scoped },
-        { '@storybook/react@npm:11.0.6': { version: '11.0.6' } }
-      )[0]
-    ).toMatch(/^@storybook\/react@npm:11\.0\.3: .* locked at 11\.0\.6\./);
+        { 'storybook@npm:11.0.3': storybookPatch },
+        combined
+      )
+    ).toEqual([]);
+  });
+
+  // Yarn 4.19 output for resolutions spelled in other valid ways: a path
+  // relative to the project gains a `::locator=` suffix in the key, and an
+  // unencoded or protocol-less source is encoded only in `resolution`.
+  test.each([
+    [
+      'a relative patch path',
+      { 'is-number@npm:7.0.0': 'patch:is-number@npm%3A7.0.0#patches/x.patch' },
+      `"is-number@patch:is-number@npm%3A7.0.0#patches/x.patch::locator=exp%40workspace%3A.":
+  version: 7.0.0
+  resolution: "is-number@patch:is-number@npm%3A7.0.0#patches/x.patch::version=7.0.0&hash=e2e55c&locator=exp%40workspace%3A."`,
+    ],
+    [
+      'an unencoded source and ./ path',
+      { 'is-number@npm:7.0.0': 'patch:is-number@npm:7.0.0#./patches/x.patch' },
+      `"is-number@patch:is-number@npm:7.0.0#./patches/x.patch::locator=exp%40workspace%3A.":
+  version: 7.0.0
+  resolution: "is-number@patch:is-number@npm%3A7.0.0#./patches/x.patch::version=7.0.0&hash=e2e55c&locator=exp%40workspace%3A."`,
+    ],
+    [
+      'a source without npm:',
+      { 'is-number@npm:7.0.0': 'patch:is-number@7.0.0#~/patches/x.patch' },
+      `"is-number@patch:is-number@7.0.0#~/patches/x.patch":
+  version: 7.0.0
+  resolution: "is-number@patch:is-number@npm%3A7.0.0#~/patches/x.patch::version=7.0.0&hash=e2e55c"`,
+    ],
+    [
+      'a bare or glob resolution key',
+      {
+        'is-number': 'patch:is-number@npm%3A7.0.0#~/patches/x.patch',
+        '**/is-number': 'patch:is-number@npm%3A7.0.0#~/patches/x.patch',
+      },
+      `"is-number@patch:is-number@npm%3A7.0.0#~/patches/x.patch":
+  version: 7.0.0
+  resolution: "is-number@patch:is-number@npm%3A7.0.0#~/patches/x.patch::version=7.0.0&hash=e2e55c"`,
+    ],
+  ])('accepts %s', (_, patchResolutions, entry) => {
+    expect(checkPatchResolutions(patchResolutions, lockfile(entry))).toEqual(
+      []
+    );
+  });
+
+  test('does not accept the same patch file applied to another package', () => {
+    const other = lockfile(`
+"storybook-other@patch:storybook-other@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch":
+  version: 11.0.3
+  resolution: "storybook-other@patch:storybook-other@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch::version=11.0.3&hash=1"
+`);
+    expect(
+      checkPatchResolutions({ 'storybook@npm:11.0.3': storybookPatch }, other)
+    ).toHaveLength(1);
+  });
+
+  test('reports a patch resolution it cannot read', () => {
+    expect(
+      checkPatchResolutions({ storybook: 'patch:storybook' }, patched)
+    ).toEqual(['storybook: cannot read the patch descriptor patch:storybook.']);
   });
 });
