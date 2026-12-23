@@ -140,25 +140,11 @@ jobs:
       - name: Run Storybook stories in Vitest Browser Mode
         run: yarn test-storybook
       - name: Run browser gates against the production Storybook
-        # 6099, not 6006: 6006 is `yarn storybook`'s port. The trap is the
-        # teardown — without it the server outlived the step and was left
-        # running for the rest of the job.
-        run: |
-          node scripts/serve-storybook.mjs _site 6099 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          curl --retry 30 --retry-delay 1 --retry-connrefused --silent --fail \
-            --output /dev/null http://127.0.0.1:6099/index.json
-          yarn test:storybook-themes
-          yarn test:storybook-html
-          yarn test:storybook-direction
-          yarn test:tabs-sticky-browser
-          yarn test:dialog-browser
-          TEASER_STORYBOOK_URL=http://127.0.0.1:6099 yarn test:content-card-browser
-          TEASER_STORYBOOK_URL=http://127.0.0.1:6099 yarn test:content-teaser-browser
-          yarn test:search-selection-browser
-          yarn test:motion-browser
-          yarn test:rich-content-browser
+        # The same entry point contributors run locally: it serves _site on a
+        # free port, checks that the server answering is the one it started,
+        # runs every gate in order against it, stops at the first failure and
+        # stops the server afterwards. The gate list lives in that script.
+        run: node scripts/run-storybook-gates.mjs --dir _site
       - name: Archive motion browser screenshots and results
         if: always()
         uses: actions/upload-artifact@v7

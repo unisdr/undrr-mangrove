@@ -1,52 +1,8 @@
-diff --git a/dist/_node-chunks/chunk-2L7BU75J.js b/dist/_node-chunks/chunk-2L7BU75J.js
-index c5978f38e6996b78c55648f8b19ceb1dcfa44833..a59bcad8d1027790a4acc105efc7fa26c62895a5 100644
---- a/dist/_node-chunks/chunk-2L7BU75J.js
-+++ b/dist/_node-chunks/chunk-2L7BU75J.js
-@@ -46,19 +46,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
-   }
-   return argTypes;
- }
-+function omitBookmarkTypes(componentMeta) {
-+  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
-+    ...componentMeta,
-+    props: Object.fromEntries(
-+      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
-+        name,
-+        publicProp
-+      ])
-+    )
-+  };
-+}
- function addArgTypesFromComponentMeta(payload) {
--  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
-+  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
-+    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
-+      let displayType = argTypes?.[name]?.type;
-+      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
-+    })
-+  ), subcomponents = payload.subcomponents ? Object.fromEntries(
-     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
-       name,
-       {
-         ...subcomponent,
-+        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
-         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
-       }
-     ])
-   ) : void 0;
-   return {
-     ...payload,
-+    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
-     ...argTypes ? { argTypes } : {},
-+    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
-     ...subcomponents ? { subcomponents } : {}
-   };
- }
-diff --git a/dist/_node-chunks/chunk-SKYB4KAK.js b/dist/_node-chunks/chunk-SKYB4KAK.js
-index 1bdbb0a3b234c7c0362ffb12ad66471c44b1d94e..929e3353f6ffe17bbf32a06aae7cfd271d0a3684 100644
---- a/dist/_node-chunks/chunk-SKYB4KAK.js
-+++ b/dist/_node-chunks/chunk-SKYB4KAK.js
-@@ -4503,6 +4503,47 @@ function compareEnumMembers(typescript, a, b) {
+diff --git a/dist/_node-chunks/chunk-UG2RPPRJ.js b/dist/_node-chunks/chunk-UG2RPPRJ.js
+index 43bcd454ab80f7eb3cf5a60a3152cd1c42d05055..7ee6469ecf7c8f664ec50894ec7508a867a7f5bd 100644
+--- a/dist/_node-chunks/chunk-UG2RPPRJ.js
++++ b/dist/_node-chunks/chunk-UG2RPPRJ.js
+@@ -4583,6 +4583,47 @@ function compareEnumMembers(typescript, a, b) {
    let [enumA, enumB] = [memberA.parent, memberB.parent];
    return compareNumericOrByCodeUnit(enumA.getSourceFile().fileName, enumB.getSourceFile().fileName) || enumA.pos - enumB.pos || memberA.pos - memberB.pos;
  }
@@ -94,7 +50,7 @@ index 1bdbb0a3b234c7c0362ffb12ad66471c44b1d94e..929e3353f6ffe17bbf32a06aae7cfd27
  function serializeType(typescript, checker, type, isRequired, depth = 0, declaredTypeNode) {
    if (depth > MAX_SERIALIZATION_DEPTH)
      return { name: checker.typeToString(type) };
-@@ -4738,13 +4779,14 @@ function getJSDocDefault(typescript, prop, checker) {
+@@ -4818,13 +4859,14 @@ function getJSDocDefault(typescript, prop, checker) {
        return typescript.displayPartsToString(tag.text) || void 0;
  }
  function extractPropItem(typescript, checker, prop, contextNode, defaultsMap, typeOverride) {
@@ -110,3 +66,47 @@ index 1bdbb0a3b234c7c0362ffb12ad66471c44b1d94e..929e3353f6ffe17bbf32a06aae7cfd27
      description,
      defaultValue: defaultStr !== void 0 ? { value: defaultStr } : null,
      parent,
+diff --git a/dist/_node-chunks/chunk-VWU5L6JL.js b/dist/_node-chunks/chunk-VWU5L6JL.js
+index d83cc99414681aef4e8ff8701bfda1414b178f1e..962c5d9e0511b5e0349a472a46ba13156d441cc4 100644
+--- a/dist/_node-chunks/chunk-VWU5L6JL.js
++++ b/dist/_node-chunks/chunk-VWU5L6JL.js
+@@ -46,19 +46,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
+   }
+   return argTypes;
+ }
++function omitBookmarkTypes(componentMeta) {
++  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
++    ...componentMeta,
++    props: Object.fromEntries(
++      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
++        name,
++        publicProp
++      ])
++    )
++  };
++}
+ function addArgTypesFromComponentMeta(payload) {
+-  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
++  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
++    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
++      let displayType = argTypes?.[name]?.type;
++      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
++    })
++  ), subcomponents = payload.subcomponents ? Object.fromEntries(
+     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
+       name,
+       {
+         ...subcomponent,
++        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
+         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
+       }
+     ])
+   ) : void 0;
+   return {
+     ...payload,
++    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
+     ...argTypes ? { argTypes } : {},
++    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
+     ...subcomponents ? { subcomponents } : {}
+   };
+ }

@@ -2,8 +2,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.TEASER_STORYBOOK_URL || 'http://127.0.0.1:6010';
+const base = await storybookGateUrl(
+  'TEASER_STORYBOOK_URL',
+  'http://127.0.0.1:6010'
+);
 const output = process.env.CARD_ARTIFACT_DIR || '/tmp/mangrove-content-card';
 const themes = [
   'Global UNDRR Theme',

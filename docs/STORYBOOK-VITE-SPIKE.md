@@ -21,16 +21,12 @@ For production delivery and CSS regression checks:
 ```sh
 yarn build
 yarn validate-manifest
-yarn serve-storybook                       # port 6099, in another terminal
-yarn test:storybook-themes
-yarn test:storybook-html
-yarn test:search-selection-browser
-yarn test:motion-browser
-yarn test:rich-content-browser
+node scripts/run-storybook-gates.mjs       # serves this build on a free port
 ```
 
 Set `THEME_STORYBOOK_URL`, `SEARCH_STORYBOOK_URL`, `MOTION_STORYBOOK_URL`,
-`HTML_STORYBOOK_URL` or `CONTENT_STORYBOOK_URL` to test a different production
+`HTML_STORYBOOK_URL` or `CONTENT_STORYBOOK_URL` and run the gate's own Yarn
+script, such as `yarn test:storybook-html`, to test a different production
 server. A served build is required for these production gates, while Vitest
 runs directly from the story sources. Keep `scripts/serve-storybook.mjs` after removing the old runner.
 

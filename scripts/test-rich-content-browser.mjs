@@ -4,8 +4,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 import axe from 'axe-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.CONTENT_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('CONTENT_STORYBOOK_URL');
 const output = process.env.CONTENT_ARTIFACT_DIR || 'artifacts/rich-content';
 const themes = [
   ['Global UNDRR Theme', 'style.css'],

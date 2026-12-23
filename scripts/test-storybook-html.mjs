@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { assemble } from './assemble-npm-package.mjs';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.HTML_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('HTML_STORYBOOK_URL');
 const url = new URL(`${base.replace(/\/$/, '')}/`);
 url.searchParams.set('addonPanel', 'controls');
 const browser = await chromium.launch({ headless: true });
@@ -19,6 +20,22 @@ const docsUrl = id => {
   docs.searchParams.set('viewMode', 'docs');
   return docs.href;
 };
+
+// A "Show code" click while the page's inline stories are still rendering can
+// be lost: the switch stays connected but never reports checked, and the
+// source never appears. Under CPU load that failed about one run in five, as
+// a 30-second locator timeout. Wait for Storybook's own render phases, as the
+// direction gate does, before clicking on a docs page that mounts inline
+// stories. The publication record page mounts none, so it has nothing to wait
+// for.
+const settleInlineStories = page =>
+  page.waitForFunction(() => {
+    const preview = window.__STORYBOOK_PREVIEW__;
+    return (
+      preview?.storyRenders.length > 0 &&
+      preview.storyRenders.every(render => render.phase === 'finished')
+    );
+  });
 
 async function checkDocs(page) {
   const errors = [];
@@ -49,6 +66,7 @@ async function checkDocs(page) {
     .getByText('Scheduled maintenance update', { exact: true })
     .first()
     .waitFor();
+  await settleInlineStories(page);
   await page.getByRole('switch', { name: 'Show code' }).first().click();
   const noticeSource = page
     .locator('pre')
@@ -72,6 +90,7 @@ async function checkDocs(page) {
     );
   });
   await page.goto(docsUrl('components-forms-combobox--docs'));
+  await settleInlineStories(page);
   // Wait for server docgen to replace the initial CSF source before copying.
   await page.getByRole('switch', { name: 'Show code' }).last().click();
   await page
