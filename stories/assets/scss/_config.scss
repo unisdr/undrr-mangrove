@@ -7,7 +7,7 @@
 
 // Brand tokens. The palette, the spacing/type/width scales, the semantic
 // tier and every component token a brand can restyle are generated from
-// tokens/mangrove.yaml (the brand-neutral base) merged with tokens/undrr.yaml
+// tokens/mangrove.tokens.json (the brand-neutral base) merged with tokens/undrr.tokens.json
 // (UNDRR identity). Editing a value here would be overwritten; edit the YAML
 // and run `yarn build:tokens`.
 @forward "generated/tokens-mangrove";

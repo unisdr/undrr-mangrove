@@ -263,6 +263,7 @@ This component is a prototype and subject to change. The API and behavior may be
 
 ## Changelog
 
+- **1.1.6**, 2026-12-21 ([#1523](https://github.com/unisdr/undrr-mangrove/pull/1523)): Adds opt-in Delta 2027 tree styling with 32px rows and a quiet selected tint. Existing tree keyboard and expansion behaviour are preserved.
 - **1.1.5**, 2026-12-17 ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590)): Documentation only. Clarified that `Tree` (`role="tree"`) is scoped to navigation and single selection, and expanded the "When a treeview is the right pattern" guidance to cover native nested checkboxes for under ~40 items (using JS `.indeterminate = true`, with a no-JS note and an explicit rule never to add `aria-checked="mixed"` to native `<input type="checkbox">`), inline searchable trees or modal pickers for deep 300+ item taxonomies, expandable table rows before `role="treegrid"` for tabular hierarchies and keeping canonical ancestor-collapsing storage outside Mangrove.
 - **1.1.4**, 2026-11-27 ([#1536](https://github.com/unisdr/undrr-mangrove/issues/1536)): A linked row navigates from anywhere in its highlighted area. Clicking the blank padding of a linked row used to select the item without leaving the page. The link now fills the row, and on a linked parent the chevron stays a separate expand and collapse control. Rows without a link are unchanged.
   - A linked leaf calls `onSelect` once per click, Enter or Space, instead of two or three times.

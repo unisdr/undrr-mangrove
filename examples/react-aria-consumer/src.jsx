@@ -13,6 +13,7 @@ const themeOptions = [
   'irp',
   'mcr',
   'delta',
+  'delta-2027',
   'arise',
 ].map(brand => ({ value: brand, label: brand }));
 

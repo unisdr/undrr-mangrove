@@ -1,0 +1,292 @@
+{
+  "$description": "ARISE uses burgundy navigation and blue links and calls to action. Source: https://www.ariseglobalnetwork.org/ (December 2026).",
+  "$extensions": {
+    "org.undrr.mangrove": {
+      "brand": {
+        "id": "arise",
+        "extends": "undrr",
+        "title": "ARISE",
+        "selector": ".mg-theme-arise"
+      }
+    }
+  },
+  "theme": {
+    "loaded": {
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "output": {
+            "value": "arise",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "brand": {
+    "$extensions": {
+      "org.undrr.mangrove": {
+        "private": true
+      }
+    },
+    "burgundy": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5725490196078431, 0.11372549019607843, 0.17254901960784313
+        ]
+      }
+    },
+    "burgundy-dark": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43137254901960786, 0.08627450980392157, 0.12941176470588237
+        ]
+      }
+    }
+  },
+  "color": {
+    "interactive": {
+      "$description": "Keeps the inherited UNDRR blue for links, primary buttons and form controls.",
+      "$type": "color",
+      "$value": "{color.blue-900}"
+    },
+    "interactive-active": {
+      "$type": "color",
+      "$value": "{color.blue-700}"
+    },
+    "form-focus": {
+      "$type": "color",
+      "$value": "{color.interactive}"
+    },
+    "tag": {
+      "$type": "color",
+      "$value": "{brand.burgundy}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "resolve": "literal"
+        }
+      }
+    },
+    "tag--hover": {
+      "$type": "color",
+      "$value": "{brand.burgundy-dark}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "resolve": "literal"
+        }
+      }
+    },
+    "hero": {
+      "$type": "color",
+      "$value": "{brand.burgundy}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "resolve": "literal"
+        }
+      }
+    },
+    "hero-button-secondary-color": {
+      "$description": "Resolves the hero ink in the theme scope, before inheriting UNDRR blue.",
+      "$type": "color",
+      "$value": "{color.hero}"
+    },
+    "button-secondary-background": {
+      "$type": "color",
+      "$value": "{brand.burgundy}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "resolve": "literal"
+        }
+      }
+    },
+    "button-secondary-background--hover": {
+      "$type": "color",
+      "$value": "{brand.burgundy-dark}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "resolve": "literal"
+        }
+      }
+    },
+    "button-outline-secondary": {
+      "$type": "color",
+      "$value": "{color.button-secondary-background}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "literal"
+        }
+      }
+    },
+    "button-outline-secondary--hover": {
+      "$type": "color",
+      "$value": "{color.button-secondary-background--hover}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "literal"
+        }
+      }
+    },
+    "tabbar-background": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          {
+            "$ref": "#/brand/burgundy/$value/components/0"
+          },
+          {
+            "$ref": "#/brand/burgundy/$value/components/1"
+          },
+          {
+            "$ref": "#/brand/burgundy/$value/components/2"
+          }
+        ],
+        "alpha": 0.1
+      },
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "tab-background": {
+      "$type": "color",
+      "$value": "{brand.burgundy}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "tab-background--inactive": {
+      "$type": "color",
+      "$value": "{color.tabbar-background}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "literal"
+        }
+      }
+    },
+    "tab-background--hover": {
+      "$type": "color",
+      "$value": "{brand.burgundy-dark}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "tab-border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          {
+            "$ref": "#/brand/burgundy/$value/components/0"
+          },
+          {
+            "$ref": "#/brand/burgundy/$value/components/1"
+          },
+          {
+            "$ref": "#/brand/burgundy/$value/components/2"
+          }
+        ],
+        "alpha": 0.3
+      },
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "tab-border--hover": {
+      "$type": "color",
+      "$value": "{brand.burgundy-dark}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "tab-border--active": {
+      "$type": "color",
+      "$value": "{brand.burgundy}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function",
+          "resolve": "literal"
+        }
+      }
+    },
+    "text-tab": {
+      "$type": "color",
+      "$value": "{color.neutral-700}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function"
+        }
+      }
+    },
+    "text-tab--hover": {
+      "$type": "color",
+      "$value": "{color.neutral-0}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function"
+        }
+      }
+    },
+    "text-tab-active": {
+      "$type": "color",
+      "$value": "{color.neutral-0}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function"
+        }
+      }
+    }
+  },
+  "notice": {
+    "action-secondary": {
+      "$type": "color",
+      "$value": "{color.button-outline-secondary}",
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "format": "srgb-rgb-function"
+        }
+      }
+    }
+  },
+  "radius": {
+    "tag": {
+      "$type": "dimension",
+      "$value": "{spacing.50}"
+    },
+    "button": {
+      "$type": "dimension",
+      "$value": "{spacing.50}"
+    },
+    "form-input": {
+      "$type": "dimension",
+      "$value": "{spacing.50}"
+    },
+    "tab": {
+      "$extensions": {
+        "org.undrr.mangrove": {
+          "output": {
+            "value": "{spacing.50} {spacing.50} 0 0",
+            "type": "dimension"
+          }
+        }
+      }
+    }
+  }
+}

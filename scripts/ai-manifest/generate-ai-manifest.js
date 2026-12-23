@@ -101,6 +101,7 @@ const THEME_CSS = {
   mcr2030: `${CDN_BASE}/css/style-mcr.css`,
   irp: `${CDN_BASE}/css/style-irp.css`,
   delta: `${CDN_BASE}/css/style-delta.css`,
+  'delta-2027': `${CDN_BASE}/css/style-delta-2027.css`,
   arise: `${CDN_BASE}/css/style-arise.css`,
   all: `${CDN_BASE}/css/style-all.css`,
 };
@@ -818,7 +819,12 @@ const replaceVersion = obj =>
   JSON.parse(JSON.stringify(obj).replaceAll('{{version}}', pkg.version));
 
 const curatedData = replaceVersion(htmlExamples);
+// The v3 branch still builds with the last v2 package version. Resolve
+// preview CSS beside the manifest until the stable v3 CDN path exists.
+const previewTokens =
+  Number.parseInt(pkg.version, 10) < 3 || pkg.version.includes('-');
 const themeCss = replaceVersion(THEME_CSS);
+if (previewTokens) themeCss['delta-2027'] = './css/style-delta-2027.css';
 // ARISE is available in this preview before its first CDN release.
 const previewArise =
   pkg.version.startsWith('2.7.') || pkg.version.includes('-');
@@ -1217,8 +1223,14 @@ const manifestIds = new Set(Object.values(manifest.components).map(c => c.id));
 // Check curated data keys (component-data.js entries)
 const curatedKeys = Object.keys(curatedData);
 const unmatchedKeys = curatedKeys.filter(k => !manifestIds.has(k));
+// This review canvas composes existing components; it is not a new public API.
+const REVIEW_ONLY_IDS = new Set(['design-decisions-delta-2027']);
 const uncoveredIds = [...manifestIds].filter(
-  id => !curatedData[id] && !REQUIRES_REACT[id] && !id.startsWith('example-')
+  id =>
+    !curatedData[id] &&
+    !REQUIRES_REACT[id] &&
+    !id.startsWith('example-') &&
+    !REVIEW_ONLY_IDS.has(id)
 );
 
 if (unmatchedKeys.length > 0) {
@@ -1552,7 +1564,7 @@ const customPropertyCount = Object.values(customProperties.byComponent).reduce(
 
 // The --mg-* properties that are in neither tokens.json nor a component's
 // customProperties: global like a theme token, but declared straight in SCSS
-// rather than generated from tokens/*.yaml, so the dictionary never saw them.
+// rather than generated from tokens/*.tokens.json, so the dictionary never saw them.
 // Written out from the data rather than by hand, because naming only the
 // data-viz palette left 29 properties unsaid — including the five typography
 // roles that #1210 had just established as the public font API.
@@ -1990,7 +2002,7 @@ if (validateOnly) {
       `Validation failed: ${customProperties.unattributed.length} custom ` +
         'property(ies) belong to no component. Claim each in OWNERS in ' +
         'custom-properties.js, or — if it is a theme token — add it to a ' +
-        'tokens/*.yaml source so tokens.json documents it:'
+        'tokens/*.tokens.json source so tokens.json documents it:'
     );
     for (const name of customProperties.unattributed) {
       console.error(`  - ${name}`);
@@ -2389,9 +2401,16 @@ async function main() {
       changelogUrl: `${PUBLIC_REPO_BLOB_MAIN}CHANGELOG.md`,
       quickstart: {
         css: `<link rel="stylesheet" href="${themeCss.undrr}" />`,
-        cssThemes: previewArise
-          ? { ...themeCss, arise: '../css/style-arise.css' }
-          : themeCss,
+        cssThemes:
+          previewTokens || previewArise
+            ? {
+                ...themeCss,
+                ...(previewTokens && {
+                  'delta-2027': '../css/style-delta-2027.css',
+                }),
+                ...(previewArise && { arise: '../css/style-arise.css' }),
+              }
+            : themeCss,
       },
       requiredAssets: {
         _note:
@@ -2535,7 +2554,7 @@ ${DOCS_BASE}ai-components/utilities.json
 Theme token dictionary (~${tokensDict.totalTokens} tokens with type, format & wrapping metadata):
 ${DOCS_BASE}tokens.json
 
-This dictionary covers theme tokens only — the --mg-* properties the theme stylesheets define from the tokens/*.yaml sources. Component-scoped custom properties are public API but are not in it. They are in each component's own entry instead: ${customPropertyCount} properties across ${Object.keys(customProperties.byComponent).length} components, under \`customProperties\` in ai-components/{id}.json, each with its type, its resting value and what it does. The index says which components have them and how many. ${globalGroupsTotal} --mg-* properties are in neither list: they are global like a theme token, but declared straight in SCSS rather than generated from tokens/*.yaml, so the dictionary never saw them. ${globalGroupsCountPhrase} — ${globalGroupsSentence}. The dictionary's own \`scope\` field says the same thing.
+This dictionary covers theme tokens only — the --mg-* properties the theme stylesheets define from the tokens/*.tokens.json sources. Component-scoped custom properties are public API but are not in it. They are in each component's own entry instead: ${customPropertyCount} properties across ${Object.keys(customProperties.byComponent).length} components, under \`customProperties\` in ai-components/{id}.json, each with its type, its resting value and what it does. The index says which components have them and how many. ${globalGroupsTotal} --mg-* properties are in neither list: they are global like a theme token, but declared straight in SCSS rather than generated from tokens/*.tokens.json, so the dictionary never saw them. ${globalGroupsCountPhrase} — ${globalGroupsSentence}. The dictionary's own \`scope\` field says the same thing.
 
 Icons gallery:
 ${DOCS_BASE}?path=/docs/components-icons--docs
@@ -2561,6 +2580,7 @@ ${vanillaCount} of the ${indexEntries.length} components work as plain HTML with
    - MCR2030: ${themeCss.mcr2030}
    - IRP: ${themeCss.irp}
    - DELTA: ${themeCss.delta}
+   - Delta 2027: ${themeCss['delta-2027']}${previewTokens ? ' (preview, relative to this file)' : ''}
    - ARISE: ${themeCss.arise}
    - All themes in one bundle: ${themeCss.all}
 
@@ -2634,13 +2654,13 @@ Colour, spacing, radii and component tokens are CSS custom properties, so they a
 Where they come from:
 
 - Compiled theme token dictionary: ${DOCS_BASE}tokens.json — theme tokens only; see its \`scope\` field
-- \`tokens/mangrove.yaml\` — the brand-neutral base: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.yaml
-- \`tokens/undrr.yaml\`, \`preventionweb.yaml\`, \`irp.yaml\`, \`mcr.yaml\`, \`delta.yaml\`, \`arise.yaml\` — brand layers merged over the base, same directory.
+- \`tokens/mangrove.tokens.json\` — the brand-neutral base${previewTokens ? ' in the matching source checkout' : `: ${PUBLIC_REPO_RAW_MAIN}tokens/mangrove.tokens.json`}
+- \`tokens/undrr.tokens.json\`, \`preventionweb.tokens.json\`, \`irp.tokens.json\`, \`mcr.tokens.json\`, \`delta.tokens.json\`, \`delta-2027.tokens.json\`, \`arise.tokens.json\` — brand layers merged over the base, same directory.
 - \`stories/assets/scss/_tokens-data-viz.scss\` — the chart and map palette: ${PUBLIC_REPO_RAW_MAIN}stories/assets/scss/_tokens-data-viz.scss
 
-Those YAML files carry a \`$description\` on the tokens that need one, which is the reasoning behind the value. For automated and tooling integrations, fetch the machine-readable \`${DOCS_BASE}tokens.json\` dictionary which includes token types, formats, descriptions, and rgb() wrapping requirements.
+Those DTCG JSON files carry a \`$description\` on the tokens that need one, which is the reasoning behind the value. For automated and tooling integrations, fetch the machine-readable \`${DOCS_BASE}tokens.json\` dictionary which includes token types, formats, descriptions, and rgb() wrapping requirements.
 
-\`tokens.json\` is a THEME token dictionary. It lists the \`--mg-*\` properties the theme stylesheets define from the YAML sources, and nothing else. A component's own properties live in its manifest entry instead, under \`customProperties\` in \`ai-components/{id}.json\` — ${customPropertyCount} of them across ${Object.keys(customProperties.byComponent).length} components, each with what it does and the value it holds at rest. They come in two kinds: \`type: "default"\`, which a plain, unconditional rule already gives a value (\`--mg-empty-state-*\`, \`--mg-notice-*\`, \`--mg-status-label-*\`, \`--mg-tab-*\`), and \`type: "hook"\`, which nothing unconditional defines — either no rule at all, or only a modifier or a media query — so it holds its fallback until a wrapper, an inline style or a React prop sets it (\`--mg-switch-track-*\`, \`--mg-switch-size\`, \`--mg-card-border\`, \`--mg-icon-fg\`, \`--mg-cta-bg\`, \`--mg-legend-tick-pos\`, \`--mg-on-this-page-nav-offset\`, \`--mg-tree-guide-offset\`). A record with \`wrapInRgb: true\` takes sRGB channels (\`255 255 255\`) rather than a colour, the same way tokens.json marks \`format: "srgb-channels"\`; a hex or a keyword there makes the declaration invalid and it drops with no warning. Restyle a component by setting these, not by writing rules against its classes: a class rule of equal specificity replaces what the component draws, and several components build their geometry on a property whose value your rule would then be fighting.
+\`tokens.json\` is a THEME token dictionary. It lists the \`--mg-*\` properties the theme stylesheets define from the DTCG JSON sources, and nothing else. A component's own properties live in its manifest entry instead, under \`customProperties\` in \`ai-components/{id}.json\` — ${customPropertyCount} of them across ${Object.keys(customProperties.byComponent).length} components, each with what it does and the value it holds at rest. They come in two kinds: \`type: "default"\`, which a plain, unconditional rule already gives a value (\`--mg-empty-state-*\`, \`--mg-notice-*\`, \`--mg-status-label-*\`, \`--mg-tab-*\`), and \`type: "hook"\`, which nothing unconditional defines — either no rule at all, or only a modifier or a media query — so it holds its fallback until a wrapper, an inline style or a React prop sets it (\`--mg-switch-track-*\`, \`--mg-switch-size\`, \`--mg-card-border\`, \`--mg-icon-fg\`, \`--mg-cta-bg\`, \`--mg-legend-tick-pos\`, \`--mg-on-this-page-nav-offset\`, \`--mg-tree-guide-offset\`). A record with \`wrapInRgb: true\` takes sRGB channels (\`255 255 255\`) rather than a colour, the same way tokens.json marks \`format: "srgb-channels"\`; a hex or a keyword there makes the declaration invalid and it drops with no warning. Restyle a component by setting these, not by writing rules against its classes: a class rule of equal specificity replaces what the component draws, and several components build their geometry on a property whose value your rule would then be fighting.
 
 What you actually write against is the compiled result: the \`--mg-*\` custom properties in the theme stylesheets above.
 
@@ -2661,7 +2681,7 @@ ${tokensDict.wrappingRules.exceptions.length ? tokensDict.wrappingRules.exceptio
 
 **2. Focus rings.** \`--mg-color-focus-ring\` is the ring colour (deliberately not a brand colour: a brand-coloured ring vanishes against the brand's own filled surfaces). \`--mg-color-focus-ring-inverse\` is for a ring painted on an already-dark surface — a button on a filled hero banner, the dark Card variants. Geometry is \`--mg-focus-ring-width\`, \`-offset\` and \`-radius\`. Components should \`@include mg-focus-ring;\` or \`@include mg-focus-ring-inset;\` (\`stories/assets/scss/_mixins.scss\`) rather than hand-rolling an outline: the mixin draws two bands so the indicator is legible on any surface, and keeps the ring as an \`outline\` so it survives forced-colors mode.
 
-**3. Sendai Framework colours.** \`--mg-sendai-target-a\` through \`-g\` are the seven Sendai targets, with matching \`--mg-sendai-on-target-*\` label colours (Target C is the one that takes a dark label). \`--mg-dataviz-*\` carries the chart palette: \`categorical\` for unordered series, \`sequential\` for ordered magnitude, \`sendai-*\` for the ten-stop target ramps, plus chart chrome. Do not mix those three jobs.
+**3. Sendai Framework colours.** \`--mg-sendai-target-a\` through \`-g\` are the seven Sendai targets, with matching \`--mg-sendai-on-target-*\` label colours (Target C is the one that takes a dark label). \`--mg-dataviz-*\` carries the chart palette: \`categorical\` for unordered series, \`sequential\` for ordered magnitude (lower stops are lighter: \`-1\` and \`-50\` are the lightest; 2.x numbered the blue and magenta ramps the other way), \`sendai-*\` for the ten-stop target ramps, plus chart chrome. For chart code that must work under every theme, use the shared roles \`--mg-semantic-chart-category-1\`…\`-3\` and \`--mg-semantic-chart-magnitude-1\`…\`-5\` instead: every theme defines them, and they are complete colours, so use them as \`var(--mg-semantic-chart-magnitude-1)\` without \`rgb()\`. Do not mix those three jobs.
 
 **4. Deprecated: \`--sendai-red|orange|purple|turquoise\`** and their \`.mg-u-background-color--sendai-*\` / \`.mg-u-color--sendai-*\` utility classes. Named by colour rather than by Sendai meaning, three of the seven targets have no counterpart, and they are scheduled for removal in 2.1. Do not emit them in new code — use \`--mg-sendai-target-*\` for target semantics or the \`--mg-color-*\` palette for a plain accent.
 

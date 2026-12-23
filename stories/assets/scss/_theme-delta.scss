@@ -1,8 +1,8 @@
 // Delta Resilience theme — runtime CSS custom property overrides.
 // Applied when .mg-theme-delta is present on <body> or a wrapping element.
 // ---------------------------------------------------------------------
-// Every token in this block is generated from tokens/delta.yaml, merged over
-// tokens/mangrove.yaml and tokens/undrr.yaml.
+// Every token in this block is generated from tokens/delta.tokens.json, merged over
+// tokens/mangrove.tokens.json and tokens/undrr.tokens.json.
 @use "generated/tokens-delta" as *;
 @use "tokens-tabs" as *;
 @use "control-tokens" as *;

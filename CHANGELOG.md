@@ -4,6 +4,11 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+- **Delta 2027 theme:** Added an opt-in theme with its own stylesheet and selector, a light green success icon on dark notifications and colour scales for charts and maps. Mangrove and Delta 2027 share [semantic token roles](docs/proposals/delta-token-exchange.md) with brand-specific values. See [theme usage](docs/DELTA-2027.md).
+- **Token source format:** Migrated the seven authored brand sources, including ARISE, from custom YAML to typed DTCG JSON (`tokens/*.tokens.json`). The generator now rejects a `.yaml` file in `tokens/` instead of building it. Mangrove-specific CSS/Sass output rules live in the `org.undrr.mangrove` extension. Existing CSS names, theme selectors and compiled appearance remain the compatibility target. See [the source guide](docs/DESIGN-TOKENS.md) and [#1495](https://github.com/unisdr/undrr-mangrove/issues/1495).
+
+- **Shared chart roles.** `--mg-semantic-chart-category-1` to `-3` and `--mg-semantic-chart-magnitude-1` to `-5` are now defined in every theme, not only Delta 2027, so chart code written against them works under any brand. Mangrove's themes point them at the existing chart palette; Delta 2027 keeps its own colours. They are CSS-only and not part of the exported DTCG token files. See [shared chart roles](docs/DATA-VISUALIZATION.md#shared-chart-roles-for-multi-theme-applications).
+- **Breaking: sequential chart colours run light to dark.** `--mg-dataviz-sequential-blue-1` to `-5` and `--mg-dataviz-sequential-magenta-1` to `-5` are reversed, so `-1` is now the lightest stop and `-5` the darkest. This matches the direction of DELTA's `chart-magnitude-1` to `-5` and Mangrove's map ramp (`-50` lightest, `-900` darkest). The colours are unchanged. If you map low values to `-1` expecting the darkest colour, swap your stop numbers (`-1` ↔ `-5`, `-2` ↔ `-4`). No Mangrove component reads these tokens; apps that read them by stop number must swap. See the [3.0 upgrade notes](docs/RELEASE-3.0.md#sequential-chart-colours-run-light-to-dark). ([#1597](https://github.com/unisdr/undrr-mangrove/pull/1597))
 - **Breaking: required fields say "(required)".** TextInput, Textarea, Select and ComboBox now show a localised "(required)" text marker in the label instead of the red asterisk, and no longer add `mg-form-label--required` or `mg-combobox__label--required`. FormAction shows the marker when its control has `required` or `aria-required="true"`. Fields can opt in to "(optional)" on mostly mandatory forms, a single Checkbox and FormGroup's legend take the same markers, and a form where every field is required uses `mg-form--all-required` with one "All fields are required." note instead of markers. React fields and FormAction select the marker language with `uiLang`. Hand-written and Drupal labels with only `.mg-form-label--required` still show the asterisk, deprecated through 3.x. To adopt the marker, render `<span class="mg-form-label__required" aria-hidden="true">(required)</span>` in the label, keeping `aria-hidden` only when the control has `required` or `aria-required="true"`. See [Required and optional fields](docs/FORM-REQUIRED-FIELDS.md) for the Drupal template changes. ([#1590](https://github.com/unisdr/undrr-mangrove/issues/1590))
 - **Darker form help text.** `.mg-form-help` and the new "(required)" and "(optional)" markers use `neutral-600` (`#4d4d4d`) instead of `neutral-500` (`#666666`). The lighter grey passed WCAG 2 but fell under Mangrove's perceptual body-text threshold on every tinted form surface: the FormGroup tint, a blue-50 section and the soft CTA washes. Help text already ships in 2.x forms, so this is visible on existing pages: TextInput, Textarea, Select, Checkbox (the switch pending note), FormGroup, FormAction, the QuizQuestion no-JavaScript note and the SyndicationSearchWidget export panel. ComboBox already used `neutral-600`. Placeholder text keeps `neutral-500`. ([#1605](https://github.com/unisdr/undrr-mangrove/pull/1605))
 - **Breaking, pending the Drupal migration:** Retired the FontAwesome icon-font fallback, `fa-*` aliases (including `.fa-before` and `.fa-2x`), React `fa-*` icon names, `$mgIconFontPath` and the published `fonts/mangrove-icon-set/` assets. SVG icons continue through `mg-icon-*`. This must ship in a release that explicitly announces the breaking change, after [undrr/web-backlog#3185](https://gitlab.com/undrr/web-backlog/-/issues/3185) is deployed and verified in production. See [migration and release gate](docs/ICON-FONT-RETIREMENT.md) and [unisdr/undrr-mangrove#906](https://github.com/unisdr/undrr-mangrove/issues/906).
@@ -60,7 +65,10 @@ Mangrove 2.7.0 adds a searchable React ComboBox and standalone brand tokens. It 
 After the separate shared-web-assets production deployment, use the versioned stylesheet.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.7.0/css/style.css" />
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.7.0/css/style.css"
+/>
 ```
 
 ## 2.6.1, 2026-12-08
@@ -89,7 +97,10 @@ Mangrove 2.6.1 fixes ARISE search card URLs and makes linked Tree rows easier to
 Use matching 2.6.1 CSS and JavaScript after the shared-web-assets production deployment.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.1/css/style.css" />
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.6.1/css/style.css"
+/>
 ```
 
 ## 2.6.0, 2026-11-26
@@ -113,7 +124,10 @@ Mangrove 2.6 introduces disclosure navigation in MegaMenu and improves article l
 Use matching 2.6.0 CSS and JavaScript after the shared-web-assets production deployment.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.6.0/css/style.css" />
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.6.0/css/style.css"
+/>
 ```
 
 ## 2.5.0, 2026-11-13
@@ -266,7 +280,10 @@ Mangrove 2.3 brings existing interface translations into production components, 
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and module paths before upgrading consumers.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.3.0/css/style.css">
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.3.0/css/style.css"
+/>
 ```
 
 ### Repository maintenance
@@ -317,7 +334,10 @@ Mangrove 2.2 improves card presentation and adds experimental content patterns f
 The versioned paths become available after npm publication and the shared-web-assets production deployment. Verify the CSS version banner and newly published module paths before upgrading consumers.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.2.0/css/style.css">
+<link
+  rel="stylesheet"
+  href="https://assets.undrr.org/mangrove/2.2.0/css/style.css"
+/>
 ```
 
 ### Repository maintenance

@@ -18,16 +18,16 @@ export const FALLBACKS = {
   '--mg-dataviz-categorical-5': '105 83 215',
   '--mg-dataviz-categorical-6': '72 129 82',
   '--mg-dataviz-categorical-7': '152 64 137',
-  '--mg-dataviz-sequential-blue-1': '0 79 145',
-  '--mg-dataviz-sequential-blue-2': '16 108 184',
+  '--mg-dataviz-sequential-blue-1': '221 232 240',
+  '--mg-dataviz-sequential-blue-2': '154 187 214',
   '--mg-dataviz-sequential-blue-3': '96 147 189',
-  '--mg-dataviz-sequential-blue-4': '154 187 214',
-  '--mg-dataviz-sequential-blue-5': '221 232 240',
-  '--mg-dataviz-sequential-magenta-1': '173 102 161',
-  '--mg-dataviz-sequential-magenta-2': '189 132 179',
+  '--mg-dataviz-sequential-blue-4': '16 108 184',
+  '--mg-dataviz-sequential-blue-5': '0 79 145',
+  '--mg-dataviz-sequential-magenta-1': '245 236 243',
+  '--mg-dataviz-sequential-magenta-2': '229 206 225',
   '--mg-dataviz-sequential-magenta-3': '214 179 208',
-  '--mg-dataviz-sequential-magenta-4': '229 206 225',
-  '--mg-dataviz-sequential-magenta-5': '245 236 243',
+  '--mg-dataviz-sequential-magenta-4': '189 132 179',
+  '--mg-dataviz-sequential-magenta-5': '173 102 161',
   '--mg-dataviz-sequential-map-900': '8 21 21',
   '--mg-dataviz-sequential-map-800': '16 41 42',
   '--mg-dataviz-sequential-map-700': '25 62 62',
@@ -304,25 +304,42 @@ white) needs black text; every other slot clears 4.5:1 with white.
 ## Sequential
 
 All three ramps are monotonic in relative luminance, so the ordering survives
-greyscale printing and every dichromacy.
+greyscale printing and every dichromacy. Lower stops are lighter and carry
+lower values: `-1` is the lightest of the five-stop ramps, and `-50` the
+lightest of the map ramp. DELTA's `chart-magnitude-1` to `-5` follow the same
+order.
+
+**Changed in 3.0:** the blue and magenta ramps were reversed. In 2.x, `-1` was
+the darkest stop. The colours are the same, so swap `-1` and `-5`, and `-2` and
+`-4`. See the
+[3.0 upgrade notes](https://github.com/unisdr/undrr-mangrove/blob/release/3.0/docs/RELEASE-3.0.md#sequential-chart-colours-run-light-to-dark).
 
 <Ramp
   label="Blue (DELTA cerulean): 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-blue-${i}`)}
-  note="Verbatim from the DELTA chart component. Five stops. If a chart needs more classes, bin the data to five or use the map ramp. Do not interpolate."
+  note="The DELTA chart component's colours, listed lightest first (DELTA's code lists them darkest first). Five stops. If a chart needs more classes, bin the data to five or use the map ramp. Do not interpolate."
 />
 
 <Ramp
   label="Magenta (DELTA violet): 5 stops"
   tokens={[1, 2, 3, 4, 5].map(i => `--mg-dataviz-sequential-magenta-${i}`)}
-  note="These five stops are exactly stops 6–10 of the Figma Target B ramp: the second DELTA chart scheme is the light half of 'Human Direct Effects' reused generically. Its darkest stop is only 4.04:1 on white, so it cannot carry white text at any stop."
+  note="These are the same five colours as --mg-dataviz-sendai-b-50 to -400, the light half of the Figma Target B ramp: the second DELTA chart scheme is the light half of 'Human Direct Effects' reused generically. Its darkest stop is only 4.04:1 on white, so it cannot carry white text at any stop."
 />
 
 <Ramp
   label="Map: 10 stops"
-  tokens={rampTokens('--mg-dataviz-sequential-map', TEN)}
+  tokens={rampTokens('--mg-dataviz-sequential-map', [...TEN].reverse())}
   note="The documented choropleth scale from the Figma 'Map Colours' board."
 />
+
+## Shared chart roles
+
+For chart code that runs under more than one theme, every theme defines
+`--mg-semantic-chart-category-1` to `-3` and `--mg-semantic-chart-magnitude-1`
+to `-5`. In Mangrove's themes they point at categorical slots 1 to 3 and the
+blue ramp above. Delta 2027 sets its own colours. They hold complete colours,
+so use `var(--mg-semantic-chart-magnitude-1)` without `rgb()`. See the
+[data visualization guide](https://github.com/unisdr/undrr-mangrove/blob/release/3.0/docs/DATA-VISUALIZATION.md#shared-chart-roles-for-multi-theme-applications).
 
 ## Sendai target ramps
 
