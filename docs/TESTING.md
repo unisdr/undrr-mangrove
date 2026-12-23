@@ -160,8 +160,10 @@ worktrees. Only one of them can hold port 6099. A second `serve-storybook`
 exits on `EADDRINUSE`, which a backgrounded `&` hides, and a gate then tests
 the other checkout's build: it passes on the wrong code, or times out when
 that checkout rebuilds or stops its server. A gate run without its
-`*_STORYBOOK_URL` now asks the server on 6099 which directory it serves, and
-exits with an explanation if that is not in this checkout. Set the variable to
+`*_STORYBOOK_URL` now asks the server on 6099 which checkout it was started
+from and which directory it serves, and exits with an explanation unless both
+are this checkout. A worktree under `.claude/worktrees/` counts as a separate
+checkout, even though it sits inside the main one. Set the variable to
 test another server on purpose, such as `yarn storybook` on 6006 or a preview
 deployment.
 

@@ -26,7 +26,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
-import { repoRoot, servedRoot } from './lib/storybook-gate-url.mjs';
+import { repoRoot, serverIdentity } from './lib/storybook-gate-url.mjs';
 
 /** Gates in the order CI runs them: Yarn script suffix → URL variable. */
 const GATES = {
@@ -83,9 +83,23 @@ let child = null;
 const server = spawn(
   process.execPath,
   [path.join(repoRoot, 'scripts', 'serve-storybook.mjs'), root, '0'],
-  { cwd: repoRoot, stdio: ['ignore', 'pipe', 'inherit'] }
+  {
+    cwd: repoRoot,
+    env: { ...process.env, SERVE_STORYBOOK_EXIT_WITH_STDIN: '1' },
+    // The open stdin pipe ties the server's life to this process: see
+    // serve-storybook.mjs.
+    stdio: ['pipe', 'pipe', 'inherit'],
+  }
 );
 const serverExit = new Promise(resolve => server.once('exit', resolve));
+// Last resort for an uncaught error or a bare process.exit(): signal the
+// server and any running gate synchronously on the way out.
+process.once('exit', () => {
+  child?.kill('SIGTERM');
+  if (server.exitCode === null && server.signalCode === null) {
+    server.kill('SIGTERM');
+  }
+});
 
 /**
  * Stop the server and any running gate, then exit.
@@ -103,6 +117,7 @@ const finish = async code => {
 };
 process.once('SIGINT', () => finish(130));
 process.once('SIGTERM', () => finish(143));
+process.once('SIGHUP', () => finish(129));
 
 // The server prints its startup line once it is listening, so there is
 // nothing to poll: either that line arrives or the server exits first.
@@ -127,9 +142,11 @@ if (!base) {
 }
 
 try {
-  const served = await servedRoot(base);
-  if (served !== fs.realpathSync(root)) {
-    throw new Error(`${base} serves ${served}, not ${root}.`);
+  const { root: served, checkout } = await serverIdentity(base);
+  if (served !== fs.realpathSync(root) || checkout !== repoRoot) {
+    throw new Error(
+      `${base} serves ${served} from ${checkout}, not ${root} from ${repoRoot}.`
+    );
   }
   const index = await fetch(new URL('index.json', `${base}/`));
   if (!index.ok) {

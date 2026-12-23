@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { IDENTITY_PATH } from './lib/storybook-gate-url.mjs';
+import { IDENTITY_PATH, repoRoot } from './lib/storybook-gate-url.mjs';
 
 const root = path.resolve(process.argv[2] || 'docs-build-temp');
 const port = Number(process.argv[3] ?? 6099);
@@ -95,7 +95,11 @@ const server = http.createServer((request, response) => {
         'Cache-Control': 'no-store',
       });
       // realpath, so a symlinked checkout compares equal to its real path.
-      response.end(JSON.stringify({ root: fs.realpathSync(root) }));
+      // `checkout` is this script's own checkout: the served directory alone
+      // cannot tell a worktree nested in a checkout from the checkout itself.
+      response.end(
+        JSON.stringify({ root: fs.realpathSync(root), checkout: repoRoot })
+      );
       return;
     }
     let file = path.join(root, requested);
@@ -171,6 +175,16 @@ process.on('uncaughtException', error => {
   console.error(`serve-storybook: fatal: ${error.stack || error.message}`);
   process.exit(1);
 });
+
+// scripts/run-storybook-gates.mjs keeps this server's stdin open and sets
+// SERVE_STORYBOOK_EXIT_WITH_STDIN. If the runner dies without cleaning up,
+// even from SIGKILL, the pipe closes and the server follows it instead of
+// holding a port and a stale build for the rest of the session.
+if (process.env.SERVE_STORYBOOK_EXIT_WITH_STDIN === '1') {
+  process.stdin.on('end', () => process.exit(0));
+  process.stdin.on('error', () => process.exit(0));
+  process.stdin.resume();
+}
 
 server.listen(port, () => {
   // scripts/run-storybook-gates.mjs reads the port from this line.

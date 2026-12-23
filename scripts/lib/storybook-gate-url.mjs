@@ -28,17 +28,27 @@ export const repoRoot = fs.realpathSync(
 );
 
 /**
- * Ask a serve-storybook server which directory it serves.
+ * The identity a serve-storybook server reports.
+ *
+ * @typedef {object} ServerIdentity
+ * @property {string} root - The directory it serves, as a real path.
+ * @property {string} checkout - The checkout its serve-storybook.mjs belongs
+ *   to, as a real path.
+ */
+
+/**
+ * Ask a serve-storybook server which checkout it belongs to and which
+ * directory it serves.
  *
  * @param {string} base - The server's base URL.
- * @returns {Promise<string>} The served directory, as a real path.
+ * @returns {Promise<ServerIdentity>} The server's identity.
  * @throws {Error} When nothing answers, or the answer is not serve-storybook's.
  */
-export async function servedRoot(base) {
-  const identity = new URL(IDENTITY_PATH, `${base.replace(/\/$/, '')}/`);
+export async function serverIdentity(base) {
+  const identityUrl = new URL(IDENTITY_PATH, `${base.replace(/\/$/, '')}/`);
   let response;
   try {
-    response = await fetch(identity);
+    response = await fetch(identityUrl);
   } catch (error) {
     throw new Error(
       `nothing answered at ${base} (${error.cause?.code || error.message}).`
@@ -46,12 +56,23 @@ export async function servedRoot(base) {
   }
   if (!response.ok) {
     throw new Error(
-      `${base} answered ${identity.pathname} with HTTP ${response.status}, so ` +
+      `${base} answered ${identityUrl.pathname} with HTTP ${response.status}, so ` +
         'it is not this version of scripts/serve-storybook.mjs.'
     );
   }
-  const { root } = await response.json();
-  return root;
+  let identity;
+  try {
+    identity = await response.json();
+  } catch {
+    identity = null;
+  }
+  if (typeof identity?.root !== 'string') {
+    throw new Error(
+      `${base} answered ${IDENTITY_PATH} without a served directory, so it ` +
+        'is not this version of scripts/serve-storybook.mjs.'
+    );
+  }
+  return identity;
 }
 
 /**
@@ -67,23 +88,27 @@ export async function storybookGateUrl(
 ) {
   if (process.env[variable]) return process.env[variable];
 
-  let root;
+  let identity = null;
   try {
-    root = await servedRoot(fallback);
+    identity = await serverIdentity(fallback);
   } catch (error) {
-    root = null;
     console.error(`${variable} is unset and ${error.message}`);
   }
+  // Compare the checkout as well as the directory. A worktree under
+  // .claude/worktrees/ sits inside the main checkout, so a prefix test on the
+  // served directory alone accepts a worktree's server from the main one.
+  const { root, checkout } = identity ?? {};
   if (
-    root &&
+    checkout === repoRoot &&
     (root === repoRoot || root.startsWith(`${repoRoot}${path.sep}`))
   ) {
     return fallback;
   }
-  if (root) {
+  if (identity) {
     console.error(
-      `${variable} is unset and ${fallback} serves ${root}, which is not in ` +
-        `this checkout (${repoRoot}).`
+      `${variable} is unset and ${fallback} serves ${root} from the ` +
+        `checkout at ${checkout ?? 'an unknown path'}, not this checkout ` +
+        `(${repoRoot}).`
     );
   }
   console.error(

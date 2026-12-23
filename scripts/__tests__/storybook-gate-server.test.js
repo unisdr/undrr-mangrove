@@ -24,11 +24,12 @@ const servers = [];
  *
  * @param {string} dir - Directory to serve.
  * @param {number|string} port - Port to ask for.
+ * @param {string} [script] - The serve-storybook.mjs to run.
  * @returns {Promise<string>} The announced base URL.
  */
-const serve = (dir, port = 0) =>
+const serve = (dir, port = 0, script = serveScript) =>
   new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [serveScript, dir, String(port)], {
+    const child = spawn(process.execPath, [script, dir, String(port)], {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     servers.push(child);
@@ -46,15 +47,16 @@ const serve = (dir, port = 0) =>
  *
  * @param {string} fallback - The gate's default URL.
  * @param {object} [env] - Extra environment variables.
+ * @param {string} [module] - The storybook-gate-url.mjs to import.
  * @returns {import('child_process').SpawnSyncReturns<string>}
  */
-const resolveGateUrl = (fallback, env = {}) =>
+const resolveGateUrl = (fallback, env = {}, module = helper) =>
   spawnSync(
     process.execPath,
     [
       '--input-type=module',
       '-e',
-      `import { storybookGateUrl } from ${JSON.stringify(helper)};
+      `import { storybookGateUrl } from ${JSON.stringify(module)};
        console.log(await storybookGateUrl('PROBE_STORYBOOK_URL', ${JSON.stringify(fallback)}));`,
     ],
     {
@@ -81,7 +83,7 @@ test('port 0 serves on a free port and reports the directory it serves', async (
   expect(base).not.toMatch(/:0$/);
   const response = await fetch(`${base}/__serve-storybook.json`);
   expect(response.headers.get('cache-control')).toBe('no-store');
-  expect(await response.json()).toEqual({ root: outside });
+  expect(await response.json()).toEqual({ root: outside, checkout: repoRoot });
 });
 
 test('a taken port fails loudly and names the way out', async () => {
@@ -99,8 +101,55 @@ test("a gate's default URL is refused when it serves another checkout", async ()
   const base = await serve(outside);
   const result = resolveGateUrl(base);
   expect(result.status).toBe(1);
-  expect(result.stderr).toContain(`serves ${outside}, which is not in`);
+  expect(result.stderr).toContain(`serves ${outside} from the checkout at`);
   expect(result.stdout).toBe('');
+});
+
+test("a gate's default URL is refused when a nested worktree's server serves it", async () => {
+  // .claude/worktrees/<name> sits inside the main checkout, so its build
+  // directory is a path inside the main checkout too. Copy the server and
+  // its helper into such a worktree, serve its build from there, and ask
+  // from the outer checkout.
+  const copy = checkout => {
+    fs.mkdirSync(path.join(checkout, 'scripts', 'lib'), { recursive: true });
+    fs.copyFileSync(
+      serveScript,
+      path.join(checkout, 'scripts', 'serve-storybook.mjs')
+    );
+    fs.copyFileSync(
+      helper,
+      path.join(checkout, 'scripts', 'lib', 'storybook-gate-url.mjs')
+    );
+  };
+  const nested = path.join(outside, '.claude', 'worktrees', 'other');
+  copy(outside);
+  copy(nested);
+  const build = path.join(nested, 'docs-build-temp');
+  fs.mkdirSync(build);
+  const base = await serve(
+    build,
+    0,
+    path.join(nested, 'scripts', 'serve-storybook.mjs')
+  );
+  const result = resolveGateUrl(
+    base,
+    {},
+    path.join(outside, 'scripts', 'lib', 'storybook-gate-url.mjs')
+  );
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(`from the checkout at ${nested}`);
+});
+
+test('a server started by the runner exits when the runner dies', async () => {
+  const child = spawn(process.execPath, [serveScript, outside, '0'], {
+    env: { ...process.env, SERVE_STORYBOOK_EXIT_WITH_STDIN: '1' },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  servers.push(child);
+  await new Promise(resolve => child.stdout.once('data', resolve));
+  const exited = new Promise(resolve => child.once('exit', resolve));
+  child.stdin.end();
+  await expect(exited).resolves.toBe(0);
 });
 
 test("a gate's default URL is used when it serves this checkout", async () => {
