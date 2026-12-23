@@ -1,5 +1,8 @@
 /** @jest-environment node */
-const { checkDependencyVersions } = require('../lib/dependency-versions.cjs');
+const {
+  checkDependencyVersions,
+  checkPatchResolutions,
+} = require('../lib/dependency-versions.cjs');
 
 function fixture(entries = {}) {
   return Object.fromEntries(
@@ -57,4 +60,48 @@ test.each([
   expect(
     checkDependencyVersions(fixture({ [name]: ['10.6.1', '10.6.3'] }))
   ).toContain(`${name}: locked 10.6.1, 10.6.3; align with storybook 10.6.3.`);
+});
+
+describe('checkPatchResolutions', () => {
+  const patch =
+    'patch:storybook@npm%3A11.0.3#~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch';
+  const resolutions = { 'storybook@npm:11.0.3': patch, dompurify: '^3.5.1' };
+
+  test('accepts a patch that the lockfile applies', () => {
+    expect(
+      checkPatchResolutions(resolutions, {
+        [`storybook@${patch}`]: { version: '11.0.3' },
+        'dompurify@npm:3.5.1': { version: '3.5.1' },
+      })
+    ).toEqual([]);
+  });
+
+  test('accepts a patch descriptor inside a combined lockfile key', () => {
+    expect(
+      checkPatchResolutions(resolutions, {
+        [`storybook@npm:11.0.3, storybook@${patch}`]: { version: '11.0.3' },
+      })
+    ).toEqual([]);
+  });
+
+  test('rejects a patch dropped by a version update', () => {
+    expect(
+      checkPatchResolutions(resolutions, {
+        'storybook@npm:11.0.6': { version: '11.0.6' },
+      })
+    ).toEqual([
+      'storybook@npm:11.0.3: the patch ~/.yarn/patches/storybook-npm-11.0.3-bookmarked-controls.patch is no longer applied; storybook is locked at 11.0.6. Port the patch to that version or remove it deliberately.',
+    ]);
+  });
+
+  test('reads scoped package names', () => {
+    const scoped =
+      'patch:@storybook/react@npm%3A11.0.3#~/.yarn/patches/@storybook-react-npm-11.0.3-bookmarked-controls.patch';
+    expect(
+      checkPatchResolutions(
+        { '@storybook/react@npm:11.0.3': scoped },
+        { '@storybook/react@npm:11.0.6': { version: '11.0.6' } }
+      )[0]
+    ).toMatch(/^@storybook\/react@npm:11\.0\.3: .* locked at 11\.0\.6\./);
+  });
 });

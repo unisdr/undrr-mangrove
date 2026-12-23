@@ -49,4 +49,41 @@ function checkDependencyVersions(lock) {
   return errors;
 }
 
-module.exports = { checkDependencyVersions };
+/**
+ * Check that every `patch:` resolution in package.json is still applied.
+ *
+ * A resolution key names an exact descriptor, such as `storybook@npm:11.0.3`.
+ * When a dependency update moves the package to another version, nothing
+ * requests that descriptor any more: Yarn installs the new version unpatched
+ * without a warning. The Storybook bookmarked-controls patches were lost this
+ * way in #1602, which surfaced only as a browser gate timeout after a full
+ * build.
+ *
+ * @param {Record<string, string>} resolutions - package.json `resolutions`.
+ * @param {Record<string, {version?: string}>} lock - The parsed yarn.lock.
+ * @returns {string[]} One message per patch that no lockfile entry uses.
+ */
+function checkPatchResolutions(resolutions = {}, lock = {}) {
+  const descriptors = new Set(
+    Object.keys(lock).flatMap(key => key.split(/,\s*/))
+  );
+  const errors = [];
+  for (const [from, to] of Object.entries(resolutions)) {
+    if (typeof to !== 'string' || !to.startsWith('patch:')) continue;
+    const name = from.match(/^(@[^/]+\/[^@]+|[^@]+)/)?.[1];
+    if (!name || descriptors.has(`${name}@${to}`)) continue;
+    const locked = Object.entries(lock)
+      .filter(([key]) =>
+        key.split(/,\s*/).some(descriptor => descriptor.startsWith(`${name}@`))
+      )
+      .map(([, record]) => record?.version)
+      .filter(Boolean);
+    const patch = to.split('#')[1] || to;
+    errors.push(
+      `${from}: the patch ${patch} is no longer applied; ${name} is locked at ${[...new Set(locked)].sort().join(', ') || 'no version'}. Port the patch to that version or remove it deliberately.`
+    );
+  }
+  return errors;
+}
+
+module.exports = { checkDependencyVersions, checkPatchResolutions };
