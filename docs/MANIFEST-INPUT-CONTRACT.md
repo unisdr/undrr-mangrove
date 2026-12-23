@@ -16,9 +16,11 @@ Storybook build.
 Mangrove publishes with Storybook 11 server docgen and the `v: 1` envelope.
 CI checks the prop contracts and the published catalogue from that same build.
 Set `MANGROVE_DOCGEN_SERVER=false` to compare with the builder-docgen `v: 0`
-output. The two RC 0 Yarn patches preserve shared Controls URLs. Remove both
-patches when a Storybook release passes the bookmark regression checks without
-them ([#1531](https://github.com/unisdr/undrr-mangrove/issues/1531)).
+output. Two Yarn patches in `.yarn/patches/`, one for `storybook` and one for
+`@storybook/react`, preserve shared Controls URLs. They were written for RC 0
+and are now ported to 11.0.6. Remove both patches when a Storybook release
+passes the bookmark regression checks without them
+([#1531](https://github.com/unisdr/undrr-mangrove/issues/1531)).
 Each patch resolution names an exact Storybook version, so a version update
 drops the patches without a warning. `yarn check:dependencies` fails when that
 happens; port both patches to the new version in the same update.

@@ -1,8 +1,9 @@
 /** Theme loading, source-chunk and race checks against the production Storybook. */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.THEME_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('THEME_STORYBOOK_URL');
 const themes = [
   ['Global UNDRR Theme', 'rgb(0, 79, 145)'],
   ['PreventionWeb Theme', 'rgb(10, 105, 105)'],
