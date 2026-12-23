@@ -1,7 +1,7 @@
-diff --git a/dist/_browser-chunks/chunk-O7EWXBAZ.js b/dist/_browser-chunks/chunk-O7EWXBAZ.js
-index f3ec1f5c91970e60a58773b3db16748a42ad9525..01a29e28f20bd868d697e6cd2fe6fa5d2cc6de24 100644
---- a/dist/_browser-chunks/chunk-O7EWXBAZ.js
-+++ b/dist/_browser-chunks/chunk-O7EWXBAZ.js
+diff --git a/dist/_browser-chunks/chunk-J445AHGI.js b/dist/_browser-chunks/chunk-J445AHGI.js
+index 0a6babdc7c291bc03edf763930a379e977ae9236..5fcfa9682e5cc1d4c0345f0202d58cd999642796 100644
+--- a/dist/_browser-chunks/chunk-J445AHGI.js
++++ b/dist/_browser-chunks/chunk-J445AHGI.js
 @@ -430,7 +430,28 @@ var argTypesForValidation = (story) => globalThis.FEATURES?.docgenServer ? infer
    id: story.id,
    argTypes: story.argTypes,
@@ -137,10 +137,10 @@ index f3ec1f5c91970e60a58773b3db16748a42ad9525..01a29e28f20bd868d697e6cd2fe6fa5d
 -  registerService2 as registerService
 +  emitTransformCode
  };
-diff --git a/dist/preview/_chunks/runtime-qTb33YaL.js b/dist/preview/_chunks/runtime-qTb33YaL.js
-index 6654ab86c6427b8caf42a9c40c4db082634e3388..938f417b80adc1fd061195eadd3d330b660a074d 100644
---- a/dist/preview/_chunks/runtime-qTb33YaL.js
-+++ b/dist/preview/_chunks/runtime-qTb33YaL.js
+diff --git a/dist/preview/_chunks/runtime-Dw9XnsVG.js b/dist/preview/_chunks/runtime-Dw9XnsVG.js
+index 33a78c1b197d95091206df6669b3e77ab4f604af..f049f020be13dcb88844bf3a067df039b71daec4 100644
+--- a/dist/preview/_chunks/runtime-Dw9XnsVG.js
++++ b/dist/preview/_chunks/runtime-Dw9XnsVG.js
 @@ -1230,6 +1230,39 @@ function deleteUndefined(obj) {
  	Object.keys(obj).forEach((key) => obj[key] === void 0 && delete obj[key]);
  	return obj;
@@ -201,7 +201,7 @@ index 6654ab86c6427b8caf42a9c40c4db082634e3388..938f417b80adc1fd061195eadd3d330b
  		}
  		update(storyId, argsUpdate) {
  			if (!(storyId in this.argsByStoryId)) throw new Error(`No args known for ${storyId} -- has it been rendered yet?`);
-@@ -3993,6 +4027,7 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -4011,6 +4045,7 @@ var init_PreviewWithSelection = __esmMin((() => {
  	init_preview_errors();
  	init_tiny_invariant();
  	init_tags();
@@ -209,7 +209,7 @@ index 6654ab86c6427b8caf42a9c40c4db082634e3388..938f417b80adc1fd061195eadd3d330b
  	init_story_index_filters();
  	init_Preview();
  	init_embedMode();
-@@ -4157,7 +4192,13 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -4175,7 +4210,13 @@ var init_PreviewWithSelection = __esmMin((() => {
  			if (!this.storyStoreValue || !renderToCanvas) throw new CalledPreviewMethodBeforeInitializationError({ methodName: "renderSelection" });
  			const { selection } = this.selectionStore;
  			if (!selection) throw new Error("Cannot call renderSelection as no selection was made");
@@ -224,7 +224,7 @@ index 6654ab86c6427b8caf42a9c40c4db082634e3388..938f417b80adc1fd061195eadd3d330b
  			let entry;
  			try {
  				entry = await this.storyStoreValue.storyIdToEntry(storyId);
-@@ -4187,9 +4228,24 @@ var init_PreviewWithSelection = __esmMin((() => {
+@@ -4205,9 +4246,24 @@ var init_PreviewWithSelection = __esmMin((() => {
  				return;
  			}
  			const implementationChanged = !storyIdChanged && lastRender && !render.isEqual(lastRender);
