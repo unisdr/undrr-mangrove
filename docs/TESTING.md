@@ -146,11 +146,26 @@ the built site, its asset delivery and iframe integration:
 
 ```sh
 yarn build
-yarn serve-storybook                       # port 6099, in another terminal
-yarn test:search-selection-browser
-yarn test:motion-browser
-yarn test:rich-content-browser
+node scripts/run-storybook-gates.mjs                  # every gate, as in CI
+node scripts/run-storybook-gates.mjs storybook-html   # one or more gates
 ```
+
+The runner serves this checkout's `docs-build-temp` on a free port, checks
+that the server answering is the one it started, sets each gate's
+`*_STORYBOOK_URL` to it, and stops the server when the gates finish or one
+fails. CI runs the same script with `--dir _site`.
+
+Prefer it to `yarn serve-storybook &` on a machine with several checkouts or
+worktrees. Only one of them can hold port 6099. A second `serve-storybook`
+exits on `EADDRINUSE`, which a backgrounded `&` hides, and a gate then tests
+the other checkout's build: it passes on the wrong code, or times out when
+that checkout rebuilds or stops its server. A gate run without its
+`*_STORYBOOK_URL` now asks the server on 6099 which checkout it was started
+from and which directory it serves, and exits with an explanation unless both
+are this checkout. A worktree under `.claude/worktrees/` counts as a separate
+checkout, even though it sits inside the main one. Set the variable to
+test another server on purpose, such as `yarn storybook` on 6006 or a preview
+deployment.
 
 Port 6006 belongs to `yarn storybook`. The built-site server fails on
 `EADDRINUSE` so these gates cannot silently test a development server.
@@ -338,7 +353,7 @@ a regression from run-to-run variation.
 
 ## Motion and forced-colour browser gate
 
-After `yarn build`, serve the built Storybook with `yarn serve-storybook`, then run `yarn test:motion-browser`. For a development server, set `MOTION_STORYBOOK_URL=http://127.0.0.1:6006`. The gate uses the Chromium installed for the Storybook test runner and stops after six minutes.
+After `yarn build`, run `node scripts/run-storybook-gates.mjs motion-browser`. For a development server, set `MOTION_STORYBOOK_URL=http://127.0.0.1:6006`. The gate uses the Chromium installed for the Storybook test runner and stops after six minutes.
 
 Deterministic `Quality/Motion` fixtures cover Loader, ProgressBar, Gallery, MegaMenu, SyndicationSearchWidget, Drawer and Details. The gate emulates reduced motion, forced colours and both together **before mounting** each fixture, across all five brand themes at desktop LTR and 375px RTL. It checks loading shapes, normal-motion rotation, static labelled Loaders under reduced motion, static dashed indeterminate progress, explicit instant Gallery scrolling even with consumer smooth-scroll CSS, keyboard access and focus return, and visible menu destinations. Search states use local context fixtures with explicit complete/fail controls; media requests are local and external network requests are blocked.
 

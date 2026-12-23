@@ -46,10 +46,7 @@ is no new manager UI dependency.
 yarn test .storybook/__tests__/language.test.js --runInBand
 yarn build
 yarn validate-manifest
-yarn serve-storybook  # production build on 6099, in another terminal
-yarn test:storybook-direction
-yarn test:storybook-themes
-yarn test:storybook-html
+node scripts/run-storybook-gates.mjs storybook-direction storybook-themes storybook-html
 ```
 
 The direction gate drives the real manager menus and checks all seven supported
@@ -58,7 +55,7 @@ all five themes, cold docs-only links followed by toolbar changes, and inline
 docs canvases with an independent fixed-Arabic story override. Unsupported
 locale names use English language attributes without reading inherited object
 properties; absent or falsy locale globals normalize to English as before. Set
-`DIRECTION_STORYBOOK_URL` for another server or a deployment under a path prefix.
+`DIRECTION_STORYBOOK_URL` and run `yarn test:storybook-direction` for another server or a deployment under a path prefix.
 The gate runs in CI with the existing production browser checks.
 
 The production gate waits for inline story render phases to finish before

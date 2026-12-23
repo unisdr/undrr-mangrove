@@ -1,8 +1,9 @@
 /** Sticky Tab geometry, CMS enhancement and lifecycle gate against built CSS. */
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.TABS_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('TABS_STORYBOOK_URL');
 const themes = [
   'Global UNDRR Theme',
   'PreventionWeb Theme',
