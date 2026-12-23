@@ -19,6 +19,9 @@ Set `MANGROVE_DOCGEN_SERVER=false` to compare with the builder-docgen `v: 0`
 output. The two RC 0 Yarn patches preserve shared Controls URLs. Remove both
 patches when a Storybook release passes the bookmark regression checks without
 them ([#1531](https://github.com/unisdr/undrr-mangrove/issues/1531)).
+Each patch resolution names an exact Storybook version, so a version update
+drops the patches without a warning. `yarn check:dependencies` fails when that
+happens; port both patches to the new version in the same update.
 
 `yarn check:catalogue-baseline` compares every published component's props
 (type, optionality, default, description present) and example names with
