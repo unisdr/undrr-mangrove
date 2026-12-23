@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { rmSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { assemble } from './assemble-npm-package.mjs';
+import { storybookGateUrl } from './lib/storybook-gate-url.mjs';
 
-const base = process.env.HTML_STORYBOOK_URL || 'http://127.0.0.1:6099';
+const base = await storybookGateUrl('HTML_STORYBOOK_URL');
 const url = new URL(`${base.replace(/\/$/, '')}/`);
 url.searchParams.set('addonPanel', 'controls');
 const browser = await chromium.launch({ headless: true });

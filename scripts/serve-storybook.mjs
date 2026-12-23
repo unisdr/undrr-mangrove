@@ -5,15 +5,22 @@
  *
  * Usage: node scripts/serve-storybook.mjs [directory] [port]
  * The default port is 6099; 6006 belongs to the development Storybook.
+ * Port 0 asks the operating system for a free port; the startup line names
+ * the one it got. scripts/run-storybook-gates.mjs serves that way.
  * Fail on EADDRINUSE so a gate cannot silently test another checkout.
+ *
+ * GET /__serve-storybook.json answers with the directory being served, so a
+ * gate can tell this checkout's server from another checkout's on the same
+ * port. See scripts/lib/storybook-gate-url.mjs.
  */
 
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { IDENTITY_PATH } from './lib/storybook-gate-url.mjs';
 
 const root = path.resolve(process.argv[2] || 'docs-build-temp');
-const port = Number(process.argv[3] || 6099);
+const port = Number(process.argv[3] ?? 6099);
 
 const contentTypes = {
   '.css': 'text/css',
@@ -82,6 +89,15 @@ const server = http.createServer((request, response) => {
     // and in CI that cascaded into every remaining suite failing with no
     // explanation anywhere. See unisdr/undrr-mangrove#1244.
     const requested = decodeURIComponent(request.url.split('?')[0]);
+    if (requested === IDENTITY_PATH) {
+      response.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      // realpath, so a symlinked checkout compares equal to its real path.
+      response.end(JSON.stringify({ root: fs.realpathSync(root) }));
+      return;
+    }
     let file = path.join(root, requested);
 
     // Keep `..` in a request path from reaching outside the served build.
@@ -129,8 +145,22 @@ const server = http.createServer((request, response) => {
 // 1. CI backgrounds this script with `&`, so bash never sees that exit status:
 // the next step's `curl --retry-connrefused` then spent thirty seconds retrying
 // and reported a health-check timeout, naming the wrong cause.
+//
+// Exiting loudly is not enough on its own when something else already holds
+// the port: a backgrounded `&` hides this message, and a readiness check then
+// succeeds against the other server. With several checkouts on one machine
+// that server is usually another checkout's Storybook, so the gates test the
+// wrong build, and time out when that checkout rebuilds or stops its server.
 server.on('error', error => {
   console.error(`serve-storybook: ${error.message}`);
+  if (error.code === 'EADDRINUSE') {
+    console.error(
+      `serve-storybook: port ${port} is already in use, often by another ` +
+        "checkout's serve-storybook. Stop that server, or run " +
+        '`node scripts/run-storybook-gates.mjs`, which serves this ' +
+        'checkout on a free port.'
+    );
+  }
   process.exit(1);
 });
 
@@ -143,5 +173,8 @@ process.on('uncaughtException', error => {
 });
 
 server.listen(port, () => {
-  console.log(`serve-storybook: ${root} on http://127.0.0.1:${port}`);
+  // scripts/run-storybook-gates.mjs reads the port from this line.
+  console.log(
+    `serve-storybook: ${root} on http://127.0.0.1:${server.address().port}`
+  );
 });
