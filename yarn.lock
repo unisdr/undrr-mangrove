@@ -3944,6 +3944,31 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@storybook/react@patch:@storybook/react@npm%3A11.0.6#~/.yarn/patches/@storybook-react-npm-11.0.6-bookmarked-controls.patch":
+  version: 11.0.6
+  resolution: "@storybook/react@patch:@storybook/react@npm%3A11.0.6#~/.yarn/patches/@storybook-react-npm-11.0.6-bookmarked-controls.patch::version=11.0.6&hash=662562"
+  peerDependencies:
+    "@types/react": ^18.0.0 || ^19.0.0
+    "@types/react-dom": ^18.0.0 || ^19.0.0
+    react: ^18.0.0 || ^19.0.0
+    react-docgen: ^8.0.2
+    react-docgen-typescript: ^2.2.2
+    react-dom: ^18.0.0 || ^19.0.0
+    storybook: ^11.0.6
+    typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    "@types/react-dom":
+      optional: true
+    react-docgen:
+      optional: true
+    react-docgen-typescript:
+      optional: true
+  checksum: 10/adbab8d44094f7b0d06aa8db9ed41b40c7b70d7013bb6f8ea96a44cf9165b76e5c2e8e15e9e08eb330b424fb5a7cc10b9966e4856fb8ad32ced36aa7fbc6260e
+  languageName: node
+  linkType: hard
+
 "@swc/helpers@npm:^0.5.0":
   version: 0.5.24
   resolution: "@swc/helpers@npm:0.5.24"
@@ -13034,6 +13059,29 @@ __metadata:
   bin:
     storybook: ./dist/bin/dispatcher.js
   checksum: 10/2a29ed34934aa038f055c78f643edfb34d06f7fc0d3e514aa6ae04f96d41b4659b3d50fd59b5f7db911f48c0b9213e13a1cd0ac385d4df0646053f0d5a92ea6d
+  languageName: node
+  linkType: hard
+
+"storybook@patch:storybook@npm%3A11.0.6#~/.yarn/patches/storybook-npm-11.0.6-bookmarked-controls.patch":
+  version: 11.0.6
+  resolution: "storybook@patch:storybook@npm%3A11.0.6#~/.yarn/patches/storybook-npm-11.0.6-bookmarked-controls.patch::version=11.0.6&hash=f2b08c"
+  dependencies:
+    "@storybook/global": "npm:^5.0.0"
+    "@storybook/icons": "npm:^2.0.2"
+    esbuild: "npm:^0.18.0 || ^0.19.0 || ^0.20.0 || ^0.21.0 || ^0.22.0 || ^0.23.0 || ^0.24.0 || ^0.25.0 || ^0.26.0 || ^0.27.0 || ^0.28.0"
+    oxc-parser: "npm:^0.155.0"
+    oxc-resolver: "npm:11.21.2"
+  peerDependencies:
+    "@types/react": ^18.0.0 || ^19.0.0
+    prettier: ^2 || ^3
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+    prettier:
+      optional: true
+  bin:
+    storybook: ./dist/bin/dispatcher.js
+  checksum: 10/59d24e5998fa142eaa5fd289e63375f2ee81954e2c6601c8b6f471afe37088da83137d01e6af3f1cb83e5203e84167f582e11367140385e548fc9510f79ea353
   languageName: node
   linkType: hard
 
