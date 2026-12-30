@@ -19,6 +19,7 @@ Base URL: `https://assets.undrr.org/mangrove/{version}/`
 | MCR2030 | `/css/style-mcr.css` | mcr2030.undrr.org |
 | IRP | `/css/style-irp.css` | recovery.preventionweb.net |
 | DELTA Resilience | `/css/style-delta.css` | deltaresilience.org |
+| ARISE (from 2.8.0) | `/css/style-arise.css` | ariseglobalnetwork.org |
 | Gutenberg editor | `/css/style-gutenberg.css` | Drupal Gutenberg block previews |
 
 **Removed in 2.0.** The legacy variants kept pre-1.4 behavior (`html { font-size: 10px }`) for sites whose CSS depended on a 10px root. 2.0 assumes the browser-standard 16px root and deletes them, so these paths 404 under `mangrove/2.0.0` and later and are served only from the 1.x version folders:
@@ -33,14 +34,14 @@ Base URL: `https://assets.undrr.org/mangrove/{version}/`
 The DELTA Resilience theme never had a legacy variant. See the [v1.4 release notes](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/RELEASE-1.4.md#migration-root-font-size-change) for what they did and the [v2.0 release notes](https://github.com/PreventionWeb/undrr-mangrove/blob/main/docs/RELEASE-2.0.md) for the migration off them.
 
 ```html
-<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.7.0/css/style.css" />
+<link rel="stylesheet" href="https://assets.undrr.org/mangrove/2.8.0/css/style.css" />
 ```
 
 ### Standalone brand tokens
 
-Available from 2.7.0.
+Available from 2.7.0. The ARISE file is available from 2.8.0.
 
-For an application with its own styles, load one file from the package or the versioned CDN directory. Choose `css/tokens/mangrove.css` (UNDRR), `css/tokens/preventionweb.css`, `css/tokens/mcr.css`, `css/tokens/irp.css` or `css/tokens/delta.css`. Each file sets custom properties on the document root at zero specificity. It includes the brand palette, sizing, tab and control tokens, and text and UI font stacks. The host supplies fonts and component styles. Pages using a full theme already have these roles.
+For an application with its own styles, load one file from the package or the versioned CDN directory. Choose `css/tokens/mangrove.css` (UNDRR), `css/tokens/preventionweb.css`, `css/tokens/mcr.css`, `css/tokens/irp.css`, `css/tokens/delta.css` or `css/tokens/arise.css`. Each file sets custom properties on the document root at zero specificity. It includes the brand palette, sizing, tab and control tokens, and text and UI font stacks. The host supplies fonts and component styles. Pages using a full theme already have these roles.
 
 ```css
 @import "@undrr/undrr-mangrove/css/tokens/preventionweb.css";
@@ -94,7 +95,7 @@ That table is the complete list. **There is no `/js/main.js` and no combined bun
 
 ```html
 <script type="module">
-  import { mgTabs } from 'https://assets.undrr.org/mangrove/2.7.0/js/tabs.js';
+  import { mgTabs } from 'https://assets.undrr.org/mangrove/2.8.0/js/tabs.js';
   mgTabs();
 </script>
 ```
@@ -147,7 +148,7 @@ React 19 removed UMD builds. Use import maps with esm.sh:
   import { createRoot } from 'react-dom/client';
 
   const MegaMenuModule = await import(
-    'https://assets.undrr.org/mangrove/2.7.0/components/MegaMenu.js'
+    'https://assets.undrr.org/mangrove/2.8.0/components/MegaMenu.js'
   );
 
   let MegaMenu = MegaMenuModule?.default ?? MegaMenuModule;
@@ -223,7 +224,7 @@ Base URL: `https://assets.undrr.org/logos/`
 Pin exact versions:
 
 ```
-https://assets.undrr.org/mangrove/2.7.0/css/style.css
+https://assets.undrr.org/mangrove/2.8.0/css/style.css
 ```
 
 ### Latest (testing only)
