@@ -4,6 +4,39 @@ Mangrove grades every colour pair twice: **WCAG 2**, for continuity with every
 other tool in the ecosystem, and a **perceptual lightness measure on Oklab**,
 because WCAG 2 is not a reliable model of what people can read.
 
+## Choosing colours for text panels
+
+Choose a pair for the smallest text on the panel. A large heading and a
+paragraph share the **body text** requirement. Check the final colours after
+theme overrides, including the foreground. WCAG 2.2 AA requires 4.5:1 for
+body text and 3:1 for large text. Mangrove also checks perceptual contrast
+using Oklab, with minimum scores of 63 and 50 respectively.
+
+- **Recommended** pairs meet both body text thresholds.
+- **Restricted** pairs meet WCAG AA for body text but fall below Mangrove’s
+  perceptual threshold. Keep these out of body text presets. Follow the
+  palette guidance even when a pair meets both large text thresholds.
+- **Avoid** pairs in this table fail WCAG AA even for large text.
+
+| Background | Text | WCAG ratio | Perceptual score | Body text |
+| --- | --- | ---: | ---: | --- |
+| UNDRR and DELTA blue `#004f91` | White | 8.31:1 | 78.3 | Recommended |
+| PreventionWeb teal `#0a6969` | White | 6.49:1 | 73.7 | Recommended |
+| IRP blue `#0f78bf` | White | 4.71:1 | 64.6 | Recommended |
+| MCR2030 purple `#591a61` | White | 12.03:1 | 84.7 | Recommended |
+| Sendai purple `#962987` | White | 7.09:1 | 72.4 | Recommended |
+| Sendai turquoise `#00afae` | Black | 7.74:1 | 56.5 | Restricted |
+| Sendai orange `#eb752a` | Black | 7.11:1 | 57.4 | Restricted |
+| Sendai turquoise `#00afae` | White | 2.71:1 | 47.6 | Avoid |
+| Sendai orange `#eb752a` | White | 2.95:1 | 46.7 | Avoid |
+
+White means `#ffffff` and black means `#000000`. The two black pairs even
+meet the WCAG AAA ratio of 7:1 for body text. The restriction comes from
+Mangrove’s additional perceptual check. For a panel with a summary, use
+turquoise or orange as a decorative rule beside the copy. Keep text off
+[the orange accent](#the-orange-accent-carries-no-text) at every size.
+These recommendations leave all palette tokens available to consumers.
+
 ## Why not WCAG 2 alone
 
 WCAG 2 compares *relative luminance*, which is not perceptually uniform, so one
