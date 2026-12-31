@@ -18,7 +18,7 @@ CI checks the prop contracts and the published catalogue from that same build.
 Set `MANGROVE_DOCGEN_SERVER=false` to compare with the builder-docgen `v: 0`
 output. Two Yarn patches in `.yarn/patches/`, one for `storybook` and one for
 `@storybook/react`, preserve shared Controls URLs. They were written for RC 0
-and are now ported to 11.0.6. Remove both patches when a Storybook release
+and are now ported to 11.1.2. Remove both patches when a Storybook release
 passes the bookmark regression checks without them
 ([#1531](https://github.com/unisdr/undrr-mangrove/issues/1531)).
 Each patch resolution names an exact Storybook version, so a version update

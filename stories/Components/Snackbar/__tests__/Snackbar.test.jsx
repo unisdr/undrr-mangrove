@@ -734,6 +734,53 @@ describe('Snackbar', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       `${LABELS_AR.severityInfo} Info`
     );
+
+    rerender(
+      <Snackbar
+        {...defaultProps}
+        lang="ar"
+        severity="warning"
+        message="تنبيه"
+      />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      `${LABELS_AR.severityWarning} تنبيه`
+    );
+
+    rerender(
+      <Snackbar
+        {...defaultProps}
+        lang="ru"
+        severity="success"
+        message="Готово"
+      />
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      `${LABELS_RU.severitySuccess} Готово`
+    );
+
+    const severityKeys = [
+      'severityError',
+      'severityWarning',
+      'severityInfo',
+      'severitySuccess',
+    ];
+    for (const [catalogue, suffix] of [
+      [DEFAULT_SNACKBAR_LABELS, ':'],
+      [LABELS_AR, ':'],
+      [LABELS_ES, ':'],
+      [LABELS_FR, '\u00A0:'],
+      [LABELS_JA, '：'],
+      [LABELS_RU, ':'],
+      [LABELS_ZH, '：'],
+    ]) {
+      const values = severityKeys.map(key => catalogue[key]);
+      expect(new Set(values).size).toBe(severityKeys.length);
+      for (const value of values) {
+        expect(value).toMatch(new RegExp(`${suffix}$`));
+        expect(value.trim().length).toBeGreaterThan(suffix.length);
+      }
+    }
   });
 
   // --------------------------------------------------
