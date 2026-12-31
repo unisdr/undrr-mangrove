@@ -121,8 +121,9 @@ when the component is outside the PropTypes agreement check.
 Storybook 11's docgen server reads props through the TypeScript compiler. It
 reads typed JSDoc `@param` blocks and ignores PropTypes, so a component with
 PropTypes alone shows `any` types and false "required" flags in its props
-table. Write both: typed JSDoc for the docs, PropTypes for React 18's runtime
-warnings (unisdr/undrr-mangrove#1511).
+table. Write both: typed JSDoc for the docs, PropTypes for the published AI
+catalogue, which reads prop shapes and descriptions from them
+(unisdr/undrr-mangrove#1511).
 
 - `yarn jsdoc:draft <file> [ExportName]` prints a `@param` block drafted from
   the PropTypes. Reorder it to match the signature and review every line

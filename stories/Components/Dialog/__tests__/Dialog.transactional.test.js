@@ -788,3 +788,17 @@ describe('lifecycle', () => {
     expect(await axe(dialog())).toHaveNoViolations();
   });
 });
+
+test('a cancel from a control inside, such as a file picker, is not a close request', () => {
+  mgDialog();
+  click(trigger());
+  const asked = record();
+  const events = closed();
+  const input = document.querySelector('input');
+  input.dispatchEvent(new Event('cancel', { bubbles: true }));
+  input.dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
+  expect(asked).toHaveLength(0);
+  expect(dialog().open).toBe(true);
+  dialog().close();
+  expect(reasons(events)).toEqual(['native']);
+});

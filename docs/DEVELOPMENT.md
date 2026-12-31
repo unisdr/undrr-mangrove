@@ -123,6 +123,10 @@ the core version. Storybook's independently versioned `global` and `icons`
 support packages are exempt. Update each framework family together rather than
 leaving older nested copies in the lockfile.
 
+Run `yarn test:react-range` after `yarn build` if you change a peer range or how
+the component bundles are built. It renders every packaged component on the
+lowest React version in `peerDependencies`. CI runs it on each pull request.
+
 Before retaining a version-specific resolution, check that a dependency still
 requests that exact range. Removing an obsolete resolution should leave
 `yarn.lock` unchanged under `yarn install --immutable`.

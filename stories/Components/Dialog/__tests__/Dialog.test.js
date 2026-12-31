@@ -295,3 +295,17 @@ test('without ResizeObserver, normal-flow header remains the safe enhancement ba
   document.querySelector('[data-mg-dialog-close]').click();
   expect(document.documentElement.style.overflow).toBe('');
 });
+
+test('a cancel from a control inside, such as a file picker, is not an Escape', () => {
+  mgDialog();
+  trigger().click();
+  const closed = jest.fn();
+  document
+    .querySelector('[data-mg-dialog]')
+    .addEventListener('mg-dialog:close', event => closed(event.detail.reason));
+  document
+    .querySelector('input')
+    .dispatchEvent(new Event('cancel', { bubbles: true }));
+  dialog().close();
+  expect(closed.mock.calls).toEqual([['native']]);
+});
