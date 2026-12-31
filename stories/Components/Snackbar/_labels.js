@@ -1,8 +1,10 @@
 /** Runtime UI labels for Snackbar; shared by production and Storybook. */
 import { createLabelResolver } from '../../../src/i18n';
 
-// Non-English severity prefix strings are draft translations and need review
-// by native speakers before release.
+// Screen readers read the severity prefix immediately before the message. The
+// non-English prefixes have had a specialist-style pass by an AI model, checked
+// against Mangrove's other catalogues. They have not had native-speaker review
+// and are not certified translations.
 
 // ---------------------------------------------------------------------------
 // Spanish (es)
@@ -10,7 +12,6 @@ import { createLabelResolver } from '../../../src/i18n';
 export const LABELS_ES = {
   closeLabel: 'Cerrar',
   closeAriaLabel: 'Cerrar notificación',
-  // Draft translation pending native-speaker review
   severityError: 'Notificación de error:',
   severityWarning: 'Notificación de advertencia:',
   severityInfo: 'Notificación informativa:',
@@ -23,7 +24,6 @@ export const LABELS_ES = {
 export const LABELS_FR = {
   closeLabel: 'Fermer',
   closeAriaLabel: 'Fermer la notification',
-  // Draft translation pending native-speaker review
   severityError: "Notification d'erreur\u00A0:",
   severityWarning: "Notification d'avertissement\u00A0:",
   severityInfo: "Notification d'information\u00A0:",
@@ -36,7 +36,6 @@ export const LABELS_FR = {
 export const LABELS_JA = {
   closeLabel: '閉じる',
   closeAriaLabel: '通知を閉じる',
-  // Draft translation pending native-speaker review
   severityError: 'エラー通知：',
   severityWarning: '警告通知：',
   severityInfo: '情報通知：',
@@ -49,7 +48,6 @@ export const LABELS_JA = {
 export const LABELS_ZH = {
   closeLabel: '关闭',
   closeAriaLabel: '关闭通知',
-  // Draft translation pending native-speaker review
   severityError: '错误通知：',
   severityWarning: '警告通知：',
   severityInfo: '信息通知：',
@@ -62,11 +60,12 @@ export const LABELS_ZH = {
 export const LABELS_AR = {
   closeLabel: 'إغلاق',
   closeAriaLabel: 'إغلاق الإشعار',
-  // Draft translation pending native-speaker review
-  severityError: 'إشعار خطأ:',
-  severityWarning: 'إشعار تحذير:',
-  severityInfo: 'إشعار معلومات:',
-  severitySuccess: 'إشعار نجاح:',
+  // «إشعار خطأ» can be read as "wrong notification", like «رقم خطأ» (wrong
+  // number), so the error prefix says that there is an error.
+  severityError: 'إشعار بوجود خطأ:',
+  severityWarning: 'إشعار تحذيري:',
+  severityInfo: 'إشعار معلوماتي:',
+  severitySuccess: 'إشعار بنجاح العملية:',
 };
 
 // ---------------------------------------------------------------------------
@@ -75,11 +74,10 @@ export const LABELS_AR = {
 export const LABELS_RU = {
   closeLabel: 'Закрыть',
   closeAriaLabel: 'Закрыть уведомление',
-  // Draft translation pending native-speaker review
   severityError: 'Уведомление об ошибке:',
   severityWarning: 'Предупреждающее уведомление:',
   severityInfo: 'Информационное уведомление:',
-  severitySuccess: 'Уведомление об успехе:',
+  severitySuccess: 'Уведомление об успешном выполнении:',
 };
 
 export const DEFAULT_SNACKBAR_LABELS = {

@@ -4,6 +4,10 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+### Bug fixes and hardening
+
+- **Snackbar.** The Arabic severity prefixes and the Russian success prefix are reworded. The Arabic error prefix could be read as "wrong notification". The non-English prefixes still need native-speaker review. ([#1644](https://github.com/unisdr/undrr-mangrove/pull/1644))
+
 ## 2.8.0, 2026-12-30
 
 See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.8.0) for full details.
