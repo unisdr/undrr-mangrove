@@ -774,9 +774,11 @@ describe('Snackbar', () => {
       [LABELS_RU, ':'],
       [LABELS_ZH, '：'],
     ]) {
-      for (const key of severityKeys) {
-        expect(catalogue[key]).toMatch(new RegExp(`${suffix}$`));
-        expect(catalogue[key].trim().length).toBeGreaterThan(suffix.length);
+      const values = severityKeys.map(key => catalogue[key]);
+      expect(new Set(values).size).toBe(severityKeys.length);
+      for (const value of values) {
+        expect(value).toMatch(new RegExp(`${suffix}$`));
+        expect(value.trim().length).toBeGreaterThan(suffix.length);
       }
     }
   });
