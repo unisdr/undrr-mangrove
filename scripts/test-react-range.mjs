@@ -85,6 +85,7 @@ function installReact(dir, version) {
     process.platform === 'win32' ? 'npm.cmd' : 'npm',
     [
       'install',
+      '--prefer-offline',
       '--no-audit',
       '--no-fund',
       '--ignore-scripts',
@@ -159,7 +160,9 @@ async function mountError({ createRoot, flushSync }, element) {
     }
     container.remove();
   }
-  return errors[0] && String(errors[0].message).split('\n')[0];
+  return errors.length
+    ? String(errors[0]?.message ?? errors[0]).split('\n')[0]
+    : undefined;
 }
 
 async function main() {
@@ -185,7 +188,9 @@ async function main() {
       flushSync: reactDom.flushSync,
     };
     if (React.version !== version || reactDom.version !== version)
-      throw new Error(`Expected React ${version}, loaded ${React.version}.`);
+      throw new Error(
+        `Expected React and ReactDOM ${version}, loaded ${React.version} and ${reactDom.version}.`
+      );
 
     const files = fs
       .readdirSync(bundles)
@@ -197,22 +202,31 @@ async function main() {
     const { error: logError, warn: logWarning } = console;
     console.error = () => {};
     console.warn = () => {};
-    for (const file of files) {
-      const name = path.basename(file, '.js');
-      const props = { ...PROPS[name] };
-      for (const key of ['control', 'action'])
-        if (Array.isArray(props[key]))
-          props[key] = React.createElement(...props[key]);
-      const module = await load(path.join(dir, 'components', file));
-      const component = packagedComponent(name, module);
-      const error = component
-        ? await mountError(renderer, React.createElement(component, props))
-        : 'exports no component';
-      if (error) failures.push(`${name}: ${error}`);
-      else rendered += 1;
+    try {
+      for (const file of files) {
+        const name = path.basename(file, '.js');
+        const props = { ...PROPS[name] };
+        for (const key of ['control', 'action'])
+          if (Array.isArray(props[key]))
+            props[key] = React.createElement(...props[key]);
+        try {
+          const module = await load(path.join(dir, 'components', file));
+          const component = packagedComponent(name, module);
+          const error = component
+            ? await mountError(renderer, React.createElement(component, props))
+            : 'exports no component';
+          if (error) failures.push(`${name}: ${error}`);
+          else rendered += 1;
+        } catch (error) {
+          failures.push(
+            `${name}: ${String(error?.message ?? error).split('\n')[0]}`
+          );
+        }
+      }
+    } finally {
+      console.error = logError;
+      console.warn = logWarning;
     }
-    console.error = logError;
-    console.warn = logWarning;
 
     if (failures.length) {
       console.error(

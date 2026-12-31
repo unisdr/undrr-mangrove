@@ -25,6 +25,12 @@ describe('lowestReactVersion', () => {
       ).toThrow('Expected a React peer range');
     }
   );
+
+  test('rejects a missing peerDependencies object', () => {
+    expect(() => lowestReactVersion(undefined)).toThrow(
+      'Expected a React peer range'
+    );
+  });
 });
 
 describe('packagedComponent', () => {

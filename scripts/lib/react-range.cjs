@@ -1,6 +1,6 @@
 /** Lowest version in the React peer range, which must be a plain `>=x.y.z`. */
 function lowestReactVersion(peerDependencies) {
-  const { react, 'react-dom': reactDom } = peerDependencies;
+  const { react, 'react-dom': reactDom } = peerDependencies ?? {};
   if (react !== reactDom)
     throw new Error(
       `The react (${react}) and react-dom (${reactDom}) peer ranges must match.`

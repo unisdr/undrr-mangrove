@@ -6,7 +6,7 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ### Breaking and visible changes
 
-- **The package now asks for React 19.** The `react` and `react-dom` peer ranges are now `>=19.0.0`. They were `>=18.0.0`, but the packaged components already failed to render on React 18. Nothing changes on React 19. If your application uses React 18 with only Mangrove's CSS or vanilla JavaScript, `npm install` now stops with a peer conflict (`ERESOLVE`). Those files don't use React, so you can install with `--legacy-peer-deps`. ([#1638](https://github.com/unisdr/undrr-mangrove/issues/1638))
+- **The package now asks for React 19.** The `react` and `react-dom` peer ranges are now `>=19.0.0`. They were `>=18.0.0`, but the packaged components already failed to render on React 18. Nothing changes on React 19. If your application uses React 18 with only Mangrove's CSS or vanilla JavaScript, `npm install` now stops with a peer conflict (`ERESOLVE`). Those files don't use React, so you can install with `--legacy-peer-deps`. ([#1643](https://github.com/unisdr/undrr-mangrove/pull/1643), [#1638](https://github.com/unisdr/undrr-mangrove/issues/1638))
 
 ## 2.8.0, 2026-12-30
 
