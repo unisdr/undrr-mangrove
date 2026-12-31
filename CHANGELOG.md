@@ -4,6 +4,10 @@ Find new features, fixes and upgrade steps by version below. For changes to a si
 
 ## Unreleased
 
+### Bug fixes and hardening
+
+- **Snackbar.** The non-English severity prefixes across Arabic, Spanish, French, Japanese, Russian and Simplified Chinese are shortened to concise severity terms rather than literal "notification" phrases. This fixes the earlier Arabic error prefix (which could be read as "wrong notification"), removes verbose or task-specific wording in Arabic and Russian, and replaces awkward calques in the other translations. The non-English prefixes still need native-speaker review. ([#1644](https://github.com/unisdr/undrr-mangrove/pull/1644))
+
 ## 2.8.0, 2026-12-30
 
 See the [GitHub Release](https://github.com/unisdr/undrr-mangrove/releases/tag/v2.8.0) for full details.
