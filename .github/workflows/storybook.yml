@@ -98,6 +98,17 @@ jobs:
           rm -f docs-build-temp/preview-stats.json
           mv docs-build-temp _site
           cp dist _site -r
+      # Jest and Storybook run the source on the locked React version. This
+      # runs the built bundles on the lowest version the peer range allows.
+      - name: Cache npm packages for the React range check
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-react-range-${{ hashFiles('package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-react-range-
+      - name: Render packaged components on the lowest supported React
+        run: yarn test:react-range
       # Jest first: it is the cheap suite, and it runs before the browser
       # download and browser tests so an ordinary unit failure is
       # reported in a couple of minutes instead of behind them.

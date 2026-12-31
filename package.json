@@ -53,6 +53,8 @@
     "lint:check": "stylelint './stories/**/*.scss' && eslint ./src ./stories ./scripts ./.storybook && eslint vitest.config.js && yarn run lint:coverage",
     "test": "jest",
     "//test-storybook": "Runs all stories and play functions in Vitest Browser Mode with Playwright Chromium. Run yarn scss first in a fresh checkout; no Storybook server is needed. The 60s timeout preserves the live CookieConsentBanner integration check. Jest unit tests remain separate.",
+    "//test:react-range": "Renders every packaged component on the lowest React version in peerDependencies. Run after yarn build; needs the npm registry.",
+    "test:react-range": "node scripts/test-react-range.mjs",
     "test:content-card-browser": "node scripts/test-content-card-browser.mjs",
     "test:content-teaser-browser": "node scripts/test-content-teaser-browser.mjs",
     "test:search-selection-browser": "node scripts/test-search-selection-browser.mjs",
@@ -201,9 +203,9 @@
     "vanilla-cookieconsent": "^3.1.0"
   },
   "peerDependencies": {
-    "react": ">=18.0.0",
+    "react": ">=19.0.0",
     "react-aria-components": "^1.23.0",
-    "react-dom": ">=18.0.0"
+    "react-dom": ">=19.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
