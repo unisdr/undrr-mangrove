@@ -4668,9 +4668,9 @@ __metadata:
     webpack-cli: "npm:7.3.3"
     yaml: "npm:^2.9.1"
   peerDependencies:
-    react: ">=18.0.0"
+    react: ">=19.0.0"
     react-aria-components: ^1.23.0
-    react-dom: ">=18.0.0"
+    react-dom: ">=19.0.0"
   peerDependenciesMeta:
     react:
       optional: true
