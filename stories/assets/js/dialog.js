@@ -148,6 +148,8 @@ export function mgDialog(scope = document) {
     const closeClick = event => dismiss('close-button', event.currentTarget);
     // Native Escape and other close requests close a reading dialog directly.
     const cancel = event => {
+      // A file input's cancel event bubbles; only the dialog's own is a close request.
+      if (event.target !== dialog) return;
       closing = { reason: 'escape', cancel: event };
     };
     const outside = event => {
@@ -403,6 +405,8 @@ function transactional(root) {
   // non-cancellable cancel for a repeated request without user activation;
   // the dialog then closes regardless, so do not ask a question it ignores.
   const cancel = event => {
+    // A file input's cancel event bubbles; only the dialog's own is a close request.
+    if (event.target !== dialog) return;
     if (!event.cancelable) {
       closing = { reason: 'escape' };
       return;

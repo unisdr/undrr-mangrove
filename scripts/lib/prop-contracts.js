@@ -3,9 +3,10 @@
  *
  * Storybook 11's docgen server reads props through the TypeScript compiler,
  * which understands typed JSDoc `@param` blocks but not PropTypes. PropTypes
- * stay for React 18's runtime warnings, so each component states its props
- * twice. This module drafts the JSDoc from the PropTypes and checks that the
- * two agree (unisdr/undrr-mangrove#1511).
+ * stay because the published AI catalogue reads prop shapes and descriptions
+ * from them, so each component states its props twice. This module drafts the
+ * JSDoc from the PropTypes and checks that the two agree
+ * (unisdr/undrr-mangrove#1511).
  *
  * PropTypes are read with react-docgen through react-docgen-source.js, the
  * same reader the AI catalogue uses.

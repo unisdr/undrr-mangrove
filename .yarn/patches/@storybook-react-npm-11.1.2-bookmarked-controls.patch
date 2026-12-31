@@ -1,8 +1,52 @@
-diff --git a/dist/_node-chunks/chunk-UG2RPPRJ.js b/dist/_node-chunks/chunk-UG2RPPRJ.js
-index 43bcd454ab80f7eb3cf5a60a3152cd1c42d05055..7ee6469ecf7c8f664ec50894ec7508a867a7f5bd 100644
---- a/dist/_node-chunks/chunk-UG2RPPRJ.js
-+++ b/dist/_node-chunks/chunk-UG2RPPRJ.js
-@@ -4583,6 +4583,47 @@ function compareEnumMembers(typescript, a, b) {
+diff --git a/dist/_node-chunks/chunk-2AHKK5RA.js b/dist/_node-chunks/chunk-2AHKK5RA.js
+index a505bf9917782cfe4bf4fcbc8029fe9195841d09..e1c1ce3d2027b1a9222198f6610e5120c33eb53f 100644
+--- a/dist/_node-chunks/chunk-2AHKK5RA.js
++++ b/dist/_node-chunks/chunk-2AHKK5RA.js
+@@ -51,19 +51,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
+   }
+   return argTypes;
+ }
++function omitBookmarkTypes(componentMeta) {
++  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
++    ...componentMeta,
++    props: Object.fromEntries(
++      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
++        name,
++        publicProp
++      ])
++    )
++  };
++}
+ function addArgTypesFromComponentMeta(payload) {
+-  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
++  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
++    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
++      let displayType = argTypes?.[name]?.type;
++      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
++    })
++  ), subcomponents = payload.subcomponents ? Object.fromEntries(
+     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
+       name,
+       {
+         ...subcomponent,
++        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
+         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
+       }
+     ])
+   ) : void 0;
+   return {
+     ...payload,
++    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
+     ...argTypes ? { argTypes } : {},
++    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
+     ...subcomponents ? { subcomponents } : {}
+   };
+ }
+diff --git a/dist/_node-chunks/chunk-SNUXKECD.js b/dist/_node-chunks/chunk-SNUXKECD.js
+index b7ea8af6c9a2ecbc2b10c826941585bd0039fdab..1771718b3ea30240b9294a3bc45fbbbfd7a64cb9 100644
+--- a/dist/_node-chunks/chunk-SNUXKECD.js
++++ b/dist/_node-chunks/chunk-SNUXKECD.js
+@@ -4876,6 +4876,47 @@ function compareEnumMembers(typescript, a, b) {
    let [enumA, enumB] = [memberA.parent, memberB.parent];
    return compareNumericOrByCodeUnit(enumA.getSourceFile().fileName, enumB.getSourceFile().fileName) || enumA.pos - enumB.pos || memberA.pos - memberB.pos;
  }
@@ -47,10 +91,10 @@ index 43bcd454ab80f7eb3cf5a60a3152cd1c42d05055..7ee6469ecf7c8f664ec50894ec7508a8
 +  });
 +  return { name: "object", value: Object.fromEntries(entries) };
 +}
- function serializeType(typescript, checker, type, isRequired, depth = 0, declaredTypeNode) {
+ function serializeType(typescript, checker, type, isRequired, depth = 0, declaredTypeNode, offerNull = !0) {
    if (depth > MAX_SERIALIZATION_DEPTH)
      return { name: checker.typeToString(type) };
-@@ -4818,13 +4859,14 @@ function getJSDocDefault(typescript, prop, checker) {
+@@ -5126,13 +5167,14 @@ function getJSDocDefault(typescript, prop, checker) {
        return typescript.displayPartsToString(tag.text) || void 0;
  }
  function extractPropItem(typescript, checker, prop, contextNode, defaultsMap, typeOverride) {
@@ -66,47 +110,3 @@ index 43bcd454ab80f7eb3cf5a60a3152cd1c42d05055..7ee6469ecf7c8f664ec50894ec7508a8
      description,
      defaultValue: defaultStr !== void 0 ? { value: defaultStr } : null,
      parent,
-diff --git a/dist/_node-chunks/chunk-VWU5L6JL.js b/dist/_node-chunks/chunk-VWU5L6JL.js
-index d83cc99414681aef4e8ff8701bfda1414b178f1e..962c5d9e0511b5e0349a472a46ba13156d441cc4 100644
---- a/dist/_node-chunks/chunk-VWU5L6JL.js
-+++ b/dist/_node-chunks/chunk-VWU5L6JL.js
-@@ -46,19 +46,38 @@ function extractArgTypesFromComponentMeta(componentMeta) {
-   }
-   return argTypes;
- }
-+function omitBookmarkTypes(componentMeta) {
-+  return !componentMeta || !Object.values(componentMeta.props).some((prop) => prop.bookmarkType) ? componentMeta : {
-+    ...componentMeta,
-+    props: Object.fromEntries(
-+      Object.entries(componentMeta.props).map(([name, { bookmarkType, ...publicProp }]) => [
-+        name,
-+        publicProp
-+      ])
-+    )
-+  };
-+}
- function addArgTypesFromComponentMeta(payload) {
--  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), subcomponents = payload.subcomponents ? Object.fromEntries(
-+  let argTypes = extractArgTypesFromComponentMeta(payload.reactComponentMeta), bookmarkTypes = Object.fromEntries(
-+    Object.entries(payload.reactComponentMeta?.props ?? {}).flatMap(([name, prop]) => {
-+      let displayType = argTypes?.[name]?.type;
-+      return (displayType?.name === "other" || displayType?.name === "object" || displayType?.name === "array" && displayType.value.name === "other") && prop.bookmarkType ? [[name, prop.bookmarkType]] : [];
-+    })
-+  ), subcomponents = payload.subcomponents ? Object.fromEntries(
-     Object.entries(payload.subcomponents).map(([name, subcomponent]) => [
-       name,
-       {
-         ...subcomponent,
-+        reactComponentMeta: omitBookmarkTypes(subcomponent.reactComponentMeta),
-         argTypes: extractArgTypesFromComponentMeta(subcomponent.reactComponentMeta)
-       }
-     ])
-   ) : void 0;
-   return {
-     ...payload,
-+    reactComponentMeta: omitBookmarkTypes(payload.reactComponentMeta),
-     ...argTypes ? { argTypes } : {},
-+    ...Object.keys(bookmarkTypes).length > 0 ? { bookmarkTypes } : {},
-     ...subcomponents ? { subcomponents } : {}
-   };
- }

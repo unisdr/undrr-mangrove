@@ -104,7 +104,7 @@ function DialogRoot({
     mgDialog(root);
     if (!dialogOf(root) && hasModal(root)) {
       console.warn(
-        'Dialog: the dialog could not be enhanced and cannot open. Keep the header Close button or add a footer control marked data-mg-dialog-close.'
+        'Dialog: the dialog could not be enhanced and cannot open. Keep the header Close button or add a footer control marked data-mg-dialog-close, and do not nest one Dialog inside another.'
       );
     }
     const beforeClose = event => {
