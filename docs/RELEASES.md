@@ -135,10 +135,13 @@ git push origin v1.3.0
 
 Push the single tag rather than `--tags`, which would also push any stray local tags.
 
+If the publish workflow reports that the tag doesn't match the package version, nothing was published. Check that the release pull request is merged, then delete the tag locally and on `origin`, and tag the right commit.
+
 ### 6. Monitor the publish and sync the fork
 
 The tag push triggers the "Publish to NPM Registry" workflow (`.github/workflows/npm-publish.yml`) on `unisdr/undrr-mangrove`, which:
 
+- Checks that the tag is `v` plus the version in `package.json`, and stops before building if it isn't
 - Builds the project
 - Packages distribution files and SCSS sources (`scripts/assemble-npm-package.mjs`, the same script as `yarn pack:preview`)
 - Publishes to the npm registry with a provenance attestation (`latest` for a stable version, `next` for one with a hyphen)
